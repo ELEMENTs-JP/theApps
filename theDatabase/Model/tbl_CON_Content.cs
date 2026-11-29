@@ -1,7 +1,9 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -111,13 +113,60 @@ namespace theDatabase
             }
             if (string.IsNullOrEmpty(description))
             {
+                description = this.Content.ToSecureString();
+            }
+            if (string.IsNullOrEmpty(description))
+            {
                 description = this["Note"].ToSecureString();
+            }
+            if (string.IsNullOrEmpty(description))
+            {
+                description = this["Ergebnis"].ToSecureString();
+            }
+            if (string.IsNullOrEmpty(description))
+            {
+                description = this["Information"].ToSecureString();
+            }
+            if (string.IsNullOrEmpty(description))
+            {
+                description = this["Result"].ToSecureString();
             }
             if (string.IsNullOrEmpty(description))
             {
                 description = this.Content.ToSecureString();
             }
             return description;
+        }
+
+        public DateTime ToStartDate()
+        {
+            if (DateTime.TryParse(this["Start"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out DateTime d))
+                return d;
+            
+            if (DateTime.TryParse(this["StartDatum"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out d))
+                return d;
+            
+            return this.Metadata.CreatedAt;
+        }
+
+        public DateTime ToEndeDate()
+        {
+            if (DateTime.TryParse(this["Ende"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out DateTime d))
+                return d;
+            
+            if (DateTime.TryParse(this["EndeDatum"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out d))
+                return d;
+            
+            if (DateTime.TryParse(this["End"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out d))
+                return d;
+            
+            if (DateTime.TryParse(this["Datum"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out d))
+                return d;
+
+            if (DateTime.TryParse(this["Date"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out d))
+                return d;
+
+            return DateTime.Now.Date;
         }
 
         // Helper 

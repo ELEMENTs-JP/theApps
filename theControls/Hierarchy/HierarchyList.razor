@@ -1,8 +1,5 @@
 ﻿@inherits BaseList
 
-@inject IMessagingBusService msg
-@inject NavigationManager nm
-
 @if (Context != null && ItemType != null)
 {
     @if (Context.ItemType != null && Context.ItemType.GetFields().Result != null)
@@ -16,19 +13,17 @@
     }
 }
 
-
 @code {
 
     [Parameter]
-    public HierarchyMode Mode { get; set; } = HierarchyMode.Related;
+    public HierarchyMode Mode { get; set; } = HierarchyMode.Related; 
 
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
 
-        msg.OnMessage += OnMessageIncome;
+        bus.OnMessage += OnMessageIncome;
     }
-
 
     private async void OnMessageIncome(AppMessage message)
     {
@@ -42,7 +37,7 @@
     {
         try
         {
-            msg.OnMessage -= OnMessageIncome;
+            bus.OnMessage -= OnMessageIncome;
         }
         catch (Exception ex)
         {

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -10,6 +11,78 @@ namespace theInfrastructure
 {
     public static partial class Helper
     {
+      public static List<IDTO> ToIDTO(this List<string> items)
+        {
+            List<IDTO> result = new();
+            foreach (string item in items)
+            {
+                DTO dto = new DTO();
+                dto.MasterGUID = Guid.NewGuid();
+                dto.GUID = Guid.NewGuid();
+                dto.Title = item;
+                dto.Content = item;
+                result.Add(dto);
+            }
+
+            return result;
+        }
+        public static DateTime StartOfYear(this DateTime date)
+        {
+            return new DateTime(date.Year, 1, 1, 0, 0, 0, date.Kind);
+        }
+
+        public static DateTime EndOfYear(this DateTime date)
+        {
+            if (date.Year == DateTime.MaxValue.Year)
+            {
+                return DateTime.SpecifyKind(DateTime.MaxValue, date.Kind);
+            }
+
+            DateTime nextYearStart = new DateTime(date.Year + 1, 1, 1, 0, 0, 0, date.Kind);
+            return nextYearStart.AddTicks(-1);
+        }
+
+        public static IList<IDTO> FilterByTimeFrame(
+            this IList<IDTO> items, IDTO TimeFrame)
+        {
+            if (TimeFrame == null)
+                return items;
+
+            DateTime startFilter = TimeFrame["Start"].ToSecureDateTime().Date;
+            DateTime endFilter = TimeFrame["Ende"].ToSecureDateTime().Date;
+
+            if (startFilter > endFilter)
+            {
+                return new List<IDTO>();
+            }
+
+            List<IDTO> result = items is ICollection<IDTO> col
+                ? new List<IDTO>(col.Count)
+                : new List<IDTO>();
+
+            foreach (IDTO item in items)
+            {
+                DateTime itemStart = item.ToStartDate().Date;
+                DateTime itemEnd = item.ToEndeDate().Date;
+
+                if (itemStart <= itemEnd && itemStart <= endFilter && itemEnd >= startFilter)
+                {
+                    result.Add(item);
+                }
+            }
+
+            return result;
+        }
+
+        public static void ToPropertyName(this string? value,ref string target, [CallerArgumentExpression(nameof(target))] string? targetExpression = null)
+        {
+            if (string.IsNullOrEmpty(value) && !string.IsNullOrWhiteSpace(targetExpression))
+            {
+                var lastDot = targetExpression.LastIndexOf('.');
+                target = lastDot >= 0 ? targetExpression[(lastDot + 1)..].Trim() : targetExpression.Trim();
+            }
+        }
+
         public static string MarkdownToHtml(this string markdown)
         {
             if (string.IsNullOrWhiteSpace(markdown))

@@ -44,8 +44,6 @@ namespace theControls.Elements
         protected override async Task OnInitializedAsync()
         {
             bus.OnMessage += OnMessageIncome;
-
-       
         }
         protected override async Task OnParametersSetAsync()
         {

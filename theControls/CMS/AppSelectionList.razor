@@ -7,7 +7,9 @@
 {
     <div class="text-muted small fw-bold px-3 mt-2">@group</div>
     <div class="row g-0">
-        @foreach (IApp _app in app.AllApps.Where(se => se.Group == group && se.IsNavigation == true && se.IsActive == true))
+        @foreach (IApp _app in app.AllApps
+            .Where(se => se.Group == group && se.IsNavigation && se.IsActive)
+            .OrderBy(so => so.Sortierung.ToSecureInt()))
         {
             @if (sec.HasAppPermission(_app).Result)
             {

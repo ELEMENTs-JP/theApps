@@ -16,6 +16,7 @@ namespace theInfrastructure
             IsNavigation = true;
             Typ = AppTyp.Predefined;
             this.HasReporting = true;
+            Sortierung = 3;
         }
 
         public override async Task<List<IItemType>> GetItemTypes(AssociationTyp typ = AssociationTyp.Association)

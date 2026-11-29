@@ -3,10 +3,10 @@
 
 @if (isVisible)
 {
-    <ProgressRange Start="@Start" StartTitle="@StartColumn" 
-                    Ende="@Ende" EndeTitle="@EndeColumn" 
-                    CSS="@( Border + " flex-fill p-2 " )" 
-                    Title="Zeitlicher Fortschritt" />
+    <ProgressRange Start="@Start" StartTitle="@StartColumn"
+                   Ende="@Ende" EndeTitle="@EndeColumn"
+                   CSS="@( Border + " flex-fill p-2 " )"
+                   Title="Zeitlicher Fortschritt" />
 }
 
 @code {
@@ -46,22 +46,23 @@
 
         List<IField> fields = await ItemType.GetFields();
 
+        if (this.ItemType.Name == "Objective")
+        {
+            string OK = "";    
+        }
+
         if (fields == null || !fields.Any())
         {
             isVisible = false;
             return;
         }
 
-        // 1. Startdatum ermitteln
-        IField startField = fields.FirstOrDefault(se =>
-            se.Column != null &&
-            se.Column.ToString().Contains("Start", StringComparison.OrdinalIgnoreCase) &&
-            se.Typ == FieldTyp.Date);
-
-        if (startField != null)
+        // 1. Startdatum ermitteln 
+        string startColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.StartDate);
+        if (!string.IsNullOrEmpty(startColumn))
         {
-            Start = Item[startField.Column].ToSecureDateTime();
-            StartColumn = startField.Title;
+            Start = Item[startColumn].ToSecureDateTime();
+            StartColumn = startColumn;
         }
         else if (Item.Metadata != null && Item.Metadata.CreatedAt != DateTime.MinValue)
         {
@@ -70,32 +71,24 @@
         }
 
         // 2. Enddatum ermitteln (Priorität: "End" -> "DueTo")
-        IField endField = fields.FirstOrDefault(se =>
-            se.Column != null &&
-            se.Column.ToString().Contains("End", StringComparison.OrdinalIgnoreCase) &&
-            se.Typ == FieldTyp.Date);
-
-        if (endField != null)
+        string endColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.EndDate);
+        if (!string.IsNullOrEmpty(endColumn))
         {
-            Ende = Item[endField.Column].ToSecureDateTime();
-            EndeColumn = endField.Title;
+            Ende = Item[endColumn].ToSecureDateTime();
+            EndeColumn = endColumn;
         }
         else
         {
-            IField dueToField = fields.FirstOrDefault(se =>
-                se.Column != null &&
-                se.Column.ToString().Equals("DueTo", StringComparison.OrdinalIgnoreCase) &&
-                se.Typ == FieldTyp.Date);
-
-            if (dueToField != null)
+            string dateColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.Date);
+            if (!string.IsNullOrEmpty(dateColumn))
             {
-                Ende = Item[dueToField.Column].ToSecureDateTime();
-                EndeColumn = dueToField.Title;
+                Ende = Item[dateColumn].ToSecureDateTime();
+                EndeColumn = dateColumn;
             }
         }
 
         // Prüfen, ob mindestens ein relevantes Datumsfeld (Start, End oder DueTo) im ItemType existiert
-        bool hasAnyDateField = startField != null || endField != null ||
+        bool hasAnyDateField = !string.IsNullOrEmpty(StartColumn) || !string.IsNullOrEmpty(EndeColumn) ||
                                fields.Any(se => se.Column != null &&
                                                 se.Column.ToString().Equals("DueTo", StringComparison.OrdinalIgnoreCase) &&
                                                 se.Typ == FieldTyp.Date);

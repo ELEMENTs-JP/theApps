@@ -15,14 +15,15 @@ namespace theInfrastructure
             this.Order = 22;
             Description = "";
             this.IsPathElement = true;
+
+            // Related ItemTypes for Search 
+            RelatedItemTypes = new() { new() { ItemType = "Objective" }, new() { ItemType = "CheckIn" } };
         }
 
         // Views 
         public virtual async Task<List<IEditView>> GetViews(string typ = "")
         {
             List<IEditView> Views = new();
-
-
 
             return Views;
         }

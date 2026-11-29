@@ -6,35 +6,46 @@
 @if (Item != null)
 {
     <div class="@CSS">
-        <div id="@Id" class="border rounded p-2 row g-0 bg-surface align-items-center my-1">
-            <div class="col-auto p-1 text-muted small">
-                @Item.ID
+
+        <div id="@Id" class="border rounded p-2 row g-0 align-items-center my-1 @BackgroundCSS">
+            <div class="col-12 p-1 text-muted">
+                <small class="link-icon pointer" title="Typ" @onclick="@( e => { nm.NavToLibrary(Item.ItemType); })">@Item.ItemType</small>
+                
+                <small class="px-1">|</small><small title="ID">@Item.ID</small>
+                @if (!string.IsNullOrEmpty(@Item["Ebene"]))
+                {
+                    <small class="px-1">|</small><small title="Level / Ebene">@Item["Ebene"].ToSecureString()</small>
+                }
             </div>
-            <div class="col p-1 fw-bold pointer" @onclick="@( e => { nm.NavToItem(Item.ItemType, Item.GUID); })">
+            <div class="col-12 p-1 fw-bold pointer link-icon" @onclick="@( e => { nm.NavToItem(Item.ItemType, Item.GUID); })">
                 @Item.Title
             </div>
-            <div class="col-auto p-1">
-                <PathFields Item="@this.Item" />
-            </div>
-            <div class="col-auto p-1 text-muted" @onclick="@( e => {  })">
-                @Item.ItemType
-            </div>
-            <div class="col-auto p-1">
-                <AddArea ItemType="@( new ItemType_CheckIn())" RelatedItem="@Item" ButtonTitle="Check-In erstellen..." />
-            </div>
-
             @if (Item.Description() != string.Empty)
             {
-                <div class="col-12 p-1 text-muted">
+                <div class="col-12 p-1 text-muted quote-italic text-truncate-3">
                     @Item.Description()
                 </div>
             }
-        </div>
 
-        @foreach (IDTO item in Items)
-        {
-            <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" CSS="ms-3 my-1" />
-        }
+            <div class="col-12 py-1">
+                <PathFields Item="@this.Item" />
+            </div>
+
+            <div class="col-12 p-1">
+                <DateStartEnde Item="@this.Item" />
+            </div>
+            
+            <div class="d-flex justify-content-end border-top">
+                <AddArea ItemType="@( new ItemType_CheckIn())" RelatedItem="@Item" ButtonTitle="Check-In erstellen..." />
+            </div>
+            
+                @foreach (IDTO item in Items)
+                {
+                    <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" 
+                    CSS="my-1" BackgroundCSS="bg-surface" />
+                }
+
+        </div>
     </div>
 }
 
@@ -44,6 +55,9 @@
 
     [Parameter]
     public string CSS { get; set; } = string.Empty;
+
+    [Parameter]
+    public string BackgroundCSS { get; set; } = " bg-surface-secondary ";
 
 
     [Parameter]

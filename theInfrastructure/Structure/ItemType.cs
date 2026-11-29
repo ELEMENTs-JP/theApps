@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Reflection.Metadata;
 using System.Text;
@@ -44,8 +45,8 @@ namespace theInfrastructure
         Task<List<IField>> GetFields(string view = "");
         Task<string> GetRelevantPropertyName(RelevantPropertyType typ = RelevantPropertyType.Date);
 
+        List<ItemTypeRelation> RelatedItemTypes { get; set; }
 
-        
     }
     public class  BaseItemType : IItemType
     {
@@ -70,6 +71,7 @@ namespace theInfrastructure
         }
 
         // ItemTypes 
+        public List<ItemTypeRelation> RelatedItemTypes { get; set; } = new();
         public virtual async Task<List<IItemType>> GetItemTypes(
             AssociationTyp ast = AssociationTyp.Association)
         {
@@ -379,7 +381,7 @@ namespace theInfrastructure
             // Start 
             if (typ == RelevantPropertyType.StartDate)
             {
-                IField? startField = fields.Find(se => (se.Typ == FieldTyp.Date || se.Typ == FieldTyp.DateTime) && (se.Column == "Start" || se.Column == "DueTo" || se.Column == "Date"));
+                IField? startField = fields.Find(se => (se.Typ == FieldTyp.Date || se.Typ == FieldTyp.DateTime) && (se.Column == "Start" || se.Column == "DueTo"));
                 if (startField != null)
                 {
                     prop = startField.Column;
@@ -389,7 +391,8 @@ namespace theInfrastructure
             // End 
             if (typ == RelevantPropertyType.EndDate)
             {
-                IField? endField = fields.Find(se => (se.Typ == FieldTyp.Date || se.Typ == FieldTyp.DateTime) && (se.Column == "End" || se.Column == "Ende" || se.Column == "DueTo" || se.Column == "Date"));
+                IField? endField = fields.Find(se => (se.Typ == FieldTyp.Date || se.Typ == FieldTyp.DateTime) 
+                                && (se.Column == "End" || se.Column == "Ende" || se.Column == "DueTo" || se.Column == "Date" || se.Column == "Datum"));
                 if (endField != null)
                 {
                     prop = endField.Column;
@@ -439,6 +442,10 @@ namespace theInfrastructure
     }
 
 
+    public class ItemTypeRelation
+    {
+        public string ItemType { get; set; }
+    }
 
     public interface IItemEventArgs
     {

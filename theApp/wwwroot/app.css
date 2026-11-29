@@ -61,6 +61,47 @@ textarea:disabled {
     color: inherit;
 }
 
+
+@charset "UTF-8";
+
+.quote-italic {
+    font-style: italic;
+}
+
+    .quote-italic::before {
+        content: "\00BB";
+    }
+
+    .quote-italic::after {
+        content: "\00AB";
+    }
+
+
+
+
+.link-icon::after {
+    content: "";
+    display: inline-block;
+    width: 0;
+    overflow: hidden;
+    transition: width 0.2s ease;
+}
+
+.link-icon:hover::after {
+    font-family: "bootstrap-icons";
+    font-weight:normal !important;
+    font-size:smaller;
+    opacity:0.7 !important;
+    content: "\F1C5"; /* Unicode von bi-box-arrow-up-right */
+    width: 1.1em;
+    margin-left: 0.5rem;
+    vertical-align: -0.245em;
+}
+
+
+
+
+
 .progress-bg {
     width: 100%;
     height: 100%;
@@ -76,7 +117,13 @@ textarea:disabled {
 }
 
 
-
+.text-truncate-3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+}
 
 
 

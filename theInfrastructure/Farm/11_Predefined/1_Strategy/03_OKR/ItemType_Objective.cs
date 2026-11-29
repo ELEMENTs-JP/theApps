@@ -7,6 +7,7 @@ namespace theInfrastructure
 {
     public class ItemType_Objective : BaseItemType, IItemType
     {
+
         public ItemType_Objective()
         {
             Name = "Objective";
@@ -16,6 +17,9 @@ namespace theInfrastructure
             Description = "";
             this.IsPathElement = true;
             this.AppItemType = true;
+
+            // Related ItemTypes for Search 
+            RelatedItemTypes = new() { new() { ItemType = "KeyResult" }, new() { ItemType = "CheckIn" } };
         }
 
         // Views 
@@ -40,6 +44,7 @@ namespace theInfrastructure
                 Typ = FieldTyp.TextArea,
                 CSS = "col-12",
                 Description = "Wie sieht das erwartete Ergebnis dieses Ziels aus?",
+                OnDisplay = new FieldDisplay(true, true, false, false),
             });
 
             fields.Add(new Field()
@@ -76,7 +81,7 @@ namespace theInfrastructure
                 CSS = "col-12 col-lg-4",
                 Description = "Auf welcher Unternehmensebene ist das Ziel angesiedelt?",
                 DefaultValue = "Unternehmen",
-                Items = new List<string>() { "Unternehmen", "Team", "Personal" },
+                Items = new List<string>() { "Unternehmen", "Abteilung", "Team", "Personal" },
             });
 
             fields.Add(new Field()

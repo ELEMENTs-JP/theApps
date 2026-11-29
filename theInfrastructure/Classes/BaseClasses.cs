@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Globalization;
 using System.Reflection.Metadata;
 using System.Text;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -81,6 +82,40 @@ namespace theInfrastructure
 
         public async Task Save(ISqlDatabaseService sql)
         { }
-    
+
+        public DateTime ToStartDate()
+        {
+            if (DateTime.TryParse(this["Start"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out DateTime d))
+                return d;
+
+            if (DateTime.TryParse(this["StartDatum"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out d))
+                return d;
+
+            if (DateTime.TryParse(this["Datum"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out d))
+                return d;
+
+            return this.Metadata.CreatedAt;
+        }
+
+        public DateTime ToEndeDate()
+        {
+            if (DateTime.TryParse(this["Ende"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out DateTime d))
+                return d;
+
+            if (DateTime.TryParse(this["EndeDatum"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out d))
+                return d;
+
+            if (DateTime.TryParse(this["End"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out d))
+                return d;
+
+            if (DateTime.TryParse(this["Zieldatum"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out d))
+                return d;
+
+            if (DateTime.TryParse(this["Datum"], CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out d))
+                return d;
+
+            return DateTime.Now.Date;
+        }
+
     }
 }

@@ -1,11 +1,20 @@
 ﻿@using theControls.Essentials
 @inherits BaseCtl
 
-<DropDown Items="@Items" ItemChanged="@( e => { appService.TimeFrame = e; })" >
-    <HeaderTemplate>
-        <TimeFrameBox Item="@appService.TimeFrame" CSS="" SpaceCSS=" p-2 py-1 me-3 " ShowBudget="false" />
-    </HeaderTemplate>
-</DropDown>
+<div class="d-flex hover rounded align-items-center">
+    <strong class="px-2 py-1">Time Frame</strong>
+    <DropDown Items="@Items" ItemChanged="@( e => { appService.TimeFrame = e; })">
+        <HeaderTemplate>
+            <TimeFrameBox Item="@appService.TimeFrame" CSS="" SpaceCSS=" px-2 me-3 " ShowBudget="false" />
+        </HeaderTemplate>
+    </DropDown>
+    @if (appService.TimeFrame != null)
+    {
+        <span class="px-2 py-1 hover pointer rounded" @onclick="@( e => { appService.TimeFrame = null; })">
+            <i class="bi bi-x text-muted"></i>
+        </span>
+    }
+</div>
 
 @code {
 

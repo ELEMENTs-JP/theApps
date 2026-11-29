@@ -21,6 +21,13 @@
                 </div>
             }
         </div>
+
+        <DateTimeProgressRange OuterStart="@DateTime.Now.Date.StartOfYear()"
+                               OuterEnd="@DateTime.Now.Date.EndOfYear()"
+                               InnerStart="@Item["Start"].ToSecureDateTime()"
+                               InnerEnd="@Item["Ende"].ToSecureDateTime()"
+                               BarColorClass="bg-success"
+                               HeightPx="12" CSS="mt-1" />
     </div>
 }
 

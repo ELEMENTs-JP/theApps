@@ -1,0 +1,56 @@
+﻿@inherits BaseCtl
+
+@if (Item != null)
+{
+    <div class="row g-0 align-items-center @CSS">
+        <div class="col px-1 text-muted truncate-text text-nowrap me-auto">
+            <strong>Start</strong> @Item.ToStartDate().ToShortDateString()
+        </div>
+        <div class="col px-1 text-muted truncate-text text-nowrap ms-auto">
+            <strong>Ende</strong> @Item.ToEndeDate().ToShortDateString()
+        </div>
+    </div>
+}
+
+
+@code {
+
+    [Parameter]
+    public IDTO Item { get; set; }
+
+    [Parameter]
+    public string CSS { get; set; } = "";
+
+    [Parameter]
+    public string Start { get; set; } = "";
+
+    [Parameter]
+    public string Ende { get; set; } = "";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        IItemType it = await new Factory(sql).BuildItemType(Item.ItemType);
+        if (it != null)
+        {
+            if (string.IsNullOrEmpty(Start))
+            {
+                Start = await it.GetRelevantPropertyName(RelevantPropertyType.StartDate);
+            }
+            if (string.IsNullOrEmpty(Ende))
+            {
+                Ende = await it.GetRelevantPropertyName(RelevantPropertyType.EndDate);
+            }
+        }
+
+        if (string.IsNullOrEmpty(Start))
+        {
+            Start = "Start";
+        }
+        if (string.IsNullOrEmpty(Ende))
+        {
+            Ende = "Ende";
+        }
+    }
+}

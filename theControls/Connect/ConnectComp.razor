@@ -10,7 +10,7 @@
 
 @if (ItemType != null)
 {
-    <ModalForm @key="@(new Guid().ToSecureString())" Title="einen Eintrag verbinden"
+    <ModalForm @key="@(new Guid().ToSecureString())" Title="vorhandenen Eintrag verbinden"
                ShowTitleInButton="false"
                ButtonText="@ButtonTitle" Value=""
                OnOKClicked="@( async e => { await OnOK(); } )">

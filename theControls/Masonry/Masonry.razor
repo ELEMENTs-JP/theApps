@@ -1,0 +1,51 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+<div class="masonry-grid @CssClass"
+     style="--masonry-columns: @Columns; --masonry-col-gap: @HorizontalGap; --masonry-row-gap: @VerticalGap;"
+     data-component="@ComponentName"
+     data-namespace="@ComponentNamespace">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public int Columns { get; set; } = 3;
+
+    [Parameter]
+    public string Gap { get; set; } = "1rem";
+
+    [Parameter]
+    public string? ColumnGap { get; set; }
+
+    [Parameter]
+    public string? RowGap { get; set; }
+
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    private string HorizontalGap => !string.IsNullOrWhiteSpace(ColumnGap)
+        ? ColumnGap
+        : ParseGap(Gap, index: 0);
+
+    private string VerticalGap => !string.IsNullOrWhiteSpace(RowGap)
+        ? RowGap
+        : ParseGap(Gap, index: 1);
+
+    private string ComponentName => GetType().Name;
+    private string ComponentNamespace => GetType().Namespace ?? string.Empty;
+
+    private static string ParseGap(string gap, int index)
+    {
+        var parts = gap.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0)
+        {
+            return "1rem";
+        }
+
+        return index < parts.Length ? parts[index] : parts[0];
+    }
+}

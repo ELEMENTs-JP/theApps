@@ -69,6 +69,16 @@ namespace theInfrastructure
 
             return de;
         }
+        public string GetDescription(string Key)
+        {
+            switch (Key)
+            {
+                case "OKR": {  return "Durch die Verknüpfung von strategischer Ausrichtung, messbaren Ergebnissen und regelmäßigen Fortschrittskontrollen schafft dieses System Transparenz und Fokus im Arbeitsalltag: Objectives geben die übergeordnete Richtung vor, Key Results machen den Erfolg anhand konkreter Kennzahlen objektiv überprüfbar, und kontinuierliche Check-Ins ermöglichen es, Abweichungen frühzeitig zu erkennen und zeitnah gegenzusteuern."; }
+
+                default:
+                    { return string.Empty; }
+            }
+        }
 
         // Property Changed 
         private void AppService_PropertyChanged(object? sender, PropertyChangedEventArgs e)

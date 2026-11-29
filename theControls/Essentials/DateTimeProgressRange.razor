@@ -1,0 +1,104 @@
+﻿@using System.Globalization
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+}
+else
+{
+    <div class="position-relative w-100 bg-light rounded-1 overflow-hidden @CSS" style="height: @(HeightPx)px;">
+        @if (_isVisible)
+        {
+            @if (_leftPercent == 0 && _widthPercent >= 100)
+            {
+                <div class="position-absolute top-0 bottom-0 start-0 end-0 @BarColorClass">
+                </div>
+            }
+            else
+            {
+                <div class="position-absolute top-0 bottom-0 @BarColorClass"
+                     style="left:@_leftPercent.ToString("0.###", CultureInfo.InvariantCulture)%;
+                    width:@_widthPercent.ToString("0.###", CultureInfo.InvariantCulture)%;">
+                </div>
+            }
+
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public DateTime OuterStart { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateTime OuterEnd { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateTime InnerStart { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateTime InnerEnd { get; set; }
+
+    [Parameter]
+    public string BarColorClass { get; set; } = "bg-primary";
+
+    [Parameter]
+    public string CSS { get; set; } = "";
+
+    [Parameter]
+    public int HeightPx { get; set; } = 20;
+
+    private string? _errorMessage;
+    private bool _isVisible;
+    private double _leftPercent;
+    private double _widthPercent;
+
+    protected override void OnParametersSet()
+    {
+        _errorMessage = null;
+        _isVisible = false;
+        _leftPercent = 0;
+        _widthPercent = 0;
+
+        if (OuterEnd <= OuterStart)
+        {
+            _errorMessage = "OuterEnd muss nach OuterStart liegen.";
+            return;
+        }
+
+        if (InnerEnd <= InnerStart)
+        {
+            _errorMessage = "InnerEnd muss nach InnerStart liegen.";
+            return;
+        }
+
+        // double totalTicks = (OuterEnd - OuterStart).Ticks;
+        // double startOffsetTicks = (InnerStart - OuterStart).Ticks;
+        // double endOffsetTicks = (InnerEnd - OuterStart).Ticks;
+
+        double totalTicks = (OuterEnd.Date.AddDays(1) - OuterStart.Date).Ticks;
+
+        double startOffsetTicks = (InnerStart.Date - OuterStart.Date).Ticks;
+        double endOffsetTicks = (InnerEnd.Date.AddDays(1) - OuterStart.Date).Ticks;
+
+        if (endOffsetTicks <= 0 || startOffsetTicks >= totalTicks)
+        {
+            return;
+        }
+
+        double clampedStart = Math.Max(0, startOffsetTicks);
+        double clampedEnd = Math.Min(totalTicks, endOffsetTicks);
+
+        if (clampedStart <= 0 && clampedEnd >= totalTicks)
+        {
+            _leftPercent = 0;
+            _widthPercent = 100;
+        }
+        else
+        {
+            _leftPercent = (clampedStart / totalTicks) * 100.0;
+            _widthPercent = ((clampedEnd - clampedStart) / totalTicks) * 100.0;
+        }
+
+        _isVisible = _widthPercent > 0;
+    }
+}

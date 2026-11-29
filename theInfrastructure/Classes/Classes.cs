@@ -2,12 +2,132 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Net;
 using System.Reflection.Metadata;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace theInfrastructure
 {
+    // Link 
+    public record LinkMetadata(string Title, string Description, Uri ResolvedUri);
 
+    public class LinkMetadataExtractor
+    {
+        private static readonly Regex TitleRegex = new(
+            @"<title[^>]*>(.*?)</title>",
+            RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
+
+        private static readonly Regex MetaTagRegex = new(
+            @"<meta\b[^>]*>",
+            RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
+
+        private static readonly Regex AttrRegex = new(
+            @"\b(name|property|content)\s*=\s*(?:""([^""]*)""|'([^']*)'|([^\s>]+))",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        public static bool TryExtractUrl(string? input, out Uri? uri)
+        {
+            uri = null;
+            if (string.IsNullOrWhiteSpace(input))
+                return false;
+
+            string candidate = input.Trim();
+
+            if (!candidate.Contains("http://", StringComparison.OrdinalIgnoreCase) &&
+                !candidate.Contains("https://", StringComparison.OrdinalIgnoreCase) &&
+                !candidate.Contains("www.", StringComparison.OrdinalIgnoreCase) &&
+                !candidate.Contains(".com", StringComparison.OrdinalIgnoreCase) &&
+                !candidate.Contains(".de", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            if (!candidate.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                !candidate.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                candidate = "https://" + candidate;
+            }
+
+            if (Uri.TryCreate(candidate, UriKind.Absolute, out Uri? parsed) &&
+                (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps) &&
+                parsed.Host.Contains('.'))
+            {
+                uri = parsed;
+                return true;
+            }
+
+            return false;
+        }
+
+        public async Task<LinkMetadata?> FetchMetadataAsync(string? input, HttpClient Http, CancellationToken cancellationToken = default)
+        {
+            if (!TryExtractUrl(input, out Uri? uri) || uri is null)
+                return null;
+
+            using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+            request.Headers.UserAgent.ParseAdd("Mozilla/5.0 (compatible; MetadataFetcher/1.0)");
+
+            using HttpResponseMessage response = await Http.SendAsync(
+                request,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+                return new LinkMetadata(string.Empty, string.Empty, response.RequestMessage?.RequestUri ?? uri);
+
+            string html = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            string title = ExtractTitle(html);
+            string description = ExtractDescription(html);
+
+            return new LinkMetadata(title, description, response.RequestMessage?.RequestUri ?? uri);
+        }
+
+        private static string ExtractTitle(string html)
+        {
+            Match match = TitleRegex.Match(html);
+            if (!match.Success)
+                return string.Empty;
+
+            string raw = Regex.Replace(match.Groups[1].Value, @"\s+", " ").Trim();
+            return WebUtility.HtmlDecode(raw);
+        }
+
+        private static string ExtractDescription(string html)
+        {
+            foreach (Match metaMatch in MetaTagRegex.Matches(html))
+            {
+                string? nameOrProp = null;
+                string? content = null;
+
+                foreach (Match attr in AttrRegex.Matches(metaMatch.Value))
+                {
+                    string key = attr.Groups[1].Value.ToLowerInvariant();
+                    string val = attr.Groups[2].Success
+                        ? attr.Groups[2].Value
+                        : attr.Groups[3].Success
+                            ? attr.Groups[3].Value
+                            : attr.Groups[4].Value;
+
+                    if (key is "name" or "property")
+                        nameOrProp = val.Trim();
+                    else if (key == "content")
+                        content = val;
+                }
+
+                if (content is not null &&
+                    (string.Equals(nameOrProp, "description", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(nameOrProp, "og:description", StringComparison.OrdinalIgnoreCase)))
+                {
+                    string cleaned = Regex.Replace(content, @"\s+", " ").Trim();
+                    return WebUtility.HtmlDecode(cleaned);
+                }
+            }
+
+            return string.Empty;
+        }
+    }
     public class EventRenderItem
     {
         public CalendarEvent Event { get; set; } = default!;

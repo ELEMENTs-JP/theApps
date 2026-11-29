@@ -1,5 +1,5 @@
-﻿@page "/Reporting"
-@page "/Reporting/{IT}/{ID}"
+﻿@page "/{App}/Reporting"
+@page "/{App}/Reporting/{IT}/{ID}"
 
 @inherits BaseCtl
 
@@ -17,6 +17,9 @@
 </div>
 
 @code {
+
+    [Parameter]
+    public string App { get; set; } = string.Empty;
 
     [Parameter]
     public string ID { get; set; } = string.Empty;

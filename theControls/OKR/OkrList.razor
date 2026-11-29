@@ -1,11 +1,65 @@
+@using theControls.Masonry
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 @inherits BaseCtl
 
-
-@foreach (IDTO item in Items)
+@if (Items.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Unternehmen").Count() >= 1)
 {
-    <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />    
+    <div class="d-flex">
+        <h2 class="h2 p-1">Unternehmen</h2>
+    </div>
+    <Masonry Columns="3" Gap="0.5rem 0.25rem">
+        @foreach (IDTO item in Items.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Unternehmen"))
+        {
+            <MasonryItem CssClass="">
+                <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
+            </MasonryItem>
+        }
+    </Masonry>
+}
+
+@if (Items.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Abteilung").Count() >= 1)
+{
+    <div class="d-flex">
+        <h2 class="h2 p-1">Abteilung</h2>
+    </div>
+
+    <Masonry Columns="3" Gap="0.5rem 0.25rem">
+        @foreach (IDTO item in Items.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Abteilung"))
+        {
+            <MasonryItem CssClass="">
+                <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
+            </MasonryItem>
+        }
+    </Masonry>
+}
+
+@if (Items.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Team").Count() >= 1)
+{
+    <div class="d-flex">
+        <h2 class="h2 p-1">Team</h2>
+    </div>
+    <Masonry Columns="3" Gap="0.5rem 0.25rem">
+        @foreach (IDTO item in Items.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Team"))
+        {
+            <MasonryItem CssClass="">
+                <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
+            </MasonryItem>
+        }
+    </Masonry>
+}
+
+@if (Items.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Personal").Count() >= 1)
+{
+    <h2 class="h2 p-1">Persönliche Ziele</h2>
+    <Masonry Columns="3" Gap="0.5rem 0.25rem">
+        @foreach (IDTO item in Items.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Personal"))
+        {
+            <MasonryItem CssClass="">
+                <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
+            </MasonryItem>
+        }
+    </Masonry>
 }
 
 
@@ -19,7 +73,7 @@
 
     List<IDTO> Items { get; set; }
 
-
+    // "Unternehmen", "Abteilung", "Team", "Personal"
     private IJSObjectReference? jsModule;
 
     protected override async Task OnInitializedAsync()

@@ -1,4 +1,6 @@
 ﻿@using System.Reflection
+@inherits BaseCtl
+
 @if (Item != null)
 {
     <ModalForm @key="@(new Guid().ToSecureString())" Title="Metadaten"
@@ -78,8 +80,12 @@
                     <div class="col-5 p-1 pe-5 text-muted text-truncate" title="@property.Property">
                         @property.Property
                     </div>
-                    <div class="col-7 p-1 text-truncate" style="min-width: 0;" title="@property.Value">
+                    <div class="col p-1 text-truncate" style="min-width: 0;" title="@property.Value">
                         @property.Value
+                    </div>
+                    <div class="col-auto p-1 px-2 hover pointer rounded-1" 
+                            @onclick="@( async e => { Item[property.Property] = ""; await Item.Save(sql); })">
+                        <i class="bi bi-x-square text-danger"></i>
                     </div>
                 </div>
             }

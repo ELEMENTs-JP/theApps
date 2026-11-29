@@ -1,59 +1,53 @@
 ﻿@using theControls.Icons
-@inject IMessagingBusService msg
-@inject ISqlDatabaseService sql
-
 @inherits BaseRow
 
+<div class="row g-0 rounded-1 hover p-1 px-2 fw-bold pointer my-1" title="@Item.ItemType"
+     @onclick="@( async e => { await Select(Item); })">
 
-    <div class="row g-0 rounded-1 hover p-1 px-2 fw-bold pointer my-1" title="@Item.ItemType"
-         @onclick="@( async e => { await Select(Item);  })">
-
-        @if (IsChild)
-        {
-            <div class="col-auto px-1">
-                <SymbolIcon Symbol="Icon.Corner" Color="#999" />
-            </div>
-        }
-
-        <div class="col pe-2">
-            @(Item.Title.ToSecureString())
+    @if (IsChild)
+    {
+        <div class="col-auto px-1">
+            <SymbolIcon Symbol="Icon.Corner" Color="#999" />
         </div>
+    }
 
-        <div class="col-auto text-muted border-start ps-2">
-            @(Item.ItemType.ToSecureString())
-        </div>
+    <div class="col pe-2">
+        @(Item.Title.ToSecureString())
     </div>
 
-    @if (RelatedItems.Any())
+    <div class="col-auto text-muted border-start ps-2">
+        @(Item.ItemType.ToSecureString())
+    </div>
+</div>
+
+@if (RelatedItems.Any())
+{
+    @if (Mode == HierarchyMode.Strict)
     {
-        @if (Mode == HierarchyMode.Strict)
+        @foreach (IDTO relItem in RelatedItems)
         {
-            @foreach (IDTO relItem in RelatedItems)
-            {
-                <HierarchyItem Item="@relItem" ItemType="ItemType" IsChild="true" Mode="HierarchyMode.Strict" />
-            }
+            <HierarchyItem Item="@relItem" ItemType="ItemType" IsChild="true" Mode="HierarchyMode.Strict" />
         }
-        @if (Mode == HierarchyMode.Related)
+    }
+    @if (Mode == HierarchyMode.Related)
+    {
+        @foreach (IItemType it in RelatedItemTypes)
         {
-            @foreach (IItemType it in RelatedItemTypes)
+            @foreach (var groupIT in RelatedItems.Select(se => se.ItemType).Distinct())
             {
-                @foreach (var groupIT in RelatedItems.Select(se => se.ItemType).Distinct())
+                @foreach (IDTO childItem in RelatedItems.Where(se => se.ItemType == groupIT))
                 {
-                    @foreach (IDTO childItem in RelatedItems.Where(se => se.ItemType == groupIT))
-                    {
-                        <HierarchyItem Item="@childItem" Mode="HierarchyMode.Related"
-                                ItemType="@it" IsChild="true" />
-                    }
+                    <HierarchyItem Item="@childItem" Mode="HierarchyMode.Related"
+                                   ItemType="@it" IsChild="true" />
                 }
             }
         }
     }
+}
 
 
 
 @code {
-
-
 
     [Parameter]
     public HierarchyMode Mode { get; set; } = HierarchyMode.Strict;
@@ -72,6 +66,8 @@
             msg.Publish(new AppMessage("Item", BusAction.Select, item));
 
             await LoadHierarchy();
+
+            await InvokeAsync(this.StateHasChanged);
         }
     }
 
@@ -90,26 +86,26 @@
 
     private async Task LoadHierarchy()
     {
-    //     if (Mode == HierarchyMode.Strict)
-    //     {
-    //         // gleicher ItemType
-    //         Context.RelatedItem = Item;
-    //         RelatedItems = await Context.RelatedItems(ItemType, AssociationTyp.Children);
-    //     }
+        if (Mode == HierarchyMode.Strict)
+        {
+            // gleicher ItemType (z.B. hierarchisches 'Tag')
+            RelatedItem = Item;
+            RelatedItems = await RelatedItem.GetRelatedItems(sql, Item.ItemType, AssociationTyp.Children);
+        }
 
-    //     if (Mode == HierarchyMode.Related)
-    //     {
-    //         IItemType parent = await new Factory(sql).BuildItemType(this.ItemType);
-    //         RelatedItemTypes = await parent.GetItemTypes(AssociationTyp.Children);
-    //         RelatedItems.Clear();
+        if (Mode == HierarchyMode.Related)
+        {
+            // IItemType parent = await new Factory(sql).BuildItemType(this.ItemType);
+            // RelatedItemTypes = await parent.GetItemTypes(AssociationTyp.Children);
+            // RelatedItems.Clear();
 
-    //         foreach (IItemType it in RelatedItemTypes)
-    //         {
-    //             Context.RelatedItem = Item;
-    //             List<IDTO> relatedItems = await Context.RelatedItems(it.Name, AssociationTyp.Children);
-    //             RelatedItems.AddRange(relatedItems);
-    //         }
-    //     }
+            // foreach (IItemType it in RelatedItemTypes)
+            // {
+            //     RelatedItem = Item;
+            //     List<IDTO> relatedItems = await RelatedItem.GetRelatedItems(sql, it.Name, AssociationTyp.Children);
+            //     RelatedItems.AddRange(relatedItems);
+            // }
+        }
     }
 
 }

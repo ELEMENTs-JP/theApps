@@ -4,12 +4,10 @@
 
 @if (!string.IsNullOrEmpty(this.Label))
 {
-    <label class="form-label @LabelCSS" for="@ID" data-id="lbl-selection-@ID">
+    <label class="form-label @LabelCSS 
+        @( !string.IsNullOrEmpty(this.TitleNavigationLink) ? " pointer link-icon " : " " )"
+           for="@ID" data-id="lbl-selection-@ID" @onclick="Navigate">
         @Label
-     @if (!string.IsNullOrEmpty(TitleNavigationLink))
-        {
-            <i class="bi bi-box-arrow-up-right pointer mx-2 small" @onclick="Navigate"></i>
-        }    
     </label>
 }
 

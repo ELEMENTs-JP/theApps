@@ -15,6 +15,7 @@ namespace theInfrastructure
         bool IsNavigation { get; set; } // wird im App Selector // Navigation angezeigt oder nicht 
         bool IsActive { get; set; } // legt fest ob die App aktiv ist und verwendet werden kann (Feature on off) 
         bool HasReporting { get; set; }
+        int Sortierung { get; set; } // Sortierung in der Navigation 
         Task<List<IItemType>> GetItemTypes(
             AssociationTyp ast = AssociationTyp.Association);
         Task<List<IDTO>> GetPages(AssociationTyp ast = AssociationTyp.Association);
@@ -36,6 +37,7 @@ namespace theInfrastructure
         public bool IsNavigation { get; set; } = true;
         public bool IsActive { get; set; } = true;
         public bool HasReporting { get; set; } = false;
+        public int Sortierung { get; set; } = 1;
 
         public virtual async Task<List<IItemType>> GetItemTypes(
             AssociationTyp ast = AssociationTyp.Association)

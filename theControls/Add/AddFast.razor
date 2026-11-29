@@ -1,4 +1,6 @@
-﻿@using theControls.Add
+﻿@using System.Net
+@using System.Text.RegularExpressions
+@using theControls.Add
 @using theControls.Icons
 @using theControls.Input
 @using theControls.Modal
@@ -9,6 +11,7 @@
 @inject IMessagingBusService msg
 @inject ISearchService search
 @inject IJSRuntime js
+@inject HttpClient client
 @implements IAsyncDisposable
 
 @if (ItemType != null)
@@ -175,12 +178,34 @@
             return;
         }
 
-        // Erstellen
+        // Check for Link 
+        string link = string.Empty;
+        string description = string.Empty;
+        if (ItemType.Typ == ItemTypeTyp.Link)
+        {
+            // Link 
+            link = Title;
+
+            // Extraction 
+            LinkMetadataExtractor extractor = new();
+            LinkMetadata? lmtd = await extractor.FetchMetadataAsync(Title, client);
+            this.Title = lmtd?.Title;
+            description = lmtd?.Description ?? string.Empty;
+        }
+
+        // Erstellen 
         Context.ItemType = this.ItemType;
         Guid ID = await Context.Create(Title);
 
-        // Laden
+        // Laden 
         await Context.Load(ID.ToSecureString());
+
+        // Link setzen 
+        if (ItemType.Typ == ItemTypeTyp.Link)
+        {
+            Context.Item["Link"] = link;
+            Context.Item["Information"] = description;
+        }
 
         // Update
         await Context.Update(Context.Item);
@@ -253,7 +278,7 @@
     }
 
     
-    
+    // Dispose 
     public async ValueTask DisposeAsync()
     {
         try
@@ -273,4 +298,6 @@
             System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BoardComp : " + ex.Message);
         }
     }
+
+ 
 }

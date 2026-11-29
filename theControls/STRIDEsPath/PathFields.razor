@@ -11,13 +11,13 @@
             }
             @if (!string.IsNullOrEmpty(Status))
             {
-                <div class="col-auto p-1 px-2">
+                <div class="col-auto me-auto p-1 px-2">
                     <StatusBox Value="@Status" />
                 </div>
             }
             @if (!string.IsNullOrEmpty(Progress))
             {
-                <div class="col-auto p-1">
+                <div class="col-auto ms-auto p-1">
                     <ProgressBar Value="@Progress" />
                 </div>
             }

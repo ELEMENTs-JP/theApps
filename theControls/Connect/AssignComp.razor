@@ -53,7 +53,14 @@
                          ValueChanged="@( async e => { Matchcode = e; await Search(); })" />
             </div>
 
-              @foreach (string it in Items.Select(se => se.ItemType).Distinct())
+         @*    @if (ItemItemType.RelatedItemTypes.Count() >= 1)
+            {
+                <div class="d-flex justify-content-center align-items-center">
+                    <ButtonSelectionBox Items="@( ItemItemType.RelatedItemTypes.ToIDTO() )" />
+                </div>
+            } *@
+
+            @foreach (string it in Items.Select(se => se.ItemType).Distinct())
             {
                 <div class="border-bottom fw-bold small text-secondary mt-2">
                     @it
@@ -61,23 +68,19 @@
 
                 @foreach (IDTO item in Items.Where(se => se.ItemType == it))
                 {
-                <div class="row g-0 hover pointer rounded-2 p-1 my-2" @onclick="@( async e => { SelectedItem = item; })">
-                    <div class="col-1 p-1 text-muted small">
-                        @item.ID
+                    <div class="row g-0 hover pointer rounded-2 p-1 my-2" @onclick="@( async e => { SelectedItem = item; })">
+                        <div class="col-1 p-1 text-muted small">
+                            @item.ID
+                        </div>
+                        <div class="col p-1 fw-bold px-2">
+                            @item.Title
+                        </div>
+                        <div class="col-2 p-1 small text-muted text-end">
+                            @item.ItemType
+                        </div>
                     </div>
-                    <div class="col p-1 fw-bold px-2">
-                        @item.Title
-                    </div>
-                    <div class="col-2 p-1 small text-muted text-end">
-                        @item.ItemType
-                    </div>
-                </div>
                 }
             }
-
-    
-
-      
 
         </ChildContent>
     </ModalForm>
@@ -88,12 +91,16 @@
     [Parameter]
     public IDTO Item { get; set; }
 
+    private IItemType ItemItemType { get; set; }
+
     [Parameter]
     public string ButtonTitle { get; set; } = "Connect";
 
     private IDTO SelectedItem { get; set; }
 
     private List<IDTO> Items { get; set; } = new();
+
+
 
     // Fields
     private string Matchcode { get; set; } = string.Empty;
@@ -109,11 +116,28 @@
     {
         await base.OnParametersSetAsync();
 
+        if (Item != null)
+        {
+            ItemItemType = await new Factory(sql).BuildItemType(Item.ItemType);
+        }
     }
 
     private async Task Search()
     {
-        this.Items = await search.Search(this.Matchcode);
+        var results = await search.Search(this.Matchcode) ?? Enumerable.Empty<IDTO>();
+
+        var allowedTypes = new HashSet<string>(
+            ItemItemType.RelatedItemTypes?
+                .Select(t => t.ItemType)
+                .Where(t => !string.IsNullOrWhiteSpace(t)!) ?? Enumerable.Empty<string>(),
+            StringComparer.OrdinalIgnoreCase);
+
+        this.Items = (allowedTypes.Count == 0
+                ? results.Where(item => item is not null)
+                : results.Where(item => item is not null &&
+                                        !string.IsNullOrWhiteSpace(item.ItemType) &&
+                                        allowedTypes.Contains(item.ItemType!)))
+            .ToList();
     }
 
     private async Task OnOK()
@@ -132,7 +156,7 @@
             }
         }
 
-        // Assign 
+        // Assign
         await sql.Assign(this.Item, this.SelectedItem, this.Association);
 
         if (OnConnected.HasDelegate)

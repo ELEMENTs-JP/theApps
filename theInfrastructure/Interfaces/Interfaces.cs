@@ -55,7 +55,8 @@ namespace theInfrastructure
         LocaleConfiguration Configuration { get; set; }
         string GetLabel(string de, string en, string es);
         string GetLabel(string de, string en);
-        string DefaultFilePath { get; set; } 
+        string DefaultFilePath { get; set; }
+        string GetDescription(string key);
     }
 
     public interface ISecurityService
@@ -174,34 +175,30 @@ namespace theInfrastructure
     }
     public interface IDTO
     {
-
         Guid GUID { get; set; }
-
         Guid MasterGUID { get; set; }
-
         string? ID { get; set; }
-
         string ItemType { get; set; }
-
         string Title { get; set; }
-
         string? Content { get; set; }
-
         string? Matchcode { get; set; }
 
         List<ItemProperty> Properties { get; set; }
         string this[string propertyName] { get; set; }
         string? RelationType { get; set; }
         Metadata Metadata { get; set; }
-        string Description();
 
         // Helper 
         Task<List<IDTO>> GetRelatedItems(ISqlDatabaseService sql,
               string ItemType, AssociationTyp typ = AssociationTyp.Children);
         void Assign(ISqlDatabaseService sql, IDTO dtoToAssign, AssociationTyp typ = AssociationTyp.Children);
         Task Remove(ISqlDatabaseService sql, IDTO dtoToRemove);
-
         Task Save(ISqlDatabaseService sql);
+
+        // Helper 
+        string Description();
+        DateTime ToStartDate();
+        DateTime ToEndeDate();
     }
     public interface IRelationDTO
     {

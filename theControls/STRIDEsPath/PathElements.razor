@@ -25,7 +25,7 @@
 
             <VerticalPath>
                 <Head>
-                    <strong>Business Modell</strong>
+                    <strong>@itemType.ToString()</strong>
                 </Head>
                 <Content>
                     @foreach (IDTO item in this.Items.Where(se => se.ItemType == itemType.Name))
