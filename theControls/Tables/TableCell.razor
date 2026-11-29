@@ -30,10 +30,9 @@
         }
         else
         {
-
             @foreach (IDTO dto in this.Items)
             {
-                <a class="px-1 text-nowrap text-truncate"
+                <a class="px-2 text-nowrap text-truncate rounded-1 bg-surface-secondary "
                    style="max-width:5rem;"
                    title="@dto.Title"
                    href="@( "/Item/" + dto.ItemType + "/" + dto.GUID )">

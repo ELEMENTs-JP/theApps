@@ -42,7 +42,7 @@
         if (sec.Principal == null)
             return;
 
-        IItemType pItemType = await new Factory(sql).BuildItemType(sec.Principal.ItemType);
+        IItemType pItemType = await appService.BuildItemType(sec.Principal.ItemType);
 
         if (pItemType == null)
             return;
@@ -54,9 +54,9 @@
         IsEditable = sec.User["IsAdmin"].ToSecureBool();
         FieldTyp typ = ((sec.User["IsAdmin"].ToSecureBool()) ? FieldTyp.TextArea : FieldTyp.TextBlock);
 
-        fVision = new Factory(sql).BuildField(typ, "Vision", "Die Vision");
-        fMission = new Factory(sql).BuildField(typ, "Mission", "Die Mission");
-        fStrategy = new Factory(sql).BuildField(typ, "Strategy", "Die Strategie");
+        fVision = appService.BuildField(typ, "Vision", "Die Vision");
+        fMission = appService.BuildField(typ, "Mission", "Die Mission");
+        fStrategy = appService.BuildField(typ, "Strategy", "Die Strategie");
 
     }
 

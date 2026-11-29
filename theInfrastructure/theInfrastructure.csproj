@@ -25,7 +25,6 @@
     <Folder Include="Farm\11_Predefined\1_Strategy\04_BD\" />
     <Folder Include="Farm\11_Predefined\3_Tactical\" />
     <Folder Include="Farm\11_Predefined\5_Operational\" />
-    <Folder Include="Farm\11_Predefined\7_Cross\" />
     <Folder Include="Farm\11_Predefined\9_Support\" />
   </ItemGroup>
 

@@ -1,29 +1,33 @@
 ﻿@using System.Globalization
 
-@if (!string.IsNullOrEmpty(_errorMessage))
-{
-}
-else
-{
-    <div class="position-relative w-100 bg-light rounded-1 overflow-hidden @CSS" style="height: @(HeightPx)px;">
+<div class="d-flex align-items-center" title="zeitliche Lage">
+    <i class="bi bi-calendar3-range text-muted pe-2"></i>
+
+    @if (ShowDates)
+    {
+     <div class="small text-muted pe-2">
+            @InnerStart.ToShortDateString()
+     </div>   
+    }
+
+    <div class="position-relative w-100 glass rounded-1 overflow-hidden @CSS" style="height: @(HeightPx)px;">
         @if (_isVisible)
         {
-            @if (_leftPercent == 0 && _widthPercent >= 100)
-            {
-                <div class="position-absolute top-0 bottom-0 start-0 end-0 @BarColorClass">
-                </div>
-            }
-            else
-            {
-                <div class="position-absolute top-0 bottom-0 @BarColorClass"
-                     style="left:@_leftPercent.ToString("0.###", CultureInfo.InvariantCulture)%;
-                    width:@_widthPercent.ToString("0.###", CultureInfo.InvariantCulture)%;">
-                </div>
-            }
-
+            <div class="position-absolute top-0 bottom-0 @BarColorClass"
+                 style="left:@_leftPercent.ToString("0.###", CultureInfo.InvariantCulture)%;
+                width:@_widthPercent.ToString("0.###", CultureInfo.InvariantCulture)%;">
+            </div>
         }
     </div>
-}
+
+    @if (ShowDates)
+    {
+        <div class="small text-muted ps-2">
+            @InnerEnd.ToShortDateString()
+        </div>
+    }
+</div>
+
 
 @code {
     [Parameter, EditorRequired]
@@ -45,7 +49,10 @@ else
     public string CSS { get; set; } = "";
 
     [Parameter]
-    public int HeightPx { get; set; } = 20;
+    public bool ShowDates { get; set; } = false;
+
+    [Parameter]
+    public int HeightPx { get; set; } = 16;
 
     private string? _errorMessage;
     private bool _isVisible;

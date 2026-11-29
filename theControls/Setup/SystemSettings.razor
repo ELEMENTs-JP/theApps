@@ -100,8 +100,8 @@ appService.Configuration.Save();     })" />
         await base.OnInitializedAsync();
 
         // Field
-        LanguageField = new Factory(sql).BuildField(FieldTyp.Language);
-        CurrencyField = new Factory(sql).BuildField(FieldTyp.Currency);
+        LanguageField = appService.BuildField(FieldTyp.Language);
+        CurrencyField = appService.BuildField(FieldTyp.Currency);
     }
 
     private async Task PushFeatureUpdate()

@@ -1,6 +1,7 @@
 ﻿@using theControls.Folder
 @inject ISqlDatabaseService sql
 @inject IMessagingBusService msg
+@inject IAppService appService
 
 @if (ItemType != null)
 {
@@ -135,7 +136,7 @@
             {
                 Item = (IDTO)message.Payload;
 
-                EditItemType = await new Factory(sql).BuildItemType(Item.ItemType);
+                EditItemType = await appService.BuildItemType(Item.ItemType);
             }
             await InvokeAsync(StateHasChanged);
         }
@@ -157,7 +158,7 @@
     {
         Item = dto;
 
-        EditItemType = await new Factory(sql).BuildItemType(dto.ItemType);
+        EditItemType = await appService.BuildItemType(dto.ItemType);
     }
    
     public async ValueTask DisposeAsync()

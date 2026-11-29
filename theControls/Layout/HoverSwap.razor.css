@@ -1,0 +1,37 @@
+﻿/* --- HOVER SWAP --- */
+
+.hover-swap {
+    display: grid;
+    overflow: hidden;
+}
+
+    .hover-swap > div {
+        grid-area: 1 / 1;
+        transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+.hover-swap__show {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+}
+
+.hover-swap__hidden {
+    transform: translateY(100%);
+    opacity: 0;
+    visibility: hidden;
+}
+
+.hover-swap:hover .hover-swap__show {
+    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
+}
+
+.hover-swap:hover .hover-swap__hidden {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+}
+
+/* --- HOVER SWAP --- */

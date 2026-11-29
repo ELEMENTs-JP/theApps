@@ -1,0 +1,19 @@
+﻿
+<div class="hover-swap">
+    <div class="hover-swap__show">
+        @ShowContent
+    </div>
+    <div class="hover-swap__hidden">
+        @HiddenContent
+    </div>
+</div>
+
+
+@code {
+
+    [Parameter]
+    public RenderFragment ShowContent { get; set; }
+
+    [Parameter]
+    public RenderFragment HiddenContent { get; set; }
+}

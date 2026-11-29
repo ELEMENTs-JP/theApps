@@ -1,0 +1,72 @@
+﻿@inherits BaseCtl
+
+@if (User != null)
+{
+    <div class="px-4 py-2 border-top">
+
+        @if (Business != null)
+        {
+            <div class="w-100 p-1 px-2">
+                <div class="small fw-bold">
+                    <i class="ti ti-building text-muted pe-2"></i>
+                    @Business.Title
+                </div>
+            </div>
+        }
+
+        @if (Department != null)
+        {
+            <div class="w-100 p-1 px-2  ">
+                <div class="small fw-bold">
+                    <i class="bi bi-layout-wtf text-muted pe-2"></i>
+                    @Department.Title
+                </div>
+            </div>
+        }
+        @if (Team != null)
+        {
+            <div class="w-100 p-1 px-2">
+                <div class="small fw-bold"><i class="bi bi-people text-muted pe-2"></i>@Team.Title</div>
+            </div>
+        }
+        <div class="w-100 p-1 px-2  ">
+            <div class="small fw-bold"><i class="bi bi-person text-muted pe-2"></i>@User.Title</div>
+        </div>
+    </div>
+}
+
+
+
+
+@code {
+
+    [Parameter]
+    public IDTO User { get; set; }
+
+    private IDTO Team { get; set; }
+    private IDTO Department { get; set; }
+    private IDTO Business { get; set; }
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        if (User != null)
+        {
+            List<IDTO> teams = await User.GetRelatedItems(sql, "Team", AssociationTyp.NULL);
+            Team = teams.FirstOrDefault();
+
+            if (Team != null)
+            {
+                List<IDTO> departments = await Team.GetRelatedItems(sql, "Abteilung", AssociationTyp.NULL);
+                Department = departments.FirstOrDefault();
+
+                if (Department != null)
+                {
+                    List<IDTO> bs = await Department.GetRelatedItems(sql, "Unternehmen", AssociationTyp.NULL);
+                    Business = bs.FirstOrDefault();
+                }
+
+            }
+        }
+    }
+}

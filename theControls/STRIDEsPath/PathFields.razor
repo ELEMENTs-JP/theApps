@@ -2,26 +2,36 @@
 {
     @if (!string.IsNullOrEmpty(Priority) || !string.IsNullOrEmpty(Status) || !string.IsNullOrEmpty(Progress))
     {
-        <div class="row g-0 bg-surface-secondary border rounded p-1 align-items-center">
-            @if (!string.IsNullOrEmpty(Priority))
-            {
-                <div class="col-auto p-1">
-                    <PriorityBox Value="@Priority" />
-                </div>
-            }
-            @if (!string.IsNullOrEmpty(Status))
-            {
-                <div class="col-auto me-auto p-1 px-2">
-                    <StatusBox Value="@Status" />
-                </div>
-            }
-            @if (!string.IsNullOrEmpty(Progress))
-            {
-                <div class="col-auto ms-auto p-1">
-                    <ProgressBar Value="@Progress" />
-                </div>
-            }
-        </div>
+        <HoverZoneSwap CssClass="bg-surface-secondary border rounded p-1 px-2">
+            <LeftContent>
+                @if (!string.IsNullOrEmpty(Priority))
+                {
+                    <PriorityBox Value="@Priority" Label="Priorität" />
+                }
+            </LeftContent>
+            <CenterContent>
+                @if (!string.IsNullOrEmpty(Progress))
+                {
+                    <ProgressBar Value="@Progress" MinWidth="65" />
+                }
+            </CenterContent>
+            <CenterHoverContent>
+             
+                <DateTimeProgressRange OuterStart="@DateTime.Now.Date.StartOfYear()"
+                                       OuterEnd="@DateTime.Now.Date.EndOfYear()"
+                                       InnerStart="@Item.ToStartDate()"
+                                       InnerEnd="@Item.ToEndeDate()"
+                                       BarColorClass="bg-success"
+                                       ShowDates="true" HeightPx="12" CSS="" />
+
+            </CenterHoverContent>
+            <RightContent>
+                @if (!string.IsNullOrEmpty(Status))
+                {
+                    <StatusBox Value="@Status" Label="Status" />
+                }
+            </RightContent>
+        </HoverZoneSwap>
     }
 }
 

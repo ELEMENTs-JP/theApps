@@ -1,4 +1,4 @@
-﻿@inject IAppService app
+﻿@inject IAppService appService
 @inject ISqlDatabaseService sql
 @inject ISecurityService sec
 @inject IMessagingBusService msg
@@ -247,10 +247,10 @@
             if (sec.Configuration.EventHandler == true)
             {
                 // Event
-                IItemEventArgs args = new ItemEventArgs(newItem, null, sql, sec, app);
+                IItemEventArgs args = new ItemEventArgs(newItem, null, sql, sec, appService);
 
                 // Create Event
-                IItemType it = await new Factory(sql).BuildItemType(qp.ItemType);
+                IItemType it = await appService.BuildItemType(qp.ItemType);
                 newItem = await it.OnCreateItem(args);
             }
 

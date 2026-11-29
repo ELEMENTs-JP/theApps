@@ -153,7 +153,7 @@
                 IItemEventArgs args = new ItemEventArgs(newItem, null, sql, sec, app);
 
                 // Create Event
-                IItemType it = await new Factory(sql).BuildItemType(qp.ItemType);
+                IItemType it = await app.BuildItemType(qp.ItemType);
                 newItem = await it.OnCreateItem(args);
             }
 

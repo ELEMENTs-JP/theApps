@@ -118,7 +118,7 @@
                     {
                         string itemTypeCandidate = segments[i];
 
-                        IItemType? _it = await new Factory(sql).BuildItemType(itemTypeCandidate);
+                        IItemType? _it = await app.BuildItemType(itemTypeCandidate);
                         if (_it != null)
                         {
                             IApp? _app = await app.AppByItemType(_it);
@@ -137,7 +137,7 @@
                 // 2. Versuch (Fallback): Prüfen, ob ein Segment eine reine App ist (über die Factory)
                 foreach (string seg in segments.AsEnumerable().Reverse())
                 {
-                    IApp? _app = await new Factory(sql).BuildApp(seg);
+                    IApp? _app = await app.BuildApp(seg);
                     if (_app != null)
                     {
                         await app.SetApp(_app);

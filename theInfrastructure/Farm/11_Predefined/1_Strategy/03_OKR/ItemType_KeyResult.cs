@@ -15,6 +15,7 @@ namespace theInfrastructure
             this.Order = 22;
             Description = "";
             this.IsPathElement = true;
+            this.HtmlIcon = "<i class='bi bi-card-checklist'></i>";
 
             // Related ItemTypes for Search 
             RelatedItemTypes = new() { new() { ItemType = "Objective" }, new() { ItemType = "CheckIn" } };

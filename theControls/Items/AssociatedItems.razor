@@ -1,6 +1,7 @@
 ﻿@inject NavigationManager nm
 @inject ISqlDatabaseService sql
 @inject IMessagingBusService msg
+@inject IAppService appService
 
 @if (Item != null)
 {
@@ -42,7 +43,7 @@
                     {
                             <ListItem @key="@dto.GUID"  Item="@dto" ExtendedView="true" ItemCSS="px-1"
                                 RelatedItem="@this.Item"  IsRelated="@( (Item != null) )"
-                                ItemType="@( new Factory(sql).BuildItemType(dto.ItemType).Result )"
+                                ItemType="@( appService.BuildItemType(dto.ItemType).Result )"
                                 OnDisconnect="@( async e => { await RemoveItem(dto);} )" />
                     }
                 }

@@ -1,6 +1,7 @@
 ﻿@inject IJSRuntime JS
 @inject ISqlDatabaseService sql
 @inject ISecurityService sec
+@inject IAppService appService
 @inject IMessagingBusService msg
 @implements IAsyncDisposable
 @implements IBoard
@@ -18,7 +19,7 @@
 
                     <ListItem @key="@entry.GUID" Item="@entry" 
                                 IsSortable="true" CSS="border rounded-2 p-1 m-2"
-                              ItemType="@( new Factory(sql).BuildItemType(entry.ItemType).Result )" />
+                              ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>
             </DragDropContainer>
@@ -32,7 +33,7 @@
                 <ItemTemplate Context="entry">
 
                     <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
-                              ItemType="@( new Factory(sql).BuildItemType(entry.ItemType).Result )" />
+                              ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>
             </DragDropContainer>
@@ -46,7 +47,7 @@
                 <ItemTemplate Context="entry">
 
                     <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
-                              ItemType="@( new Factory(sql).BuildItemType(entry.ItemType).Result )" />
+                              ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>
             </DragDropContainer>
@@ -60,7 +61,7 @@
                 <ItemTemplate Context="entry">
 
                     <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
-                              ItemType="@( new Factory(sql).BuildItemType(entry.ItemType).Result )" />
+                              ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>
             </DragDropContainer>
@@ -77,7 +78,7 @@
             <ItemTemplate Context="entry">
 
                 <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
-                          ItemType="@( new Factory(sql).BuildItemType(entry.ItemType).Result )" />
+                          ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
             </ItemTemplate>
         </DragDropContainer>

@@ -1,0 +1,34 @@
+﻿@inherits BaseCtl
+
+<div class="d-flex ps-4">
+
+    @foreach (IDTO user in User)
+    {
+        <MinUserProfileImg @key="@user.GUID" User="@user" ShowUserName="@ShowUserName" Style="margin-left:-25px;" />
+    }
+</div>
+
+@code {
+
+    [Parameter]
+    public IDTO Item { get; set; }
+
+    private List<IDTO> User { get; set; } = new();
+
+    [Parameter]
+    public string ItemType { get; set; } = "User";
+
+    [Parameter]
+    public bool ShowUserName { get; set; } = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        if (Item != null)
+        {
+            User = await Item.GetRelatedItems(sql, ItemType, AssociationTyp.Association);
+        }
+    }
+
+}

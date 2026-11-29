@@ -9,6 +9,7 @@
 @inject NavigationManager nm
 @inject IMessagingBusService msg
 @inject ILocalizationService loc
+@inject IAppService appService
 @inject ISecurityService sec
 @implements IAsyncDisposable
 
@@ -212,7 +213,7 @@
     private async Task OnItemTypeSelect(string itemType)
     {
 
-        IItemType it = await new Factory(sql).BuildItemType(itemType);
+        IItemType it = await appService.BuildItemType(itemType);
         
         nm.NavToLibrary(it.Name, it.Typ);
         

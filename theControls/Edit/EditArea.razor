@@ -14,7 +14,7 @@
         <Icon>
             @if (ItemType.Typ == ItemTypeTyp.User)
             {
-                <MinUserProfileImg Style="margin-top:6px;" User="@Context.Item" SizeStyle="height: 60px; width: 60px;" />
+                <UserProfileImage User="@Context.Item" ShowUserName="false" UserImageWidthHeight=" height:64px; width:64px; margin-top:-5px; margin-bottom:-5px; margin-left:-5px; " />
             }
         </Icon>
         <Header>
@@ -134,7 +134,7 @@
             return;
 
         // Field
-        TitleField = new Factory(sql).BuildField(FieldTyp.Heading);
+        TitleField = appService.BuildField(FieldTyp.Heading);
         Fields = await ItemType.GetFields();
         Fields = Fields.Where(se => se.OnDisplay.Edit == true).ToList();
 

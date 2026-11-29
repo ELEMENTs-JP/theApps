@@ -106,7 +106,7 @@
         await base.OnParametersSetAsync();
 
         // Field
-        TitleField = new Factory(sql).BuildField(FieldTyp.Heading);
+        TitleField = appService.BuildField(FieldTyp.Heading);
 
         Context = new QueryContext(sql, sec, new ItemType_Query(), Item);
 

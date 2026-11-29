@@ -106,6 +106,13 @@ namespace theInfrastructure
         event PropertyChangedEventHandler PropertyChanged;
         void Init();
 
+        // Factory 
+        Task<IApp?> BuildApp(string name);
+        Task<IItemType?> BuildItemType(string name);
+        IField BuildField(FieldTyp fieldTyp, string column = "", string title = "");
+        IField BuildField(string fieldTyp);
+
+
     }
     public interface ISqlDatabaseService
     {

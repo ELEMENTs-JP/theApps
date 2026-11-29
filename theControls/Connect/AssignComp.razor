@@ -6,6 +6,7 @@
 @inject IMessagingBusService msg
 @inject ISecurityService sec
 @inject ISearchService search
+@inject IAppService appService
 
 @implements IAsyncDisposable
 
@@ -118,7 +119,7 @@
 
         if (Item != null)
         {
-            ItemItemType = await new Factory(sql).BuildItemType(Item.ItemType);
+            ItemItemType = await appService.BuildItemType(Item.ItemType);
         }
     }
 

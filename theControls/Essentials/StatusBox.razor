@@ -1,9 +1,15 @@
 ﻿
 <div class="d-flex align-items-center flex-nowrap">
+
+    @if (!string.IsNullOrEmpty(this.Label))
+    {
+        <small class="text-muted pe-2">@Label</small>
+    }
+
     <SymbolIcon Symbol="@( Status.IconByStatus(Value))"
                 Color="@( Status.ColorByStatusValue(Value) )" />
 
-    <div class="px-1">
+    <div class="px-1 text-truncate-1">
         @Value
     </div>
 
@@ -16,5 +22,8 @@
 
     [Parameter]
     public string ID { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Label { get; set; } = string.Empty;
 
 }

@@ -6,7 +6,7 @@
 @inject ISecurityService sec
 @inject ISqlDatabaseService sql
 @inject IJSRuntime js
-@inject IAppService app
+@inject IAppService appService
 @inject NavigationManager nm
 
 <AppLayout>
@@ -50,8 +50,7 @@
     {
         await base.OnInitializedAsync();
 
-        Factory f = new Factory(sql);
-        ItemType = await f.BuildItemType("Task");
+        ItemType = await appService.BuildItemType("Task");
     }
     protected override async Task OnParametersSetAsync()
     {
@@ -66,7 +65,7 @@
         if (firstRender)
         {
             // Default == Mandant
-            string wallpaper = app.Configuration.Background;
+            string wallpaper = appService.Configuration.Background;
 
             if (sec.User != null)
             {
@@ -79,7 +78,7 @@
 
             await js.InvokeVoidAsync("setBodyBackground", wallpaper);
 
-            bool IsClassActive = app.Configuration.Blur.ToSecureBool();
+            bool IsClassActive = appService.Configuration.Blur.ToSecureBool();
             await js.InvokeVoidAsync("toggleClass", "blur", IsClassActive);
 
         }

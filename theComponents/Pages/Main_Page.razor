@@ -46,7 +46,7 @@ else
     {
         await base.OnParametersSetAsync();
 
-        InternalItemType = await new Factory(sql).BuildItemType(ItemType);
+        InternalItemType = await appService.BuildItemType(ItemType);
 
         appService.PropertyChanged += AppService_PropertyChanged;
     }

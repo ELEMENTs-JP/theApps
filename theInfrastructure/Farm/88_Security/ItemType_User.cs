@@ -46,7 +46,17 @@ namespace theInfrastructure
                 Column = "Password", DefaultValue="Password",
                 OnDisplay = new FieldDisplay(false, false, false, false),
                 CSS = " col-12 col-md-6 col-lg-6 " });
-            
+
+            Fields.Add(new Field()
+            {
+                Column = "User",
+                Title = "Technischer User",
+                Typ = FieldTyp.Select,
+                ItemType = "Employee",
+                CSS = " col-12 col-md-6 col-lg-6 ",
+                OnDisplay = new FieldDisplay(true, true, false, false),
+            });
+
             Fields.Add(new Field() 
             { 
                 Title = "Administrator", Typ = FieldTyp.CheckBox, 
@@ -59,7 +69,14 @@ namespace theInfrastructure
                 CSS = " col-12 col-md-6 col-lg-6 " });
             
             
-            Fields.Add(new Field() { Title = "Wallpaper", Typ = FieldTyp.Text, Column = "Wallpaper", CSS = " col-12 col-md-12 col-lg-12 " });
+            Fields.Add(new Field() 
+            { 
+                Title = "Wallpaper", 
+                Typ = FieldTyp.Text, 
+                Column = "Wallpaper", 
+                OnDisplay = new FieldDisplay(true, true, false, false),
+                CSS = " col-12 col-md-12 col-lg-12 " 
+            });
 
             // Fields.Add(new Field() { Title = "Anzeige", Typ = FieldTyp.Text, Column = "Anzeige", CSS = " col-6 ", Condition = new FieldCondition("Condition","Test") });
             // Fields.Add(new Field() { Title = "Condition", Typ = FieldTyp.Text, Column = "Condition", CSS = " col-6 " });

@@ -67,7 +67,7 @@
             string it = Item["ItemType"].ToSecureString();
             if (!string.IsNullOrEmpty(it))
             {
-                ItemType = await new Factory(sql).BuildItemType(it);
+                ItemType = await appService.BuildItemType(it);
             }
             else
             {
@@ -78,7 +78,7 @@
         if (ItemType != null)
         {
             // Field
-            field = new Factory(sql).BuildField(FieldTyp.ItemTypeList);
+            field = appService.BuildField(FieldTyp.ItemTypeList);
             field.Column = "ItemType";
             field.Title = "ItemType";
             field.Description = "Bitte wählen Sie den ItemType.";

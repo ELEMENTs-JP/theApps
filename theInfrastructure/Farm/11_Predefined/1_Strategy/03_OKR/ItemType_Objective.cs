@@ -17,6 +17,7 @@ namespace theInfrastructure
             Description = "";
             this.IsPathElement = true;
             this.AppItemType = true;
+            this.HtmlIcon = "<i class='bi bi-bullseye'></i>";
 
             // Related ItemTypes for Search 
             RelatedItemTypes = new() { new() { ItemType = "KeyResult" }, new() { ItemType = "CheckIn" } };
@@ -42,14 +43,25 @@ namespace theInfrastructure
                 Column = "Result",
                 Title = "Erwartete Ergebnis",
                 Typ = FieldTyp.TextArea,
-                CSS = "col-12",
+                CSS = "col-12 col-lg-8",
                 Description = "Wie sieht das erwartete Ergebnis dieses Ziels aus?",
                 OnDisplay = new FieldDisplay(true, true, false, false),
             });
 
             fields.Add(new Field()
             {
-                Column = "-",
+                Column = "Ebene",
+                Title = "Ebene",
+                Typ = FieldTyp.DropDown,
+                CSS = "col-12 col-lg-4",
+                Description = "Auf welcher Unternehmensebene ist das Ziel angesiedelt?",
+                DefaultValue = "Unternehmen",
+                Items = new List<string>() { "Unternehmen", "Abteilung", "Team", "Personal" },
+            });
+
+            fields.Add(new Field()
+            {
+                Column = "-t-",
                 Title = "Terminierung",
                 Typ = FieldTyp.HR,
                 CSS = "col-12"
@@ -64,25 +76,68 @@ namespace theInfrastructure
                 Description = "Bis wann ist dieses Ziel zu bewirken?",
             });
 
+           
+
+
             fields.Add(new Field()
             {
-                Column = "Verantwortlich",
-                Title = "Verantwortlich",
-                Typ = FieldTyp.User,
+                Column = "-z-",
+                Title = "Zuordnung",
+                Typ = FieldTyp.HR,
+                CSS = "col-12"
+            });
+
+          
+
+            fields.Add(new Field()
+            {
+                Column = "-",
+                Title = "Unternehmen",
+                Typ = FieldTyp.Select,
+                ItemType = "Unternehmen",
                 CSS = "col-12 col-lg-4",
-                Description = "Wer ist für die Umsetzung verantwortlich?",
+                Description = "",
             });
 
             fields.Add(new Field()
             {
-                Column = "Ebene",
-                Title = "Ebene",
-                Typ = FieldTyp.DropDown,
+                Column = "-",
+                Title = "Abteilung",
+                Typ = FieldTyp.Select,
+                ItemType = "Abteilung",
                 CSS = "col-12 col-lg-4",
-                Description = "Auf welcher Unternehmensebene ist das Ziel angesiedelt?",
-                DefaultValue = "Unternehmen",
-                Items = new List<string>() { "Unternehmen", "Abteilung", "Team", "Personal" },
+                Description = "",
             });
+
+            fields.Add(new Field()
+            {
+                Column = "-",
+                Title = "Team",
+                Typ = FieldTyp.Select,
+                ItemType = "Team",
+                CSS = "col-12 col-lg-4",
+                Description = "",
+            });
+
+            fields.Add(new Field()
+            {
+                Column = "-v-",
+                Title = "Verantwortung",
+                Typ = FieldTyp.HR,
+                CSS = "col-12"
+            });
+
+            fields.Add(new Field()
+            {
+                Column = "-",
+                Title = "Verantwortlich",
+                Typ = FieldTyp.Select,
+                ItemType = "Employee",
+                CSS = "col-12 col-lg-4",
+                Description = "Wer ist für die Umsetzung verantwortlich?",
+            });
+
+          
 
             fields.Add(new Field()
             {

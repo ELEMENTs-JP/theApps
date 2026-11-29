@@ -1,4 +1,5 @@
 @using theControls.STRIDEsPath
+@using theControls.Structure
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 @inherits BaseCtl
@@ -7,22 +8,38 @@
 {
     <div class="@CSS">
 
-        <div id="@Id" class="border rounded p-2 row g-0 align-items-center my-1 @BackgroundCSS">
-            <div class="col-12 p-1 text-muted">
-                <small class="link-icon pointer" title="Typ" @onclick="@( e => { nm.NavToLibrary(Item.ItemType); })">@Item.ItemType</small>
+        <div id="@Id" class="border rounded p-2 pb-0 row g-0 align-items-center my-1 @BackgroundCSS">
+            <div class="col me-auto p-1 text-nowrap text-muted">
+
+                @if (ItemItemType != null && ItemItemType.HtmlIcon != string.Empty)
+                {
+                    <small class="pe-2">
+                        @((MarkupString)ItemItemType.HtmlIcon)
+                    </small>
+                }
+
+                <small class="link-icon pointer fw-bold" title="Typ" 
+                        @onclick="@( e => { nm.NavToLibrary(Item.ItemType); })">
+                    @Item.ItemType
+                    </small>
                 
-                <small class="px-1">|</small><small title="ID">@Item.ID</small>
-                @if (!string.IsNullOrEmpty(@Item["Ebene"]))
+                <small class="px-1">|</small><small class="link-icon pointer" title="ID" @onclick="@( e => { nm.NavToItem(Item.ItemType, Item.GUID); })">@Item.ID</small>
+                @if (!string.IsNullOrEmpty(Item["Ebene"]))
                 {
                     <small class="px-1">|</small><small title="Level / Ebene">@Item["Ebene"].ToSecureString()</small>
                 }
             </div>
+
+            <div class="col-auto ms-auto p-1">
+                <DateStartEnde Item="@this.Item" />
+            </div>
+
             <div class="col-12 p-1 fw-bold pointer link-icon" @onclick="@( e => { nm.NavToItem(Item.ItemType, Item.GUID); })">
                 @Item.Title
             </div>
             @if (Item.Description() != string.Empty)
             {
-                <div class="col-12 p-1 text-muted quote-italic text-truncate-3">
+                <div class="col-12 p-1 text-muted quote-italic text-truncate-1">
                     @Item.Description()
                 </div>
             }
@@ -31,9 +48,21 @@
                 <PathFields Item="@this.Item" />
             </div>
 
-            <div class="col-12 p-1">
-                <DateStartEnde Item="@this.Item" />
+            @if (Item["Ebene"].ToSecureString() == "Team" || 
+                    Item["Ebene"].ToSecureString() == "Abteilung" || 
+                    Item["Ebene"].ToSecureString() == "Unternehmen")
+            {
+                <div class="col-auto me-auto p-2">
+                    <HierarchyLevelItems Item="@Item" ItemType="@Item["Ebene"].ToSecureString()" />
+                </div>
+            }
+            
+            
+            <div class="col-auto ms-auto p-2">
+                <UserImageList Item="@this.Item" ItemType="Employee" ShowUserName="false" />
             </div>
+
+        
             
             <div class="d-flex justify-content-end border-top">
                 <AddArea ItemType="@( new ItemType_CheckIn())" RelatedItem="@Item" ButtonTitle="Check-In erstellen..." />
@@ -62,6 +91,10 @@
 
     [Parameter]
     public IDTO Item { get; set; }
+
+    private IItemType ItemItemType { get; set; }
+
+    
 
     [Parameter]
     public List<(int, IItemType)> Hierarchy { get; set; } = new();
@@ -95,6 +128,11 @@
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
+
+        if (Item != null)
+        {
+            ItemItemType = await appService.BuildItemType(Item.ItemType);
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

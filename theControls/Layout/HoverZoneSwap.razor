@@ -1,0 +1,81 @@
+﻿@using Microsoft.AspNetCore.Components
+
+<div class="d-grid position-relative overflow-hidden @CssClass"
+     style="grid-template-columns: repeat(3, minmax(0, 1fr));"
+     @onmouseleave="ResetToDefaultCenter">
+
+    <!-- 3 Hover-Flächen (Links, Mitte, Rechts) über die gesamte Höhe -->
+    <div class="z-3"
+         style="grid-column: 1; grid-row: 1; min-height: 100%;"
+         @onmouseenter="() => SetZone(ActiveZone.Left)"></div>
+
+    <div class="z-3"
+         style="grid-column: 2; grid-row: 1; min-height: 100%;"
+         @onmouseenter="() => SetZone(ActiveZone.CenterHover)"></div>
+
+    <div class="z-3"
+         style="grid-column: 3; grid-row: 1; min-height: 100%;"
+         @onmouseenter="() => SetZone(ActiveZone.Right)"></div>
+
+    <!-- 1. Standard-Mitte-Element: geht nach oben raus und kommt von oben wieder rein -->
+    <div class="w-100 h-100 pe-none @GetCenterClass()"
+         style="grid-column: 1 / -1; grid-row: 1; transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;">
+        @CenterContent
+    </div>
+
+    <!-- 2. Linkes Element: kommt von links rein und geht nach links raus -->
+    <div class="w-100 h-100 pe-none @GetLeftClass()"
+         style="grid-column: 1 / -1; grid-row: 1; transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;">
+        @LeftContent
+    </div>
+
+    <!-- 3. Rechtes Element: kommt von rechts rein und geht nach rechts raus -->
+    <div class="w-100 h-100 pe-none @GetRightClass()"
+         style="grid-column: 1 / -1; grid-row: 1; transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;">
+        @RightContent
+    </div>
+
+    <!-- 4. Mitte-Hover-Element: kommt bei Hover auf die Mitte von unten rein und geht nach unten raus -->
+    <div class="w-100 h-100 pe-none @GetCenterHoverClass()"
+         style="grid-column: 1 / -1; grid-row: 1; transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;">
+        @CenterHoverContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public RenderFragment? LeftContent { get; set; }
+    [Parameter] public RenderFragment? CenterContent { get; set; }
+    [Parameter] public RenderFragment? RightContent { get; set; }
+    [Parameter] public RenderFragment? CenterHoverContent { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+
+    private ActiveZone _activeZone = ActiveZone.DefaultCenter;
+
+    private enum ActiveZone
+    {
+        DefaultCenter,
+        Left,
+        CenterHover,
+        Right
+    }
+
+    private void SetZone(ActiveZone zone) => _activeZone = zone;
+
+    private void ResetToDefaultCenter() => _activeZone = ActiveZone.DefaultCenter;
+
+    private string GetCenterClass() => _activeZone == ActiveZone.DefaultCenter
+        ? "opacity-100 visible translate-none"
+        : "opacity-0 invisible translate-y-neg-100";
+
+    private string GetLeftClass() => _activeZone == ActiveZone.Left
+        ? "opacity-100 visible translate-none"
+        : "opacity-0 invisible translate-x-neg-100";
+
+    private string GetRightClass() => _activeZone == ActiveZone.Right
+        ? "opacity-100 visible translate-none"
+        : "opacity-0 invisible translate-x-pos-100";
+
+    private string GetCenterHoverClass() => _activeZone == ActiveZone.CenterHover
+        ? "opacity-100 visible translate-none"
+        : "opacity-0 invisible translate-y-pos-100";
+}

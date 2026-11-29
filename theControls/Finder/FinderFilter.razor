@@ -100,7 +100,7 @@
             string it = item["ItemType"].ToSecureString();
             if (!string.IsNullOrEmpty(it))
             {
-                IItemType itemType = await new Factory(sql).BuildItemType(it);
+                IItemType itemType = await appService.BuildItemType(it);
                 if (itemType != null)
                 {
                     // Fields fürs hinzufügen

@@ -3,6 +3,7 @@
 @page "/{Typ}/{IT}/{View}/{Date}"
 
 @inject ISqlDatabaseService sql
+@inject IAppService appService
 
 <PageTitle>the App | Items</PageTitle>
 
@@ -74,8 +75,7 @@
             if (this.IT.SplitGetFirst(".").IsValidGuid())
                 return;
 
-            Factory f = new Factory(sql);
-            ItemType = await f.BuildItemType(this.IT);
+            ItemType = await appService.BuildItemType(this.IT);
         }
 
     }

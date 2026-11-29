@@ -1,0 +1,40 @@
+﻿@inherits BaseCtl
+
+
+@if (Item != null)
+{
+    <div class="d-flex flex-nowrap overflow-x-auto">
+
+        <div class="p-1 fw-bold me-2 flex-shrink-0 text-nowrap">@ItemType</div>
+
+        @foreach (IDTO item in Items)
+        {
+            <div class="rounded-1 bg-surface-secondary p-1 px-2 me-1 text-nowrap border">@item.Title</div>
+        }
+    </div>    
+}
+
+
+
+
+@code {
+
+    [Parameter]
+    public IDTO Item { get; set; }
+
+    [Parameter]
+    public string ItemType { get; set; }
+
+    List<IDTO> Items { get; set; } = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        if (Item != null)
+        {
+            Items = await Item.GetRelatedItems(sql, ItemType, AssociationTyp.NULL);
+        }
+    }
+
+}

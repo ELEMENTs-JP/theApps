@@ -59,10 +59,10 @@
     {
         await base.OnParametersSetAsync();
 
-        IItemType it = await new Factory(sql).BuildItemType(Item.ItemType);
+        IItemType it = await appService.BuildItemType(Item.ItemType);
 
         // Field 
-        TitleField = new Factory(sql).BuildField(FieldTyp.Heading);
+        TitleField = appService.BuildField(FieldTyp.Heading);
         Fields = await it.GetFields();
         Fields = Fields.Where(se => se.OnDisplay.Edit == true).ToList();
 

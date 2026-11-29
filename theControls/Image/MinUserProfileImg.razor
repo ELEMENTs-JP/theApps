@@ -1,19 +1,33 @@
 @inject ISqlDatabaseService sql
 @inject IAppService app
 
-<div id="@( "user_image_relative_" + ID )" class="@( CSS + " align-items-center " )" style="@Style">
 
-    <div class="@( " row col-auto mx-auto " )" style="@(ImageStyle + " " + SizeStyle
-                                               + BackgroundColor +
+
+<div id="@( "user_image_relative_" + ID )" 
+    class="@( CSS + " row g-0 align-items-center " )" 
+    style="@Style" title="@User.Title">
+
+    <div class="@( "col d-flex align-items-center justify-content-center " + (ShowUserName ? " hover-trigger " : " ") )"
+        style="@(ImageStyle + " " + SizeStyle  + BackgroundColor +
                                                " background-image: url(" + this.Base64String + "); " )">
 
         @if (string.IsNullOrEmpty(this.Base64String))
         {
-            <SymbolIcon Symbol="Icon.User" />
+            <i class="bi bi-person fs-3 fw-light" style="opacity:0.7;"></i>
         }
+        
     </div>
-
+   
+    @if (ShowUserName)
+    {
+        <div class="col-auto hover-target p-05 px-1 ps-3 fw-bold text-nowrap"
+                style="margin-left:-5px;">
+            @User.Title
+        </div>
+    }
 </div>
+
+
 
 @code {
 
@@ -37,7 +51,10 @@
     [Parameter]
     public string Style { get; set; } = "";
 
-    string BackgroundColor { get; set; } = "  ";
+    string BackgroundColor { get; set; } = " background-color: #99999977; ";
+
+    [Parameter]
+    public bool ShowUserName { get; set; } = false;
 
     protected override async Task OnParametersSetAsync()
     {

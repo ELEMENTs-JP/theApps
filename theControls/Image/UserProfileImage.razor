@@ -1,19 +1,20 @@
 @inject ISqlDatabaseService sql
-@inject IAppService app
+@inject IAppService appService
 @inject ISecurityService sec
 
-@if (sec.User != null)
+@if (User != null)
 {
     if (string.IsNullOrEmpty(this.Base64String))
     {
         <FileInputBox OnFileUploaded="@( async e => { await OnFileUpload(e); })"
-                      ItemType="@( ItemType )" CSS="m-5" />
+        ItemType="@( ItemType )" CSS="m-5" />
     }
     else
     {
-        <div id="@( "user_image_relative_" + ID )" class="position-relative align-items-center p-2" style="@MinStyle">
+        <div id="@( "user_image_relative_" + ID )" class="row g-0 d-flex position-relative align-items-center p-2" style="@MinStyle">
 
-            <div class="@( UserImageCSS  + " row col-auto mx-auto " )"  style="@(UserImageStyle + " "
+            <div class="@( UserImageCSS  + " col-auto ms-auto " )" 
+                    style="@(UserImageStyle + " " + UserImageWidthHeight + " "
                                        + BackgroundColor +
                                        " background-image: url(" + this.Base64String + "); " )">
 
@@ -22,9 +23,13 @@
                     <SymbolIcon Symbol="Icon.User" />
                 }
             </div>
-            <div class="row g-0 col-12 p-2">
-                <h3 class="h3 text-center">@sec.User.Title</h3>
-            </div>
+
+            @if (ShowUserName)
+            {
+                <div class="col-auto p-2 me-auto">
+                    <h3 class="h3 text-center">@sec.User.Title</h3>
+                </div>
+            }
 
 
             <div class="position-absolute top-0 end-0" style="opacity:0.35;" @onclick="DeleteUserImage">
@@ -37,10 +42,7 @@
 
 
 
-
 @code {
-
-
 
     private string ID = "" + Guid.NewGuid();
 
@@ -51,20 +53,29 @@
     public string UserImageCSS { get; set; } = "  ";
 
     [Parameter]
-    public string UserImageStyle { get; set; } = "height: 96px; width: 96px; border-radius: 50%; border: 3px solid #ffffff; background-size: cover; background-position: center center; background-repeat: no-repeat;";
+    public string UserImageStyle { get; set; } = "border-radius: 50%; border: 3px solid #ffffff; background-size: cover; background-position: center center; background-repeat: no-repeat;";
+
+    [Parameter]
+    public string UserImageWidthHeight { get; set; } = "height: 64px; width: 64px;";
 
     [Parameter]
     public string MinStyle { get; set; } = "min-height: 32px; min-width:32px;";
+
+    [Parameter]
+    public IDTO User { get; set; }
 
     string BackgroundColor { get; set; } = "  ";
 
     private IItemType ItemType { get; set; }
 
+    [Parameter]
+    public bool ShowUserName { get; set; } = true;
+
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
-        ItemType = await new Factory(sql).BuildItemType("File");
 
+        ItemType = await appService.BuildItemType("File");
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -81,11 +92,11 @@
     private async Task DeleteUserImage()
     {
         // Check
-        if (sec.User == null)
+        if (User == null)
             return;
 
         // Create
-        IQueryResult result = await sql.GetRelatedItems(sec.User, "File", AssociationTyp.UserImage);
+        IQueryResult result = await sql.GetRelatedItems(User, "File", AssociationTyp.UserImage);
         if (result == null)
             return;
 
@@ -100,11 +111,11 @@
     private async Task LoadUserImage()
     {
         // Check
-        if (sec.User == null)
+        if (User == null)
             return;
 
         // Create
-        IQueryResult result = await sql.GetRelatedItems(sec.User, "File", AssociationTyp.UserImage);
+        IQueryResult result = await sql.GetRelatedItems(User, "File", AssociationTyp.UserImage);
         if (result == null)
             return;
 
@@ -125,7 +136,7 @@
     private async Task OnFileUpload(FileNotification fn)
     {
         // Check
-        if (sec.User == null)
+        if (User == null)
             return;
 
         if (fn == null)
@@ -141,8 +152,8 @@
         qp.MasterGUID = sql.MasterGUID;
         qp.Title = fn.OriginalFileName;
         qp.ItemType = "File";
-        qp.UserGUID = sec.User.GUID;
-        qp.UserName = sec.User.Title;
+        qp.UserGUID = User.GUID;
+        qp.UserName = User.Title;
 
         // Create
         IQueryResult result = await sql.Create(qp);
@@ -170,7 +181,7 @@
         await sql.Update(item);
 
         // Assign
-        await sql.Assign(sec.User, item, AssociationTyp.UserImage);
+        await sql.Assign(User, item, AssociationTyp.UserImage);
 
         // Refresh
         this.Base64String = await Helper.ToBase64String(item);

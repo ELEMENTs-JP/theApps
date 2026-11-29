@@ -1,4 +1,5 @@
 ﻿@inject ISqlDatabaseService sql
+@inject IAppService appService
 
 @if (Item != null && ItemType != null)
 {
@@ -26,7 +27,7 @@
 
         if (Item != null)
         {
-            ItemType = await new Factory(sql).BuildItemType(Item.ItemType);
+            ItemType = await appService.BuildItemType(Item.ItemType);
         }
     }
 

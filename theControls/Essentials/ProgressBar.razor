@@ -2,8 +2,9 @@
 
 <div class="d-flex align-items-center flex-nowrap w-100 @CSS">
 @*     <i class="ti ti-progress px-1 text-muted"></i> *@
+    <i class="bi bi-clock-history text-muted pe-2"></i>
 
-    <div class="progress me-2" style="height:0.7rem !important; width: 100% !important; min-width:50px !important;" title="@("Progress: " + Number.ToSecureString() + " %")">
+    <div class="progress me-2" style="@( "height:0.7rem !important; width: 100% !important; min-width:"+ MinWidth +"px !important;" )" title="@("Progress: " + Number.ToSecureString() + " %")">
         <div class="@( "progress-bar")" style="@("width: " + Number.ToSecureString() + "%; " + " background-color: " + Progress.GetProgressHexColor(this.Number) + " !important; ")"
              role="progressbar" aria-valuenow="@(Number.ToSecureString())" aria-valuemin="0" aria-valuemax="100"
              aria-label="@(Number.ToSecureString() + "% Complete")">
@@ -27,6 +28,9 @@
 
     [Parameter]
     public string Title { get; set; }
+
+    [Parameter]
+    public int MinWidth { get; set; } = 50;
 
     public int Number { get; set; } = 0;
 
