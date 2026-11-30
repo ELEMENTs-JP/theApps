@@ -1,0 +1,19 @@
+﻿.translate-none {
+    transform: translate3d(0, 0, 0);
+}
+
+.translate-x-neg-100 {
+    transform: translate3d(-100%, 0, 0);
+}
+
+.translate-x-pos-100 {
+    transform: translate3d(100%, 0, 0);
+}
+
+.translate-y-neg-100 {
+    transform: translate3d(0, -100%, 0);
+}
+
+.translate-y-pos-100 {
+    transform: translate3d(0, 100%, 0);
+}

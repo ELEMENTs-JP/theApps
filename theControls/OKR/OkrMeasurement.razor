@@ -4,7 +4,7 @@
 }
 
 <div class="row g-0">
-    <div class="col-4 p-1">
+    <div class="col-3 p-1">
         <DropDown @key="@( "DropDown-" + Id)"
                   Label="Messart" Value="@Messart" Items="@Items" 
                   ItemChanged="@(async e => { Description = e.Description(); })"
@@ -28,7 +28,7 @@
                      ValueChanged="@(async e =>{ SaveValue("Final", e, e);  })">
             </TextBox>
         </div>
-        <div class="col-2 p-1">
+        <div class="col-3 p-1">
             <TextBox @key="@( "txtIFEinheit-" + Id)"
                      Label="Einheit" Placeholder="z.B. Prozent (%), Umsatz, Einheiten, Zeitraum, etc."
                      Value="@Context.Item["Einheit"]"
@@ -44,7 +44,7 @@
                      ValueChanged="@(async e =>{ SaveValue("Grenzwert", e, e);  })">
             </TextBox>
         </div>
-        <div class="col-2 p-1">
+        <div class="col-3 p-1">
             <TextBox @key="@( "txtGWEinheit-" + Id)"
                      Label="Einheit"
                      Value="@Context.Item["Einheit"]"
@@ -60,7 +60,7 @@
     }
     else if (Messart == "Offen / Erledigt")
     {
-        <div class="col-4 p-1">
+        <div class="col-9 p-1">
             <CheckBox @key="@( "chkOpenDone-" + Id)"
                      Label="Offen / erledigt"
                      Value="@Context.Item["OpenDone"].ToSecureBool().ToSecureString()"
@@ -71,7 +71,7 @@
     }
     else if (Messart == "Ergebnis")
     {
-        <div class="col-8 p-1">
+        <div class="col-9 p-1">
             <TextArea @key="@( "txtResult-" + Id)" Label="Ergebnis" Placeholder="ein beschriebenes Ergbnis"
                      Value="@Context.Item["Result"]" ValueChanged="@(async e =>{ SaveValue("Result", e, e);  })">
             </TextArea>
@@ -79,7 +79,7 @@
     }
     else if(Messart == "Wert")
     {
-        <div class="col-8 p-1">
+        <div class="col-9 p-1">
             <TextBox @key="@( "txtWert-" + Id)" Label="Wert" Placeholder="ein spezifischwer Wert"
                      Value="@Context.Item["Wert"]" ValueChanged="@(async e =>{ SaveValue("Wert", e, e);  })">
             </TextBox>

@@ -2,7 +2,7 @@
 {
     @if (!string.IsNullOrEmpty(Priority) || !string.IsNullOrEmpty(Status) || !string.IsNullOrEmpty(Progress))
     {
-        <HoverZoneSwap CssClass="bg-surface-secondary border rounded p-1 px-2">
+        <HoverZoneSwitch CssClass="bg-surface-secondary border rounded p-1 px-2" >
             <LeftContent>
                 @if (!string.IsNullOrEmpty(Priority))
                 {
@@ -28,10 +28,10 @@
             <RightContent>
                 @if (!string.IsNullOrEmpty(Status))
                 {
-                    <StatusBox Value="@Status" Label="Status" />
+                    <StatusBox Value="@Status" Label="Status" CSS="ps-5" />
                 }
             </RightContent>
-        </HoverZoneSwap>
+        </HoverZoneSwitch>
     }
 }
 

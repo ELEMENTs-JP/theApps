@@ -186,6 +186,11 @@
     margin-right: 0 !important;
 }
 
+.btn:hover {
+    background-color: #fff !important;
+    color: #555 !important;
+    border-color: #ffffff !important;
+}
 
 
 .form-control:focus {

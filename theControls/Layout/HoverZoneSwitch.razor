@@ -1,0 +1,73 @@
+﻿@using Microsoft.AspNetCore.Components
+
+<div class="d-grid position-relative overflow-hidden @CssClass"
+     style="grid-template-columns: repeat(3, minmax(0, 1fr));"
+     @onmouseenter="ActivateSwitch"
+     @onmouseleave="ResetSwitch">
+
+    <!-- 1. Standard-Mitte-Element: geht über alle 3 Spalten nach oben raus und kommt von oben wieder rein -->
+    <div class="w-100 h-100  pe-none @GetCenterClass()"
+         style="grid-column: 1 / -1; grid-row: 1; z-index: 3; transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;">
+        @CenterContent
+    </div>
+
+    <!-- 2. Linkes Element: kommt in Spalte 1 von links rein und geht nach links raus -->
+    <div class="w-100 h-100  @ZoneCSS pe-none @GetLeftClass()"
+         style="grid-column: 1; grid-row: 1; z-index: 2; transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;">
+        @LeftContent
+    </div>
+
+    <!-- 3. Mitte-Hover-Element: kommt in Spalte 2 von unten rein und geht nach unten raus -->
+    <div class="w-100 h-100  @ZoneCSS pe-none @GetCenterHoverClass()"
+         style="grid-column: 2; grid-row: 1; z-index: 2; transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;">
+        @CenterHoverContent
+    </div>
+
+    <!-- 4. Rechtes Element: kommt in Spalte 3 von rechts rein und geht nach rechts raus -->
+    <div class="w-100 h-100 @ZoneCSS pe-none @GetRightClass()"
+         style="grid-column: 3; grid-row: 1; z-index: 2; transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;">
+        @RightContent
+    </div>
+</div>
+
+@code {
+    [Parameter] 
+    public RenderFragment? LeftContent { get; set; }
+    
+    [Parameter] 
+    public RenderFragment? CenterContent { get; set; }
+    
+    [Parameter] 
+    public RenderFragment? RightContent { get; set; }
+    
+    [Parameter] 
+    public RenderFragment? CenterHoverContent { get; set; }
+    
+    [Parameter] 
+    public string? CssClass { get; set; }
+
+    [Parameter]
+    public string? ZoneCSS { get; set; }
+
+    private bool _isSwitched;
+
+    private void ActivateSwitch() => _isSwitched = true;
+
+    private void ResetSwitch() => _isSwitched = false;
+
+    private string GetCenterClass() => !_isSwitched
+        ? "opacity-100 visible translate-none"
+        : "opacity-0 invisible translate-y-neg-100";
+
+    private string GetLeftClass() => _isSwitched
+        ? "opacity-100 visible translate-none"
+        : "opacity-0 invisible translate-x-neg-100";
+
+    private string GetCenterHoverClass() => _isSwitched
+        ? "opacity-100 visible translate-none"
+        : "opacity-0 invisible translate-y-pos-100";
+
+    private string GetRightClass() => _isSwitched
+        ? "opacity-100 visible translate-none"
+        : "opacity-0 invisible translate-x-pos-100";
+}

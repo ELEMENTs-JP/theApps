@@ -1,5 +1,5 @@
 ﻿
-<div class="d-flex align-items-center flex-nowrap">
+<div class="d-flex align-items-center flex-nowrap @CSS">
 
     @if (!string.IsNullOrEmpty(this.Label))
     {
@@ -25,5 +25,9 @@
 
     [Parameter]
     public string Label { get; set; } = string.Empty;
+
+    
+    [Parameter]
+    public string CSS { get; set; } = string.Empty;
 
 }

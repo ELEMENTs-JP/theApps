@@ -6,7 +6,7 @@
     @foreach (IDTO item in Items)
     {
         <div class="col-auto p-2" style="width:11rem;">
-            <FolderItem Item="@item" 
+                <FolderItem @key="@( "fli_" + item.GUID.ToSecureString())" Item="@item"
                     OnItemSelected="@( async e => { await SelectItem(e); } )" />
         </div>
     }
