@@ -23,7 +23,7 @@
         {
             <div class="col-auto ps-2">
                 <CheckBox Value="@Item["IsChecked"]" Style="" IsSwitch="false"
-                            ValueChanged="@( async e => {  Item["IsChecked"] = e; await base.Update(); } )" />
+                          ValueChanged="@( async e => {  Item["IsChecked"] = e; await base.Update(); } )" />
             </div>
         }
 
@@ -31,10 +31,10 @@
         {
             <div class="col-auto ps-2">
                 <CheckBox Value="@( Item.GetAttachedProperty<bool>("IsSelected").ToSecureString() )" Style="" IsSwitch="false"
-                          ValueChanged="@( async e => {  
-                                Item.SetAttachedProperty("IsSelected", e.ToSecureBool()); 
-                                            msg.Publish(new AppMessage("AttachedProperty", BusAction.Refresh));
-                                    } )" />
+                          ValueChanged="@(async e => {
+                          Item.SetAttachedProperty("IsSelected", e.ToSecureBool());
+                          msg.Publish(new AppMessage("AttachedProperty", BusAction.Refresh));
+                      } )" />
             </div>
         }
 
@@ -63,7 +63,8 @@
         }
         else
         {
-            <div class="col px-2 py-1 pointer link fw-bold pointer text-truncate text-nowrap @CheckStrikeOut()" title="@Item.ItemType"
+            <div class="col px-2 py-1 pointer link fw-bold pointer text-truncate text-nowrap @CheckStrikeOut()"
+                 title="@Item.ItemType"
                  @onclick="@( e => { nm.NavToItem(ItemType.Name, Item.GUID); })">
                 @(Item.Title.ToSecureString())
 
@@ -89,20 +90,20 @@
 
         @if (ExtendedView)
         {
-            <div class="col-auto p-1 text-muted small link pointer rounded-2" 
-                @onclick="@( e => { nm.NavToLibrary(Item.ItemType); })">
+            <div class="col-auto p-1 text-muted small link pointer rounded-2"
+                 @onclick="@( e => { nm.NavToLibrary(Item.ItemType); })">
                 <ToolTip Title="ItemType">
                     @Item.ItemType
                 </ToolTip>
             </div>
             <div class="col-auto p-1">
+
+                @* --- Collapse / Show / Hide --- *@
+
                 <div class="hover pointer rounded p-05 text-muted"
                      data-bs-toggle="collapse" data-bs-target="@("#" + collapseID)"
                      aria-expanded="false" aria-controls="@collapseID">
                     <i class="bi bi-chevron-down"></i>
-              @*       <i class="ti ti-pencil"></i>
-                    <i class="fa-solid fa-check"></i>
-                    <i class="ri-arrow-up-circle-line"></i> *@
                 </div>
             </div>
         }
@@ -132,22 +133,28 @@
 
         @if (ExtendedView)
         {
-            <div id="@collapseID" class="col-12 p-1 mt-1 border-top collapse">
-                <div class="d-inline-flex">
+            <div id="@collapseID" class="col-12 border-top px-1 collapse">
 
-                    @foreach (IField col in ItemType.GetFields().Result.Where(f => f.Typ != FieldTyp.HR && f.OnDisplay.Related == true))
-                    {
-                        <div class="d-flex flex-column me-4">
-                            <div class="small text-muted">@col.Title</div>
-                            <div class="small fw-bold">@Item[col.Column].ToSecureString()</div>
-                        </div>
-                    }
+                @if (Fields.Count() >= 1)
+                {
+                    <div class="d-inline-flex">
 
-                </div>
+                        @foreach (IField col in Fields)
+                        {
+                            <div class="d-flex flex-column pe-2 me-2 py-1 border-end">
+                                <div class="small text-muted">@col.Title</div>
+                                <div class="small fw-bold">@Item[col.Column].ToSecureString()</div>
+                            </div>
+                        }
+
+                    </div>
+                }
+
+                <ProgressRangeKPI Item="@Item" ItemType="@ItemType" Border=" border-top " />
+
             </div>
         }
 
-        <ProgressRangeKPI Item="@Item" ItemType="@ItemType" Border="" />
     </div>
 }
 
@@ -175,6 +182,8 @@
 
     private string DateColumn { get; set; } = string.Empty;
 
+    List<IField> Fields { get; set; } = new();
+
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
@@ -187,6 +196,18 @@
         {
             collapseID = "collapse_item_" + Item.GUID;
             DateColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.Date);
+        }
+
+        if (ItemType != null)
+        {
+            Fields = await ItemType.GetFields();
+            Fields = Fields.Where(f => f.Typ != FieldTyp.HR && f.OnDisplay.Related == true).ToList();
+
+            // Path Elements 
+            if (this.ItemType.IsPathElement == true)
+            {
+                Fields.AddRange(Field.DefaultFields(DefaultFieldTypes.Performance));
+            }
         }
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)

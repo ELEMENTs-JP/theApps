@@ -47,6 +47,7 @@ namespace theInfrastructure
         Task<string> GetRelevantPropertyName(RelevantPropertyType typ = RelevantPropertyType.Date);
 
         List<ItemTypeRelation> RelatedItemTypes { get; set; }
+        List<ItemTypeRelation> ToRemoveItemTypes { get; set; }
 
     }
     public class  BaseItemType : IItemType
@@ -68,12 +69,20 @@ namespace theInfrastructure
 
         // CTR 
         public BaseItemType()
-        { 
-        
+        {
+            ToRemoveItemTypes = new() 
+            { 
+                new() { ItemType = "Folder" },
+                new() { ItemType = "Tag" },
+                new() { ItemType = "Label" }, 
+                new() { ItemType = "TimeFrame" } 
+            };
         }
 
         // ItemTypes 
         public List<ItemTypeRelation> RelatedItemTypes { get; set; } = new();
+        public List<ItemTypeRelation> ToRemoveItemTypes { get; set; } = new();
+
         public virtual async Task<List<IItemType>> GetItemTypes(
             AssociationTyp ast = AssociationTyp.Association)
         {

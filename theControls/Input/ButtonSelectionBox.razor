@@ -142,6 +142,9 @@
     [Parameter]
     public string Placeholder { get; set; } = string.Empty;
 
+    [Parameter]
+    public bool ShowSwitchMessage { get; set; } = true;
+
 
     [Parameter]
     public bool IsEditable { get; set; } = true;
@@ -150,7 +153,7 @@
     {
         await base.OnInitializedAsync();
 
-        
+
     }
     protected override async Task OnParametersSetAsync()
     {
@@ -178,7 +181,10 @@
 
         await ItemChanged.InvokeAsync(dto);
 
-        msg.Publish("Info", BusAction.Info, "Auswahl getätigt.");
+        if (ShowSwitchMessage)
+        {
+            msg.Publish("Info", BusAction.Info, "Auswahl getätigt.");
+        }
 
         // await InvokeAsync(StateHasChanged);
     }

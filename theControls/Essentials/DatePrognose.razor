@@ -1,0 +1,51 @@
+﻿<span class="@GetCssClass()">@GetStatusText()</span>
+
+@code {
+    [Parameter]
+    public DateTime TargetDate { get; set; }
+
+    [Parameter]
+    public bool ShowPastDays { get; set; }
+
+    private int DayDifference => (TargetDate.Date - DateTime.Today).Days;
+
+    private string GetStatusText()
+    {
+        if (DayDifference > 0)
+        {
+            return DayDifference == 1
+                ? "noch 1 Tag"
+                : $"noch {DayDifference} Tage";
+        }
+
+        if (DayDifference == 0)
+        {
+            return "heute";
+        }
+
+        if (!ShowPastDays)
+        {
+            return "vorbei";
+        }
+
+        int pastDays = Math.Abs(DayDifference);
+        return pastDays == 1
+            ? "vor 1 Tag"
+            : $"vor {pastDays} Tagen";
+    }
+
+    private string GetCssClass()
+    {
+        if (DayDifference > 0)
+        {
+            return "badge text-bg-primary";
+        }
+
+        if (DayDifference == 0)
+        {
+            return "badge text-bg-success";
+        }
+
+        return "badge text-bg-secondary";
+    }
+}

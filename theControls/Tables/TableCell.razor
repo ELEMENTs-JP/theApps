@@ -43,7 +43,22 @@
     }
     else if (Field.Typ == FieldTyp.Password)
     {
-        @("...")
+        @("..."
+                    )
+    }
+    else if (Field.Typ == FieldTyp.Date)
+    {
+        @if (!string.IsNullOrEmpty(Value))
+        {
+            <HoverSwap>
+                <ShowContent>
+                    @Value.ToSecureDateTime().ToString("ddd, dd. MMM yyyy")
+                </ShowContent>
+                <HiddenContent>
+                    <DatePrognose TargetDate="@Value.ToSecureDateTime()" ShowPastDays="true" />
+                </HiddenContent>
+            </HoverSwap>
+        }
     }
     else
     {

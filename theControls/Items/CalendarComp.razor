@@ -28,7 +28,7 @@
 
                  
                     <ButtonSelectionBox Value="@View" ItemChanged="@(e => { View = e.ID; })"
-                        DisplayItemCount="4"
+                        DisplayItemCount="4" ShowSwitchMessage="false"
                                         Items="@(new List<IDTO>() {
                                             new DTO() { ID = "Monat", Title = "Monat" },
                                             new DTO() { ID = "Woche", Title = "Woche" },

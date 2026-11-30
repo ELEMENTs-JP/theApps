@@ -37,7 +37,9 @@
             <div class="overflow-y-auto" style="max-height:21rem;">
                 @foreach (string group in Groups)
                 {
-                    <div class="small fw-bold text-secondary px-2 p-1 border-bottom mt-2">@group</div>
+                    <div class="small fw-bold text-secondary px-2 p-1 border-bottom mt-2">
+                        @group
+                    </div>
 
                     @foreach (IDTO dto in Items.Where(se => se.ItemType == group))
                     {
@@ -58,7 +60,6 @@
             </div>
         </Bottom>
     </Frame>
-
 }
 
 
@@ -74,8 +75,8 @@
     public string CSS { get; set; } = string.Empty;
 
     [Parameter]
-    public IDTO Item { get; set; } // Related Item
-
+    public IDTO Item { get; set; } // Related Item // 
+    private IItemType ItemType { get; set; }
     List<IDTO> Items { get; set; } = new();
 
     List<string> Groups { get; set; } = new();
@@ -89,31 +90,68 @@
     {
         await base.OnParametersSetAsync();
 
+        ItemType = await appService.BuildItemType(Item.ItemType);
+
         await Search();
     }
- 
 
     private async Task Search(string matchcode = "")
     {
+        // ItemType 
+        if (ItemType == null)
+            return;
+
         // Loading 
         isLoading = true;
 
         Groups.Clear();
         Items.Clear();
 
+        // Query 
         IQueryParameter query = new QueryParameter();
         query.MasterGUID = SqlDbService.GeneralMasterGUID;
         query.ItemType = "Search";
 
+        List<IDTO> locals = new();
+
+        // Connections : default 
         IQueryResult result = await sql.GetRelatedItems(Item, "", Association);
-        Items = result.Items.DistinctBy(se => se.GUID).ToList();
+        locals = result.Items.DistinctBy(se => se.GUID).ToList();
 
         if (!string.IsNullOrWhiteSpace(matchcode))
         {
-            Items = Items
+            locals = locals
                 .Where(se => se.Matchcode != null && se.Matchcode.IndexOf(matchcode, StringComparison.OrdinalIgnoreCase) >= 0)
                 .ToList();
         }
+
+        Items.AddRange(locals);
+
+        // Associations 
+        result = await sql.GetRelatedItems(Item, "", AssociationTyp.Association);
+        locals = result.Items.DistinctBy(se => se.GUID).ToList();
+
+        if (!string.IsNullOrWhiteSpace(matchcode))
+        {
+            locals = locals
+                .Where(se => se.Matchcode != null && se.Matchcode.IndexOf(matchcode, StringComparison.OrdinalIgnoreCase) >= 0)
+                .ToList();
+        }
+
+        Items.AddRange(locals);
+
+        // Check Allowed ItemTypes 
+        if (ItemType.RelatedItemTypes.Count() >= 1)
+        {
+            int removes = Items.KeepByItemTypes(ItemType.RelatedItemTypes);
+        }
+        // Check To Remove ItemTypes 
+        if (ItemType.ToRemoveItemTypes.Count() >= 1)
+        {
+            int removes = Items.RemoveByItemTypes(ItemType.ToRemoveItemTypes);
+        } 
+
+        // Gruppierung 
         Groups = Items.Select(se => se.ItemType).Distinct().ToList();
 
         // Loading 

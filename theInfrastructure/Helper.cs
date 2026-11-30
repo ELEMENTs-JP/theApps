@@ -21,6 +21,72 @@ namespace theInfrastructure
 {
     public static partial class Helper
     {
+        public static int KeepByItemTypes(this List<IDTO> locals, IEnumerable<ItemTypeRelation> allowedFilters)
+        {
+            // Stellt sicher, dass die Ziel-Liste nicht null ist.
+            ArgumentNullException.ThrowIfNull(locals);
+            // Stellt sicher, dass die Filter-Sequenz nicht null ist.
+            ArgumentNullException.ThrowIfNull(allowedFilters);
+
+            // HashSet mit OrdinalIgnoreCase für schnellen Lookup unabhängig von Groß-/Kleinschreibung.
+            var allowedTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            // Durchläuft alle erlaubten Filter-Einträge.
+            foreach (var filter in allowedFilters)
+            {
+                // Ignoriert Einträge, bei denen ItemType null oder leer ist.
+                if (!string.IsNullOrEmpty(filter?.ItemType))
+                {
+                    // Übernimmt den gültigen ItemType in das HashSet (Duplikate werden automatisch verworfen).
+                    allowedTypes.Add(filter.ItemType);
+                }
+            }
+
+            // Wenn keine gültigen erlaubten ItemTypes existieren, werden alle Datensätze entfernt.
+            if (allowedTypes.Count == 0)
+            {
+                // Merkt sich die Anzahl und leert die Liste vollständig.
+                var removedAllCount = locals.Count;
+                locals.Clear();
+                return removedAllCount;
+            }
+
+            // Bricht ab, wenn locals bereits leer ist.
+            if (locals.Count == 0)
+            {
+                // Keine Elemente vorhanden oder entfernt.
+                return 0;
+            }
+
+            // Entfernt alle Elemente, deren ItemType nicht in allowedTypes enthalten ist, und behält passende.
+            return locals.RemoveAll(item =>
+                // Liefert true zum Entfernen, wenn item oder item.ItemType null ist oder nicht erlaubt ist.
+                item?.ItemType is null || !allowedTypes.Contains(item.ItemType));
+        }
+
+        public static int RemoveByItemTypes(this List<IDTO> locals, IEnumerable<ItemTypeRelation> filters)
+        {
+            ArgumentNullException.ThrowIfNull(locals);
+            ArgumentNullException.ThrowIfNull(filters);
+
+            // HashSet mit OrdinalIgnoreCase für schnellen Lookup unabhängig von Groß-/Kleinschreibung.
+            var filterTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var filter in filters)
+            {
+                // Ignoriert Einträge, bei denen ItemType null oder leer ist ("Filter rausgeschmissen").
+                if (!string.IsNullOrEmpty(filter?.ItemType))
+                {
+                    filterTypes.Add(filter.ItemType);
+                }
+            }
+
+            if (filterTypes.Count == 0 || locals.Count == 0)
+                return 0;
+
+            // Entfernt alle passenden Elemente aus locals und liefert die Anzahl der entfernten Einträge.
+            // Prüft auf nicht-null ItemType und vergleicht ohne Beachtung der Groß-/Kleinschreibung.
+            return locals.RemoveAll(item => item?.ItemType is not null && filterTypes.Contains(item.ItemType));
+        }
+
         public static void ReplaceByItem(this List<IDTO> items, IDTO updatedItem)
         {
             // Null-Checks & Überprüfung auf leere GUID

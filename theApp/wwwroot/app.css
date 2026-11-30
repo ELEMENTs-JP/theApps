@@ -176,10 +176,10 @@ textarea:disabled {
     overflow: hidden;
 }
 
-    .text-truncate-2:hover {
+  /*  .text-truncate-2:hover {
         -webkit-line-clamp: unset;
         line-clamp: unset;
-    }
+    }*/
 
 .text-truncate-1 {
     display: -webkit-box;
@@ -189,10 +189,10 @@ textarea:disabled {
     overflow: hidden;
 }
 
-.text-truncate-1:hover {
+/*.text-truncate-1:hover {
     -webkit-line-clamp: unset;
     line-clamp: unset;
-}
+}*/
 
 
 .blur {

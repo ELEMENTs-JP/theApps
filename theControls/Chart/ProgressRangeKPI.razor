@@ -88,10 +88,7 @@
         }
 
         // Prüfen, ob mindestens ein relevantes Datumsfeld (Start, End oder DueTo) im ItemType existiert
-        bool hasAnyDateField = !string.IsNullOrEmpty(StartColumn) || !string.IsNullOrEmpty(EndeColumn) ||
-                               fields.Any(se => se.Column != null &&
-                                                se.Column.ToString().Equals("DueTo", StringComparison.OrdinalIgnoreCase) &&
-                                                se.Typ == FieldTyp.Date);
+        bool hasAnyDateField = !string.IsNullOrEmpty(StartColumn) && !string.IsNullOrEmpty(EndeColumn);
 
         if (!hasAnyDateField)
         {

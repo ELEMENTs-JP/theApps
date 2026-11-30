@@ -50,7 +50,7 @@ namespace theInfrastructure
                 Typ = FieldTyp.Text,
                 CSS = "col-12 col-lg-4",
                 Description = "Definition der Rolle?",
-                OnDisplay = new FieldDisplay(true, true, true, false),
+                OnDisplay = new FieldDisplay(true, true, true, true),
             });
 
 

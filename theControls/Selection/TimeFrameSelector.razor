@@ -3,7 +3,8 @@
 
 <div class="d-flex hover rounded align-items-center">
     <strong class="px-2 py-1">Time Frame</strong>
-    <DropDown Items="@Items" ItemChanged="@( e => { appService.TimeFrame = e; })">
+    <DropDown Items="@Items" SelectedItem="@appService.TimeFrame" 
+                ItemChanged="@( e => { appService.TimeFrame = e; })">
         <HeaderTemplate>
             <TimeFrameBox Item="@appService.TimeFrame" CSS="" SpaceCSS=" px-2 me-3 " ShowBudget="false" />
         </HeaderTemplate>

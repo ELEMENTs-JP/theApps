@@ -1,6 +1,6 @@
 ﻿@using System.Globalization
 
-<div class="d-flex align-items-center" title="zeitliche Lage">
+<div class="d-flex align-items-center @CSS" title="zeitliche Lage">
     <i class="bi bi-calendar3-range text-muted pe-2"></i>
 
     @if (ShowDates)
@@ -10,7 +10,7 @@
      </div>   
     }
 
-    <div class="position-relative w-100 glass rounded-1 overflow-hidden @CSS" style="height: @(HeightPx)px;">
+    <div class="position-relative w-100 glass rounded-1 overflow-hidden" style="height: @(HeightPx)px;">
         @if (_isVisible)
         {
             <div class="position-absolute top-0 bottom-0 @BarColorClass"
