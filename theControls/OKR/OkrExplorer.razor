@@ -3,67 +3,78 @@
 @implements IAsyncDisposable
 @inherits BaseCtl
 
-@if (BusinessOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Unternehmen").Count() >= 1)
-{
-    <div class="d-flex border-top border-bottom bg-surface-secondary pb-1 my-1">
-        <h2 class="h2 p-1">Unternehmen</h2>
-    </div>
-    <Masonry Columns="2" Gap="0.5rem 0.25rem">
-        @foreach (IDTO item in BusinessOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Unternehmen"))
-        {
-            <MasonryItem CssClass="">
-                <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
-            </MasonryItem>
-        }
-    </Masonry>
-}
 
-@if (AbteilungOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Abteilung").Count() >= 1)
-{
-    <div class="d-flex border-top border-bottom bg-surface-secondary pb-1 my-1">
-        <h2 class="h2 p-1">Abteilung</h2>
-    </div>
+<div class="bg-surface rounded border p-2">
 
-    <Masonry Columns="3" Gap="0.5rem 0.25rem">
-        @foreach (IDTO item in AbteilungOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Abteilung"))
-        {
-            <MasonryItem CssClass="">
-                <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
-            </MasonryItem>
-        }
-    </Masonry>
-}
+    <Header PreTitle="Application" Title="OKR" PostTitle="Dashboard"
+            Border="true" Description="@loc.GetDescription("OKR")">
+        <Related>
+            <TimeFrameSelector />
+        </Related>
+    </Header>
 
-@if (TeamOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Team").Count() >= 1)
-{
-    <div class="d-flex border-top border-bottom bg-surface-secondary pb-1 my-1">
-        <h2 class="h2 p-1">Team</h2>
-    </div>
-    <Masonry Columns="3" Gap="0.5rem 0.25rem">
-        @foreach (IDTO item in TeamOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Team"))
-        {
-            <MasonryItem CssClass="">
-                <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
-            </MasonryItem>
-        }
-    </Masonry>
-}
+    @if (BusinessOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Unternehmen").Count() >= 1)
+    {
+        <div class="d-flex border-top border-bottom bg-surface-secondary pb-1 my-1">
+            <h2 class="h2 p-1">Unternehmen</h2>
+        </div>
+        <Masonry Columns="3" Gap="0.5rem 0.25rem">
+            @foreach (IDTO item in BusinessOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Unternehmen"))
+            {
+                <MasonryItem CssClass="">
+                    <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
+                </MasonryItem>
+            }
+        </Masonry>
+    }
 
-@if (Personal.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Personal").Count() >= 1)
-{
-    <div class="d-flex border-top border-bottom bg-surface-secondary pb-1 my-1">
-        <h2 class="h2 p-1">Persönliche Ziele</h2>
-    </div>
-    <Masonry Columns="3" Gap="0.5rem 0.25rem">
-        @foreach (IDTO item in Personal.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Personal"))
-        {
-            <MasonryItem CssClass="">
-                <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
-            </MasonryItem>
-        }
-    </Masonry>
-}
+    @if (AbteilungOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Abteilung").Count() >= 1)
+    {
+        <div class="d-flex border-top border-bottom bg-surface-secondary pb-1 my-1">
+            <h2 class="h2 p-1">Abteilung</h2>
+        </div>
 
+        <Masonry Columns="3" Gap="0.5rem 0.25rem">
+            @foreach (IDTO item in AbteilungOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Abteilung"))
+            {
+                <MasonryItem CssClass="">
+                    <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
+                </MasonryItem>
+            }
+        </Masonry>
+    }
+
+    @if (TeamOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Team").Count() >= 1)
+    {
+        <div class="d-flex border-top border-bottom bg-surface-secondary pb-1 my-1">
+            <h2 class="h2 p-1">Team</h2>
+        </div>
+        <Masonry Columns="3" Gap="0.5rem 0.25rem">
+            @foreach (IDTO item in TeamOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Team"))
+            {
+                <MasonryItem CssClass="">
+                    <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
+                </MasonryItem>
+            }
+        </Masonry>
+    }
+
+    @if (Personal.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Personal").Count() >= 1)
+    {
+        <div class="d-flex border-top border-bottom bg-surface-secondary pb-1 my-1">
+            <h2 class="h2 p-1">Persönliche Ziele</h2>
+        </div>
+        <Masonry Columns="3" Gap="0.5rem 0.25rem">
+            @foreach (IDTO item in Personal.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Personal"))
+            {
+                <MasonryItem CssClass="">
+                    <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
+                </MasonryItem>
+            }
+        </Masonry>
+    }
+
+</div>
 
 @code {
     [Parameter]
@@ -84,7 +95,7 @@
     {
         await base.OnInitializedAsync();
 
-        IItemType objective = Hierarchy[0].Item2;
+        // IItemType objective = Hierarchy[0].Item2;
 
         // IQueryParameter qp = QueryParameter.Default("");
         // qp.ItemType = objective.Name;
@@ -122,7 +133,7 @@
                     List<IDTO> loc = await abt.GetRelatedItems(sql, "Objective", AssociationTyp.NULL);
                     this.AbteilungOKRs.AddRange(loc);
 
-                    // Business 
+                    // Business
                     List<IDTO> bus = await abt.GetRelatedItems(sql, "Unternehmen", AssociationTyp.NULL);
                     foreach (IDTO business in bus)
                     {

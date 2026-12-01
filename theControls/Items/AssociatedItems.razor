@@ -1,7 +1,4 @@
-﻿@inject NavigationManager nm
-@inject ISqlDatabaseService sql
-@inject IMessagingBusService msg
-@inject IAppService appService
+﻿@inherits BaseCtl
 
 @if (Item != null)
 {
@@ -62,8 +59,6 @@
     </Frame>
 }
 
-
-
 @code {
 
     bool isLoading { get; set; } = true;
@@ -85,6 +80,8 @@
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
+
+        msg.OnMessage += OnMessageRun;
     }
     protected override async Task OnParametersSetAsync()
     {
@@ -93,6 +90,15 @@
         ItemType = await appService.BuildItemType(Item.ItemType);
 
         await Search();
+    }
+
+    private async void OnMessageRun(AppMessage msg)
+    {
+        if (msg.Action == BusAction.Refresh &&  (msg.Id == "Assign" || msg.Id == "Remove"))
+        {
+            await Search();
+            await InvokeAsync(StateHasChanged);
+        }
     }
 
     private async Task Search(string matchcode = "")
@@ -173,4 +179,20 @@
 
         await Search();
     }
+
+    // Dipose
+    public new async ValueTask DisposeAsync()
+    {
+        try
+        {
+       
+            msg.OnMessage -= OnMessageRun;
+     
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BoardComp : " + ex.Message);
+        }
+    }
+
 }

@@ -14,11 +14,7 @@
 
         <div class="row g-0">
             <div class="col-12 col-lg-7 p-2">
-                <div class="my-3"></div>
-                <EditArea ItemType="@InternalItemType" ID="@appService.Item.GUID.ToSecureString()" />
-
-
-                <AssociatedItems Item="@appService.Item" CSS="my-3" />
+                <MinimumItemComp Item="@appService.Item" />
             </div>
             <div class="col-12 col-lg-5 p-2">
 

@@ -21,6 +21,30 @@ namespace theInfrastructure
 {
     public static partial class Helper
     {
+        public static void LogConsole(this Exception ex, string? context = null)
+        {
+            if (ex is null)
+            {
+                return;
+            }
+
+            string header = string.IsNullOrWhiteSpace(context)
+                ? $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {ex.GetType().Name}: {ex.Message}"
+                : $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] ({context}) {ex.GetType().Name}: {ex.Message}";
+
+            Debug.WriteLine(header);
+
+            if (!string.IsNullOrEmpty(ex.StackTrace))
+            {
+                Debug.WriteLine(ex.StackTrace);
+            }
+
+            if (ex.InnerException is not null)
+            {
+                Debug.WriteLine($"InnerException: {ex.InnerException.GetType().Name}: {ex.InnerException.Message}");
+            }
+        }
+
         public static int KeepByItemTypes(this List<IDTO> locals, IEnumerable<ItemTypeRelation> allowedFilters)
         {
             // Stellt sicher, dass die Ziel-Liste nicht null ist.

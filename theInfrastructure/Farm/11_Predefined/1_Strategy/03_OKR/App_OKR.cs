@@ -32,7 +32,7 @@ namespace theInfrastructure
             return ItemTypes;
         }
 
-        public override async Task<List<ComponentDefinition>> GetDashboardComponents(string typ = "")
+        public override async Task<List<ComponentDefinition>> GetAppComponents(string typ = "")
         {
             List<ComponentDefinition> comps = new List<ComponentDefinition>();
 
@@ -40,12 +40,102 @@ namespace theInfrastructure
             comps.Add(new ComponentDefinition
             {
                 Namespace = "theControls",
-                ClassName = "Dashboard_OKR",
+                ClassName = "OkrExplorer",
                 Name = "OKR List",
                 CSS = " col-12 my-2",
                 Group = "OKR"
             });
 
+
+            return comps;
+        }
+        public override async Task<List<ComponentDefinition>> GetReportComponents(string typ = "")
+        {
+            List<ComponentDefinition> comps = new List<ComponentDefinition>();
+
+            // Dashboard 
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "OkrOverallProgress",
+                Name = "OKR List",
+                CSS = " col-12 col-xl-4 p-2",
+                Group = "OKR"
+            });
+
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "OkrByPriority",
+                Name = "OKR List",
+                CSS = " col-12 col-xl-4 p-2",
+                Group = "OKR"
+            });
+
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "OkrByStatus",
+                Name = "OKR List",
+                CSS = " col-12 col-xl-4 p-2",
+                Group = "OKR"
+            });
+
+            // Dashboard 
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "OkrByLevel",
+                Name = "OKR List",
+                CSS = " col-12 col-xl-4 p-2",
+                Group = "OKR"
+            });
+
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "OkrCoverage",
+                Name = "OKR List",
+                CSS = " col-12 col-xl-4 p-2",
+                Group = "OKR"
+            });
+
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "OkrStrategyCoverage",
+                Name = "OKR List",
+                CSS = " col-12 col-xl-4 p-2",
+                Group = "OKR"
+            });
+
+            // Dashboard 
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "TopFlopByProgress",
+                Name = "OKR List",
+                CSS = " col-12 col-xl-4 p-2",
+                Group = "OKR"
+            });
+
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "TopFlopByProgress",
+                Name = "OKR List",
+                CSS = " col-12 col-xl-4 p-2",
+                Group = "OKR"
+            });
+
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "TopFlopByProgress",
+                Name = "OKR List",
+                CSS = " col-12 col-xl-4 p-2",
+                Group = "OKR"
+            });
 
             return comps;
         }

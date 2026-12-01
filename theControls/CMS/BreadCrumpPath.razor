@@ -1,33 +1,52 @@
-﻿@inject IMessagingBusService message
-@inject IAppService app
-@implements IAsyncDisposable
-@inject NavigationManager nm
-@inject IMessagingBusService msg
-@inject ISqlDatabaseService sql
-
+﻿@inherits BaseCtl
 
 <div class="row g-0">
 
-    @if (app != null && app.App != null)
+    @if (appService != null && appService.App != null)
     {
         <div class="col-auto pointer hover bg-surface p-2 px-3 align-items-center border-bottom border-end"
-             @onclick="@( async e => { await OnAppSelect(app.App); })">
-            @app.App.Name
+             @onclick="@( async e => { await OnAppSelect(appService.App); })">
+            @appService.App.Name
         </div>
     }
 
-    @if (app != null && app.ItemType != null)
+    @if (appService != null && appService.ItemType != null)
     {
         <div class="col-auto bg-surface p-2 px-3 align-items-center border-bottom border-end hover pointer"
-             @onclick="@( e => { nm.NavToLibrary(app.ItemType.Name, app.ItemType.Typ); })">
-            @app.ItemType.ToString()
+             @onclick="@( e => { nm.NavToLibrary(appService.ItemType.Name, appService.ItemType.Typ); })">
+            @appService.ItemType.ToString()
         </div>
     }
 
-    @if (app != null && app.Page != null)
+    @if (appService != null && appService.Page != null)
     {
         <div class="col-auto bg-surface p-2 px-3 align-items-center border-bottom border-end">
-            @app.Page.Title
+            @appService.Page.Title
+        </div>
+    }
+
+    @if (appService != null && appService.TimeFrame != null)
+    {
+        <div class="col-auto d-flex bg-surface p-2 px-3 align-items-center border-bottom border-end">
+            <strong class="pe-1">
+                @appService.TimeFrame.Title
+            </strong>
+            <small class="text-muted px-1">
+                <i class="bi bi-calendar-range"></i>
+            </small>
+            <small class="text-muted px-1">
+                @appService.TimeFrame["Start"].ToSecureDateTime().ToShortDateString()
+            </small>
+            <small>-</small>
+            <small class="text-muted px-1">
+                @appService.TimeFrame["Ende"].ToSecureDateTime().ToShortDateString()
+            </small>
+            @if (appService.TimeFrame["Budget"].ExtractNumber() >= 1)
+            {
+                <small class="text-muted px-1">
+                    @appService.TimeFrame["Budget"].ToFormat(FieldTyp.Money)
+                </small>
+            }
         </div>
     }
 
@@ -55,10 +74,14 @@
     {
         await base.OnInitializedAsync();
 
-        message.OnMessage += OnMessageRun;
+        msg.OnMessage += OnMessageRun;
 
         // Navigation Handler
         nm.LocationChanged += OnLocationChanged;
+
+        // app Service
+        appService.PropertyChanged += OnAppServicePropertyChanged;
+
     }
     protected override async Task OnParametersSetAsync()
     {
@@ -68,7 +91,7 @@
     // Method
     private async Task OnAppSelect(IApp _app)
     {
-        await app.SetApp(_app);
+        await appService.SetApp(_app);
 
         nm.NavToApp(_app.Name);
 
@@ -77,25 +100,36 @@
     }
     private async void OnMessageRun(AppMessage msg)
     {
-        if (msg.Id == "App" && msg.Action == BusAction.Refresh)
-        {
-            await InvokeAsync(StateHasChanged);
-        }
-        if (msg.Id == "ItemType" && msg.Action == BusAction.Refresh)
-        {
-            await InvokeAsync(StateHasChanged);
-        }
-        if (msg.Id == "Page" && msg.Action == BusAction.Refresh)
-        {
-            await InvokeAsync(StateHasChanged);
-        }
-        if (msg.Id == "Board" && msg.Action == BusAction.Refresh)
+        // if (msg.Id == "App" && msg.Action == BusAction.Refresh)
+        // {
+        //     await InvokeAsync(StateHasChanged);
+        // }
+        // if (msg.Id == "ItemType" && msg.Action == BusAction.Refresh)
+        // {
+        //     await InvokeAsync(StateHasChanged);
+        // }
+        // if (msg.Id == "Page" && msg.Action == BusAction.Refresh)
+        // {
+        //     await InvokeAsync(StateHasChanged);
+        // }
+        // if (msg.Id == "Board" && msg.Action == BusAction.Refresh)
+        // {
+        //     await InvokeAsync(StateHasChanged);
+        // }
+    }
+
+    // Events
+    private async void OnAppServicePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == "App" ||
+            e.PropertyName == "ItemType" ||
+            e.PropertyName == "Page" ||
+            e.PropertyName == "Board" ||
+            e.PropertyName == "TimeFrame")
         {
             await InvokeAsync(StateHasChanged);
         }
     }
-
-    // Events
     private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         try
@@ -111,6 +145,30 @@
                 var segments = analysis.Segments.PrepareUriSegments().ToList();
                 segments = segments.Select(s => Uri.UnescapeDataString(s)).ToList();
 
+                // 0. Vorlauf: App Pages
+                if (segments.Count() == 2)
+                {
+                    string form = segments[0];
+
+                    // App Main Item
+                    if (form == "Main")
+                    {
+                        string itemTypeCandidate = segments[1];
+                        IItemType? _it = await appService.BuildItemType(itemTypeCandidate);
+                        if (_it != null)
+                        {
+                            IApp? _app = await appService.AppByItemType(_it);
+                            if (_app != null)
+                            {
+                                // setzt ItemType und App
+                                await appService.SetItemType(_it);
+                                // msg.Publish("ItemType", BusAction.Refresh);
+                                return; // Pärchen erfolgreich gefunden -> Ende
+                            }
+                        }
+                    }
+                }
+
                 // 1. Versuch: Suche nach der Kombination aus App (i - 1) und ItemType (i)
                 if (segments.Count >= 2)
                 {
@@ -118,14 +176,14 @@
                     {
                         string itemTypeCandidate = segments[i];
 
-                        IItemType? _it = await app.BuildItemType(itemTypeCandidate);
+                        IItemType? _it = await appService.BuildItemType(itemTypeCandidate);
                         if (_it != null)
                         {
-                            IApp? _app = await app.AppByItemType(_it);
+                            IApp? _app = await appService.AppByItemType(_it);
                             if (_app != null)
                             {
                                 // setzt ItemType und App
-                                await app.SetItemType(_it);
+                                await appService.SetItemType(_it);
                                 msg.Publish("ItemType", BusAction.Refresh);
                                 // await InvokeAsync(StateHasChanged);
                                 return; // Pärchen erfolgreich gefunden -> Ende
@@ -137,10 +195,10 @@
                 // 2. Versuch (Fallback): Prüfen, ob ein Segment eine reine App ist (über die Factory)
                 foreach (string seg in segments.AsEnumerable().Reverse())
                 {
-                    IApp? _app = await app.BuildApp(seg);
+                    IApp? _app = await appService.BuildApp(seg);
                     if (_app != null)
                     {
-                        await app.SetApp(_app);
+                        await appService.SetApp(_app);
                         msg.Publish("App", BusAction.Refresh);
                         // await InvokeAsync(StateHasChanged);
                         return;
@@ -153,10 +211,10 @@
                     Guid pageGUID = seg.ToSecureGUID();
                     if (pageGUID != Guid.Empty)
                     {
-                        IDTO? Page = app.AllPages.Find(se => se.GUID == pageGUID);
+                        IDTO? Page = appService.AllPages.Find(se => se.GUID == pageGUID);
                         if (Page != null)
                         {
-                            await app.SetPage(Page);
+                            await appService.SetPage(Page);
                             msg.Publish("Page", BusAction.Refresh);
                             return;
                         }
@@ -172,10 +230,10 @@
                         Guid boardGUID = seg.ToSecureGUID();
                         if (boardGUID != Guid.Empty)
                         {
-                            IDTO? Board = app.AllBoards.Find(se => se.GUID == boardGUID);
+                            IDTO? Board = appService.AllBoards.Find(se => se.GUID == boardGUID);
                             if (Board != null)
                             {
-                                await app.SetBoard(Board);
+                                await appService.SetBoard(Board);
                                 msg.Publish("Board", BusAction.Refresh);
                                 return;
                             }
@@ -185,22 +243,23 @@
             }
 
             // Setzt App, ItemType u. Page == null
-            await app.SetApp(null);
+            await appService.SetApp(null);
             msg.Publish("App", BusAction.Refresh);
 
         }
         catch (Exception ex)
         {
-            throw;    
+            throw;
         }
     }
 
-    // Dipose
-    public async ValueTask DisposeAsync()
+    // Dipose 
+    public new async ValueTask DisposeAsync()
     {
         try
         {
-            message.OnMessage -= OnMessageRun;
+            appService.PropertyChanged -= OnAppServicePropertyChanged;
+            msg.OnMessage -= OnMessageRun;
             nm.LocationChanged -= OnLocationChanged;
         }
         catch (Exception ex)

@@ -32,6 +32,7 @@
     --tblr-green-lt: #ea stroke-2f3;
     --tblr-teal-lt: #e7f6f2;
     --tblr-cyan-lt: #e8f6f8;
+    
     /* --- Tabler Gray Scale --- */
     --tblr-gray-50: #f8fafc;
     --tblr-gray-100: #f1f5f9;
@@ -44,13 +45,16 @@
     --tblr-gray-800: #1e293b;
     --tblr-gray-900: #0f172a;
     --tblr-gray-950: #020617;
-    /* --- Tabler Contextual / Theme Colors --- */
-    --tblr-primary: #066fd1;
+    
+    /* --- Theme Colors --- */
+    /*--tblr-primary: #066fd1;*/
+    --tblr-primary: #fff !important;
     --tblr-secondary: #64748b;
     --tblr-success: #2fb344;
     --tblr-info: #4299e1;
     --tblr-warning: #f59f00;
     --tblr-danger: #d63939;
+    
     /* --- Tabs Pages Nav Link --- */
     /*    --tblr-nav-link-padding-x: 0.35rem;
     --tblr-nav-link-padding-y: 0.25rem;*/
@@ -66,9 +70,8 @@
 
 [data-bs-theme=dark] {
     --tblr-body-bg: #292b33;
-    --tblr-bg-surface: #24272d;
+    --tblr-bg-surface: #282b32;
     --tblr-bg-surface-secondary: #12151855;
-
 }
 
 
@@ -101,7 +104,8 @@
 
 
 .hr-text {
-    margin: 1.25rem 0rem 0.75rem 0rem !important;
+    margin: 1.35rem 0rem 0.85rem 0rem !important;
+    color: var(--tblr-primary);
 }
 
 .progress-bar {

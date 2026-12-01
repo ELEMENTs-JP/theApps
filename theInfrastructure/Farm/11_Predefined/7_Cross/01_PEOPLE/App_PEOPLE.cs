@@ -31,7 +31,7 @@ namespace theInfrastructure
             return ItemTypes;
         }
 
-        public override async Task<List<ComponentDefinition>> GetDashboardComponents(string typ = "")
+        public override async Task<List<ComponentDefinition>> GetAppComponents(string typ = "")
         {
             List<ComponentDefinition> comps = new List<ComponentDefinition>();
 

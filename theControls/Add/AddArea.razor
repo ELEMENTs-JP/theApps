@@ -55,13 +55,20 @@
 
              
 
-                @foreach (IField field in Fields.Where(s => s.Typ != FieldTyp.HR))
+                @foreach (IField field in Fields)
                 {
+                    @if (field.Typ == FieldTyp.HR)
+                    {
+                        <div class="hr-text">@field.Title</div>    
+                    }
+                    else
+                    {
                     <div class="col-12">
                         <AddBox Field="@field" CssClass="" Border="false"
                                 ItemsChanged="@( async e => { AssignedValues[field.Column] = e; })"
                                 ValueChanged="@( async e => { await OnChange(field, e); })" />
                     </div>
+                    }
                 }
 
             </div>
@@ -112,7 +119,11 @@
 
         if (ItemType != null)
         {
+            // Fields 
             Fields = await ItemType.GetFields();
+            Fields = Fields.Where(se => se.OnDisplay.Add == true).ToList();
+
+            // Context 
             Context = new QueryContext(sql, sec);
             Context.ItemType = this.ItemType;
         }

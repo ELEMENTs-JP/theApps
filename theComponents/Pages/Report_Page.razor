@@ -1,5 +1,5 @@
-﻿@page "/{App}/Reporting"
-@page "/{App}/Reporting/{IT}/{ID}"
+﻿@page "/Reporting/{App}"
+@page "/Reporting/{App}/{IT}/{ID}"
 
 @inherits BaseCtl
 
@@ -8,13 +8,35 @@
 <Header Title="Report" PreTitle="Report" PostTitle="Report"
         SubTitle="Report" Description="Description" Border="true" />
 
-<div class="row g-0">
-    <div class="col-7">
-    </div>
 
-    <div class="col-5">
+@if (appService.App != null)
+{
+    <div class="container-flex">
+
+        @*        <Header PreTitle="Application" Title="@appService.App.Name" PostTitle="" Border="true" />
+
+        <div class="row g-0">
+            <div class="col-7 p-2">
+        
+            </div>
+            <div class="col-5 p-2">
+            </div>
+        </div> *@
+
+        <div class="row g-0">
+
+            @foreach (ComponentDefinition def in Components)
+            {
+                <div class="@def.CSS">
+                    <DynamicComponent @key="def.ClassName" Type="@Helper.SpecificType(def.Namespace, def.ClassName)"
+                                      Parameters="@def.Parameters" />
+                </div>
+            }
+
+        </div>
+
     </div>
-</div>
+}
 
 @code {
 
@@ -29,20 +51,19 @@
 
     private IItemType ItemType { get; set; } = null;
 
+    private List<ComponentDefinition> Components { get; set; } = new List<ComponentDefinition>();
 
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
 
-        // if (!string.IsNullOrEmpty(this.IT))
-        // {
-        //     if (this.IT.SplitGetFirst(".").IsValidGuid())
-        //         return;
-
-        //     Factory f = appService;
-        //     ItemType = await f.BuildItemType(this.IT);
-        // }
-
+        if (!string.IsNullOrEmpty(this.App))
+        {
+            if (appService.App != null)
+            {
+                Components = await appService.App.GetReportComponents();
+            }
+        }
     }
 
 }

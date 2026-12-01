@@ -4,24 +4,8 @@
 
 <div class="bg-surface rounded border p-2">
     
-@*     <div class="row g-0 border-bottom align-items-center mb-1">
-        <div class="col p-2">
-            <h1>OKR</h1>
-            <div class="text-muted small">@loc.GetDescription("OKR")</div>
-        </div>
-        <div class="col-auto p-2">
-            <TimeFrameSelector />
-        </div>
-    </div> *@
+ OKR Analytics
 
-    <Header PreTitle="Application" Title="OKR" PostTitle="Dashboard" 
-                Border="true" Description="@loc.GetDescription("OKR")">
-        <Related>
-            <TimeFrameSelector />
-        </Related>
-    </Header>
-
-    <OkrExplorer Hierarchy="@( new() { (1, new ItemType_Objective()), (2, new ItemType_KeyResult()) })" />
 </div>
 
 

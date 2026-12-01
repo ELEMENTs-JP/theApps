@@ -57,9 +57,16 @@
 
     public async ValueTask DisposeAsync()
     {
-        if (jsModule is not null)
+        try
         {
-            await jsModule.DisposeAsync();
+            if (jsModule is not null)
+            {
+                await jsModule.DisposeAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            ex.LogConsole();
         }
     }
 }

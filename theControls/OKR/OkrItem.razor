@@ -18,16 +18,21 @@
                     </small>
                 }
 
-                <small class="link-icon pointer fw-bold" title="Typ" 
-                        @onclick="@( e => { nm.NavToLibrary(Item.ItemType); })">
+                <small class="link-icon pointer fw-bold" title="Typ"
+                       @onclick="@( e => { nm.NavToLibrary(Item.ItemType); })">
                     @Item.ItemType
-                    </small>
-                
+                </small>
+
                 <small class="px-1">|</small><small class="link-icon pointer" title="ID" @onclick="@( e => { nm.NavToItem(Item.ItemType, Item.GUID); })">@Item.ID</small>
                 @if (!string.IsNullOrEmpty(Item["Ebene"]))
                 {
-                    <small class="px-1">|</small><small title="Level / Ebene">@Item["Ebene"].ToSecureString()</small>
+                    <small class="rounded-1 p-05 px-1 bg-surface ms-2" title="Level / Ebene">@Item["Ebene"].ToSecureString()</small>
                 }
+
+                <small class="pointer hover rounded-1 p-1 ms-1" data-bs-toggle="collapse"
+                     data-bs-target="@( "#" + Id + "_collapse_div" )">
+                    Check-In...
+                </small>
             </div>
 
             <div class="col-auto ms-auto p-1">
@@ -48,31 +53,63 @@
                 <PathFields Item="@this.Item" />
             </div>
 
-            @if (Item["Ebene"].ToSecureString() == "Team" || 
-                    Item["Ebene"].ToSecureString() == "Abteilung" || 
+            @if (Item["Ebene"].ToSecureString() == "Team" ||
+                    Item["Ebene"].ToSecureString() == "Abteilung" ||
                     Item["Ebene"].ToSecureString() == "Unternehmen")
             {
                 <div class="col-auto me-auto p-2">
                     <HierarchyLevelItems Item="@Item" ItemType="@Item["Ebene"].ToSecureString()" />
                 </div>
             }
-            
+
             
             <div class="col-auto ms-auto p-2">
                 <UserImageList Item="@this.Item" ItemType="Employee" ShowUserName="false" />
             </div>
 
-        
-            
-            <div class="d-flex justify-content-end border-top">
-                <AddArea ItemType="@( new ItemType_CheckIn())" RelatedItem="@Item" ButtonTitle="Check-In erstellen..." />
-            </div>
-            
-                @foreach (IDTO item in Items)
+            <div class="collapse" id="@( Id + "_collapse_div" )">
+
+                @foreach (IDTO checkIn in CheckIns)
                 {
-                    <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" 
-                    CSS="my-1" BackgroundCSS="bg-surface" />
+                    <div class="d-flex p-05 border rounded-1 my-1">
+                        <div class="border-end p-05 px-1">
+                            @checkIn.Title
+                        </div>
+                        <div class="p-05 px-1">
+                            @checkIn["Owner"]
+                        </div>
+                        <div class="p-05 px-1">
+                            @checkIn["Datum"].ToSecureDateTime().ToShortDateString()
+                        </div>
+
+                        <div class="p-05 px-1">
+                            @checkIn["Typ"]
+                        </div>
+                        <div class="p-05 px-1">
+                            @checkIn["Kennzahl"]
+                        </div>
+                        <div class="p-05 px-1">
+                            @checkIn["Value"]
+                        </div>
+                        <div class="p-05 px-1">
+                            @checkIn["Prognose"]
+                        </div>
+                    </div>
                 }
+
+
+                <div class="d-flex justify-content-end border-top">
+                    <AddArea ItemType="@( new ItemType_CheckIn())" RelatedItem="@Item" ButtonTitle="Check-In erstellen..." />
+                </div>
+
+            </div>
+
+
+            @foreach (IDTO item in Items)
+            {
+                <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy"
+                         CSS="my-1" BackgroundCSS="bg-surface" />
+            }
 
         </div>
     </div>
@@ -94,12 +131,13 @@
 
     private IItemType ItemItemType { get; set; }
 
-    
+
 
     [Parameter]
     public List<(int, IItemType)> Hierarchy { get; set; } = new();
 
     private List<IDTO> Items { get; set; } = new();
+    private List<IDTO> CheckIns { get; set; } = new();
 
     private IJSObjectReference? jsModule;
 
@@ -121,6 +159,10 @@
 
                 IQueryResult result = await sql.GetRelatedItems(Item, it.Name, AssociationTyp.NULL);
                 Items = result.Items;
+
+                // Check-Ins
+                CheckIns.Clear();
+                CheckIns = await Item.GetRelatedItems(sql, "CheckIn", AssociationTyp.Association);
             }
         }
     }

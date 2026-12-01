@@ -77,7 +77,7 @@
             var jsPath =
                 $"./_content/{assemblyName}/{relativePath}/{componentName}.razor.js";
 
-    
+
             jsModule = await JS.InvokeAsync<IJSObjectReference>("import", jsPath);
             await jsModule.InvokeVoidAsync("init", DotNetObjectReference.Create(this), "Initialisierungswert");
         }
@@ -85,9 +85,16 @@
 
     public new async ValueTask DisposeAsync()
     {
-        if (jsModule is not null)
+        try
         {
-            await jsModule.DisposeAsync();
+            if (jsModule is not null)
+            {
+                await jsModule.DisposeAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            ex.LogConsole();
         }
     }
 }

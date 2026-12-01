@@ -16,6 +16,7 @@
                       ValueChanged="@(async e => {  Value = e;  await ValueChanged.InvokeAsync(e);})"
                       Placeholder="@Field.Placeholder"
                       CssClass="@CssClass"
+                      LabelCSS="@Field.LabelCSS"
                       Rows="@Rows">
             </TextArea>
         }
@@ -46,6 +47,7 @@
                     Description="@Field.Description"
                     Items="@Items"
                       Value="@DefaultText"
+                      LabelCSS="@Field.LabelCSS"
                     ValueChanged="@(async e => { Value = e; await ValueChanged.InvokeAsync(e); })"
                     Placeholder="@Field.Placeholder"
                     CssClass="@CssClass">
@@ -92,6 +94,7 @@
         else if (Field.Typ == FieldTyp.CheckBox)
         {
             <CheckBox Label="@Field.Title"
+                      LabelCSS="@Field.LabelCSS"
                       Description="@Field.Description"
                       Value="@DefaultText"
                       ValueChanged="@(async e => { Value = e; await ValueChanged.InvokeAsync(e); })"
@@ -116,6 +119,7 @@
                      Type="@Field.Typ"
                      Placeholder="@Field.Placeholder"
                      CssClass="@CssClass"
+                     LabelCSS="@Field.LabelCSS"
                      Min="@Min" Max="@Max" Step="@Step">
             </TextBox>
         }

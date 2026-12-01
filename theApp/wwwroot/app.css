@@ -137,7 +137,9 @@ textarea:disabled {
 
 
 
-
+.cursor-none {
+    cursor: none;
+}
 
 
 
@@ -176,23 +178,15 @@ textarea:disabled {
     overflow: hidden;
 }
 
-  /*  .text-truncate-2:hover {
-        -webkit-line-clamp: unset;
-        line-clamp: unset;
-    }*/
+
 
 .text-truncate-1 {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
+    min-width: 0;
+    max-width: 100%;
     overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
-
-/*.text-truncate-1:hover {
-    -webkit-line-clamp: unset;
-    line-clamp: unset;
-}*/
 
 
 .blur {
@@ -288,9 +282,7 @@ a, a:visited {
 }
 
 .hover:hover {
-    background: rgba(185, 195, 215, 0.10) !important;
-    /*    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;*/
+    background: rgba(185, 195, 215, 0.30) !important;
     transition: background-color 0.5s ease !important;
 }
 

@@ -20,7 +20,8 @@ namespace theInfrastructure
             AssociationTyp ast = AssociationTyp.Association);
         Task<List<IDTO>> GetPages(AssociationTyp ast = AssociationTyp.Association);
         Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association);
-        Task<List<ComponentDefinition>> GetDashboardComponents(string typ = "");
+        Task<List<ComponentDefinition>> GetAppComponents(string typ = "");
+        Task<List<ComponentDefinition>> GetReportComponents(string typ = "");
 
     }
     public class BaseApp : IApp
@@ -67,7 +68,13 @@ namespace theInfrastructure
         //    return Boards;
         //}
 
-        public virtual async Task<List<ComponentDefinition>> GetDashboardComponents(string typ = "")
+        public virtual async Task<List<ComponentDefinition>> GetAppComponents(string typ = "")
+        {
+            List<ComponentDefinition> comps = new List<ComponentDefinition>();
+
+            return comps;
+        }
+        public virtual async Task<List<ComponentDefinition>> GetReportComponents(string typ = "")
         {
             List<ComponentDefinition> comps = new List<ComponentDefinition>();
 

@@ -21,8 +21,6 @@ namespace theInfrastructure
         {
             List<IEditView> Views = new();
 
-
-
             return Views;
         }
 
@@ -45,7 +43,8 @@ namespace theInfrastructure
                 Column = "-",
                 Title = "OKR",
                 Typ = FieldTyp.HR,
-                CSS = "col-12"
+                CSS = "col-12",
+                OnDisplay = new FieldDisplay(true, false, false, false),
             });
 
             fields.Add(new Field()
@@ -56,6 +55,7 @@ namespace theInfrastructure
                 ItemType = "Objective",
                 CSS = "col-12 col-lg-6",
                 Description = "Wer hat das Check-In vorgenommen?",
+                OnDisplay = new FieldDisplay(true, false, false, false)
             });
 
             fields.Add(new Field()
@@ -66,6 +66,7 @@ namespace theInfrastructure
                 ItemType = "KeyResult",
                 CSS = "col-12 col-lg-6",
                 Description = "Wer hat das Check-In vorgenommen?",
+                OnDisplay = new FieldDisplay(true, false, false, false)
             });
 
             fields.Add(new Field()
@@ -109,7 +110,7 @@ namespace theInfrastructure
                 Typ = FieldTyp.DropDown,
                 CSS = "col-12 col-lg-4",
                 Items = new List<string>() { "Prozentual", "Numerisch", "Binär", "Ergebnis" },
-                Description = "Definiert die Art des Key Result.",
+                Description = "Definiert die Art.",
             });
 
             fields.Add(new Field()
@@ -119,7 +120,7 @@ namespace theInfrastructure
                 Typ = FieldTyp.Text,
                 CSS = "col-12 col-lg-4",
                 Description = "Allg. Bezeichnung der Kennzahl",
-                OnDisplay = new FieldDisplay(true, false, true, false),
+                OnDisplay = new FieldDisplay(true, true, true, false),
             });
 
             fields.Add(new Field()
@@ -129,7 +130,7 @@ namespace theInfrastructure
                 Typ = FieldTyp.Text,
                 CSS = "col-12 col-lg-4",
                 Description = "Der aktuelle Wert zum Zeitpunkt des Check-Ins.",
-                OnDisplay = new FieldDisplay(true, false, true, false),
+                OnDisplay = new FieldDisplay(true, true, true, false),
             });
 
 
@@ -143,12 +144,34 @@ namespace theInfrastructure
 
             fields.Add(new Field()
             {
+                Column = "Prognose",
+                Title = "Prognose",
+                Typ = FieldTyp.DropDown,
+                Items = new() { "positiv", "neutral", "negativ" },
+                CSS = "col-12 col-lg-6",
+                Description = "Wie sieht es aus?",
+                OnDisplay = new FieldDisplay(true, true, true, false),
+            });
+
+            fields.Add(new Field()
+            {
+                Column = "Fortschritt",
+                Title = "Fortschritt",
+                Typ = FieldTyp.Progress,
+                CSS = "col-12 col-lg-6",
+                Description = "Fortschritt des übergeordneten OKR.",
+                OnDisplay = new FieldDisplay(true, true, true, false),
+            });
+
+            fields.Add(new Field()
+            {
                 Column = "Positiv",
                 Title = "Positiv",
                 Typ = FieldTyp.TextArea,
                 CSS = "col-12 col-lg-6",
                 Description = "Was ist positiv.",
-                OnDisplay = new FieldDisplay(true, false, false, false),
+                LabelCSS = "text-success",
+                OnDisplay = new FieldDisplay(true, true, false, false),
             });
 
             fields.Add(new Field()
@@ -158,7 +181,8 @@ namespace theInfrastructure
                 Typ = FieldTyp.TextArea,
                 CSS = "col-12 col-lg-6",
                 Description = "Was ist negativ.",
-                OnDisplay = new FieldDisplay(true, false, false, false),
+                LabelCSS = "text-danger",
+                OnDisplay = new FieldDisplay(true, true, false, false),
             });
 
             return fields;

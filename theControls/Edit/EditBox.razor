@@ -373,7 +373,7 @@
             this.Max = "2999";
         }
 
-      
+
     }
     private string CheckCondition(IDTO? dto)
     {
@@ -473,12 +473,16 @@
         IQueryResult assignResult = await sql.Assign(Context.Item, dto, Field.Association);
         msg.Publish("Info", BusAction.Info, "Zuordnung erfolgt");
 
+        msg.Publish("Assign", BusAction.Refresh);
+
     }
     private async Task SelectRemove(IDTO dto)
     {
         // Remove
         IQueryResult assignResult = await sql.Remove(Context.Item, dto);
         msg.Publish("Info", BusAction.Info, "Eintrag entfernt");
+
+        msg.Publish("Remove", BusAction.Refresh);
 
     }
     private async Task NavigateExt()
