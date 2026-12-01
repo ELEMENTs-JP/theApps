@@ -5,7 +5,11 @@
 @inherits BaseCtl
 
 <div class="border rounded p-1 bg-surface">
-    <h3 class="h3 p-1">Objectives <small class="text-muted">(Fortschritt relativ %)</small></h3>
+    <div class="p-1 d-flex align-items-center justify-content-between">
+        <h3 class="h3">Objectives<small class="text-muted px-2">(Fortschritt relativ %)</small></h3>
+        <SimpleDropDown Value="@Level" IDValueChanged="@( async e => { Level = e.Value; await LoadSeries(); })"
+            Items="@( new() { "Unternehmen".ToIDTO(), "Abteilung".ToIDTO(), "Team".ToIDTO(), "Personal".ToIDTO() } )" />
+    </div>
     <div class="border-bottom p-1 text-muted small">
         Eine aggregierte Kennzahl über alle aktuellen Ziele macht den laufenden Zielerreichungsgrad transparent und zeigt Planabweichungen sofort.
     </div>
@@ -16,6 +20,11 @@
                 <div class="text-muted small">der Objectives</div>
                 <h1 class="display-6 fw-bold" style="">@Value</h1>
                 <div class="small text-muted">relativ</div>
+            </div>
+
+            <div class="bg-surface-secondary border rounded-2 p-2 px-3 mt-2">
+                <div class="fw-bold">Objectives</div>
+                <div class="text-muted small">@Items.Count()</div>
             </div>
         </div>
         <div class="col py-1 ps-1">
@@ -80,8 +89,10 @@
     eConfiguration Configuration { get; set; } = new eConfiguration(EChartTyp.line);
 
     private string Value { get; set; } = string.Empty;
+    private string Level { get; set; } = "Unternehmen";
     private DateTime start { get; set; } = DateTime.Now.Date;
     private DateTime ende { get; set; } = DateTime.Now.Date;
+    List<IDTO> Items = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -122,7 +133,8 @@
     private async Task LoadSeries()
     {
         int progress = 0;
-        List<IDTO> Items = new();
+        
+        Items.Clear();
 
         if (appService.TimeFrame == null)
         {
@@ -138,7 +150,7 @@
         }
 
         // Filter: Unternehmen
-        Items = Items.Where(se => se["Ebene"] == "Unternehmen").ToList();
+        Items = Items.Where(se => se["Ebene"] == Level).ToList();
 
         // Menge & Gesamtfortschritt
         int count = Items.Count;
@@ -187,7 +199,7 @@
 
         // CheckIns: Fortschritt über alle Objectives der Unternehmensebene pro Monat
         eSeries c = new eSeries();
-        c.Name = "Fortschritt mittels Check-Ins";
+        c.Name = "Fortschritt (Check-Ins)";
         c.Opacity = 0.1;
         c.Typ = EChartTyp.lineArea.ToString();
 

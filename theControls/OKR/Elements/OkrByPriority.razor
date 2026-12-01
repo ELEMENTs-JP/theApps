@@ -2,15 +2,18 @@
 @implements IAsyncDisposable
 @inherits BaseCtl
 
-<div class="border rounded p-2 bg-surface overflow-hidden">
+<div class="border rounded p-1 bg-surface overflow-hidden">
 
-    <h3 class="h3">Objectives by Priority</h3>
+    <div class="p-1 d-flex align-items-center justify-content-between">
+        <h3 class="h3">Objectives<small class="text-muted px-2">(by Priority)</small></h3>
+        <small class="text-muted text-end pe-1"><strong>Ebene:</strong> Unternehmen</small>
+    </div>
 
     <div class="border-bottom p-1 text-muted small">
         Die Priorisierung von Objectives lenkt Ressourcen gezielt, fokussiert auf Kernziele und stärkt strategische Entscheidungen.
     </div>
 
-    <div class="d-flex my-2 rounded overflow-hidden align-items-center">
+    <div class="d-flex my-2 mx-1 rounded overflow-hidden align-items-center">
         @foreach (var kpi in Values)
         {
             var percentage = totalCount > 0 ? ((double)kpi.Value / totalCount * 100).ToString(System.Globalization.CultureInfo.InvariantCulture) : "0";
@@ -20,13 +23,59 @@
         }
     </div>
 
-    <div class="d-flex my-2 ps-1 align-items-center">
+    <div class="d-flex m-2 align-items-center">
         @foreach (var kpi in Values)
         {
             <div class="legend-dot me-1" style="border:1px solid #fff !important; background-color:@Priority.ColorByPriority(kpi.Title)"></div>
             <div class="me-2 text-truncate" style="max-width:7rem;">@kpi.Title</div>
         }
     </div>
+
+
+    @if (appService.TimeFrame != null)
+    {
+        <div class="row g-0 p-1 border-top text-muted">
+            <div class="col-3 p-1 fw-bold">
+                TimeFrame
+            </div>
+            <div class="col-3 p-1">
+                @appService.TimeFrame["Start"].ToSecureDateTime().ToShortDateString()
+            </div>
+            <div class="col-3 p-1">
+                @appService.TimeFrame["Ende"].ToSecureDateTime().ToShortDateString()
+            </div>
+            <div class="col-3 p-1">
+                @appService.TimeFrame["Budget"].ToFormat(FieldTyp.Money)
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-0 d-flex align-items-center p-05 border-top text-muted">
+            <div class="col p-05 fw-bold">
+                Zeitraum
+            </div>
+            <div class="col p-05">
+                <small class="text-muted">
+                    @start.ToShortDateString()
+                </small>
+            </div>
+            <div class="col p-05">
+                <small class="text-muted">
+                    @ende.ToShortDateString()
+                </small>
+            </div>
+            <div class="col p-1 fw-bold">
+                Heute
+            </div>
+            <div class="col p-05">
+                <small class="text-muted">
+                    @DateTime.Now.Date.ToShortDateString()
+                </small>
+            </div>
+        </div>
+    }
+
 </div>
 
 @code {
@@ -41,13 +90,29 @@
 
     private IJSObjectReference? jsModule;
 
+    private DateTime start { get; set; } = DateTime.Now.Date;
+    private DateTime ende { get; set; } = DateTime.Now.Date;
+
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
 
         Values.Clear();
 
-        List<IDTO> items = searchService.Store.Where(se => se.ItemType == "Objective").ToList();
+        List<IDTO> items = new();
+        if (appService.TimeFrame == null)
+        {
+            items = searchService.Store.Where(se => se.ItemType == "Objective").ToList();
+            start = DateTime.Now.Date.StartOfYear();
+            ende = DateTime.Now.Date.EndOfYear();
+        }
+        else
+        {
+            items = await appService.TimeFrame.GetRelatedItems(sql, "Objective");
+            start = appService.TimeFrame["Start"].ToSecureDateTime().Date;
+            ende = appService.TimeFrame["Ende"].ToSecureDateTime().Date;
+        }
+        items = items.Where(se => se["Ebene"] == "Unternehmen").ToList();
         totalCount = items.Count;
 
         List<string> priorities = items

@@ -21,6 +21,14 @@ namespace theInfrastructure
 {
     public static partial class Helper
     {
+        public static IDTO ToIDTO(this string text)
+        {
+            IDTO dto = new DTO();
+            dto.ID = text;
+            dto.Title = text;
+            dto.Content = text;
+            return dto;
+        }
         public static void LogConsole(this Exception ex, string? context = null)
         {
             if (ex is null)
