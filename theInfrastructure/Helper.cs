@@ -21,6 +21,34 @@ namespace theInfrastructure
 {
     public static partial class Helper
     {
+        public static List<IDTO> ToIDTOs(this List<IItemType> itemTypes)
+        {
+            List<IDTO> its = new();
+            foreach (IItemType it in itemTypes)
+            {
+                IDTO dto = new DTO();
+                dto.ID = it.Name;
+                dto.Title = it.Title;
+                dto.Content = it.Title;
+                its.Add(dto);
+            }
+            return its;
+        }
+        public static List<IItemType> ToItemTypes(this List<ItemTypeRelation> itemTypes, IAppService appService)
+        {
+            List<IItemType> its = new();
+
+            foreach(ItemTypeRelation itr in itemTypes)
+            {
+                IItemType it = appService.BuildItemType(itr.ItemType).Result;
+                if (it != null)
+                {
+                    its.Add(it);
+                }
+            }
+
+            return its;
+        }
         public static IDTO ToIDTO(this string text)
         {
             IDTO dto = new DTO();

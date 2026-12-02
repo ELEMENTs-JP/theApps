@@ -81,7 +81,8 @@ namespace theInfrastructure
             {
                 Column = "Owner",
                 Title = "Owner",
-                Typ = FieldTyp.User,
+                Typ = FieldTyp.Select,
+                ItemType = "User",
                 CSS = "col-12 col-lg-6",
                 Description = "Wer hat das Check-In vorgenommen?",
             });

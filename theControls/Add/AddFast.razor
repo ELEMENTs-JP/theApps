@@ -38,14 +38,22 @@
     {
         <div class="d-flex align-items-center" style="@Style">
 
-            @if (ShowItemType)
+            @if (ItemTypes.Count() >= 1)
             {
-                <span class="text-muted fw-bold px-2">
-                    @ItemType.Name
-                </span>
+                <SimpleDropDown Items="@ItemTypes.ToIDTOs()" Value="@( this.ItemType.Name )" CSS="me-2" LabelCSS="fw-bold"
+                                IDValueChanged="@( async e => { this.ItemType = await appService.BuildItemType(e.ID); } )" />
+            }
+            else
+            {
+                @if (ShowItemType)
+                {
+                    <span class="text-muted fw-bold ps-1 pe-2">
+                        @ItemType.Name
+                    </span>
+                }
             }
 
-@*       <TextBox Value="@Title" 
+            @*       <TextBox Value="@Title" 
                    Placeholder="@loc.GetLabel("hinzufügen...", "add...")"
                    ValueChanged="@(e => { Title = e.Value?.ToString() ?? string.Empty; })"
                    KeyPressed="HandleKeyDown" /> *@
@@ -58,7 +66,7 @@
             @if (!string.IsNullOrEmpty(this.Title))
             {
                 <div class="@ButtonCSS"
-                        @onclick="OnOK">
+                     @onclick="OnOK">
                     <SymbolIcon Symbol="Icon.Neu" />
                 </div>
             }
@@ -79,6 +87,9 @@
     private string ID = $"add-fast-input-{Guid.NewGuid():N}";
 
     [Parameter]
+    public List<IItemType> ItemTypes { get; set; } = new();
+
+    [Parameter]
     public IItemType ItemType { get; set; }
 
     [Parameter]
@@ -94,7 +105,7 @@
     public string ControlCSS { get; set; } = "form-control form-control-sm";
 
     /// <summary>
-    /// btn btn-sm btn-action 
+    /// btn btn-sm btn-action
     /// </summary>
     [Parameter]
     public string ButtonCSS { get; set; } = "btn btn-sm";
@@ -178,29 +189,29 @@
             return;
         }
 
-        // Check for Link 
+        // Check for Link
         string link = string.Empty;
         string description = string.Empty;
         if (ItemType.Typ == ItemTypeTyp.Link)
         {
-            // Link 
+            // Link
             link = Title;
 
-            // Extraction 
+            // Extraction
             LinkMetadataExtractor extractor = new();
             LinkMetadata? lmtd = await extractor.FetchMetadataAsync(Title, client);
             this.Title = lmtd?.Title;
             description = lmtd?.Description ?? string.Empty;
         }
 
-        // Erstellen 
+        // Erstellen
         Context.ItemType = this.ItemType;
         Guid ID = await Context.Create(Title);
 
-        // Laden 
+        // Laden
         await Context.Load(ID.ToSecureString());
 
-        // Link setzen 
+        // Link setzen
         if (ItemType.Typ == ItemTypeTyp.Link)
         {
             Context.Item["Link"] = link;
@@ -227,15 +238,17 @@
             await sqlService.Assign(RelatedItem, Context.Item, Association);
 
             await this.RelatedItemAdd(Context.Item);
+
+            msg.Publish(new("Assign", BusAction.Refresh));
         }
 
         // Clean
         Title = string.Empty;
 
         // Message
-        AppMessage am = new AppMessage("ID", BusAction.Refresh, "Datensatz erzeugt");
-        msg.Publish(am);
+        msg.Publish(new("ID", BusAction.Refresh, "Datensatz erzeugt"));
 
+        
         // Search
         await search.Init();
 
@@ -278,7 +291,7 @@
     }
 
     
-    // Dispose 
+    // Dispose
     public async ValueTask DisposeAsync()
     {
         try

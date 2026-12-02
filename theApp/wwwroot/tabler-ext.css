@@ -141,7 +141,8 @@
     margin-bottom: 0 !important;
 }
 .form-control-sm {
-    padding: .285rem .35rem !important;
+    padding: .235rem .525rem !important;
+    min-height: inherit !important;
 }
 
 

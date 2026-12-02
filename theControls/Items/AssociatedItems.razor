@@ -52,8 +52,20 @@
 
         </Content>
         <Bottom>
-            <div class="d-flex gap-1 text-muted small">
-                <small>Einträge:</small><strong>@Items.Count</strong>
+            <div class="d-flex align-items-center gap-1">
+
+                @if (ItemType != null && ItemType.RelatedItemTypes.Count() >= 1)
+                {
+                    <div class="flex-grow-1 pe-2">
+                        <AddFast RelatedItem="@this.Item" Association="@this.Association" 
+                            ItemType="@this.ItemType.RelatedItemTypes.ToItemTypes(appService).FirstOrDefault()" 
+                                    ItemTypes="@this.ItemType.RelatedItemTypes.ToItemTypes(appService)" />
+                    </div>
+                }
+
+                <div class="text-muted small">
+                    <small>Einträge:</small><strong>@Items.Count</strong>
+                </div>
             </div>
         </Bottom>
     </Frame>

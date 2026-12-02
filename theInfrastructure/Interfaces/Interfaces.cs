@@ -114,6 +114,10 @@ namespace theInfrastructure
 
 
     }
+    public interface IBusinessDataService
+    {
+        
+    }
     public interface ISqlDatabaseService
     {
         bool DatabaseExists { get; }

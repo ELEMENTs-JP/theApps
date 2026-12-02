@@ -30,7 +30,7 @@
                 }
 
                 <small class="pointer hover rounded-1 p-1 ms-1" data-bs-toggle="collapse"
-                     data-bs-target="@( "#" + Id + "_collapse_div" )">
+                       data-bs-target="@( "#" + Id + "_collapse_div" )">
                     Check-In...
                 </small>
             </div>
@@ -67,50 +67,44 @@
                 <UserImageList Item="@this.Item" ItemType="Employee" ShowUserName="false" />
             </div>
 
-            <div class="collapse" id="@( Id + "_collapse_div" )">
+            <div class="collapse bg-surface rounded-1 p-1 mb-2" id="@( Id + "_collapse_div" )">
 
-                @foreach (IDTO checkIn in CheckIns)
+                @if (CheckIns.Count() >= 1)
                 {
-                    <div class="d-flex p-05 border rounded-1 my-1">
-                        <div class="border-end p-05 px-1">
-                            @checkIn.Title
-                        </div>
-                        <div class="p-05 px-1">
-                            @checkIn["Owner"]
-                        </div>
-                        <div class="p-05 px-1">
-                            @checkIn["Datum"].ToSecureDateTime().ToShortDateString()
-                        </div>
-
-                        <div class="p-05 px-1">
-                            @checkIn["Typ"]
-                        </div>
-                        <div class="p-05 px-1">
-                            @checkIn["Kennzahl"]
-                        </div>
-                        <div class="p-05 px-1">
-                            @checkIn["Value"]
-                        </div>
-                        <div class="p-05 px-1">
-                            @checkIn["Prognose"]
-                        </div>
+                    <div class="border-bottom___ p-05">
+                        <strong>Check-In Übersicht</strong>
                     </div>
+
+                    @foreach (IDTO checkIn in CheckIns.OrderBy(se => se["Datum"].ToSecureDateTime().Date))
+                    {
+                        <div class="row g-0 d-flex p-05 border rounded-1 my-1 align-items-center"
+                             @onclick="@( e => { nm.NavToItem(checkIn.ItemType, checkIn.GUID); })">
+                            <div class="col p-05 px-1 hover">
+                                <strong class="link-icon pointer">@checkIn.Title</strong>
+                            </div>
+                            @* <div class="p-05 px-1">@checkIn["Owner"]</div>
+                        <div class="p-05 px-1">@checkIn["Typ"]</div> *@
+                            <div class="col p-05 px-1 text-muted">
+                                <i class="bi bi-calendar2-date pe-1 small"></i>
+                                @checkIn["Datum"].ToSecureDateTime().ToShortDateString()
+                            </div>
+                            <div class="col p-05 px-1">
+                                <ProgressBar Value="@checkIn["Fortschritt"].ExtractNumber().ToSecureInt().ToSecureString()" />
+                            </div>
+                        </div>
+                    }
                 }
 
-
-                <div class="d-flex justify-content-end border-top">
+                <div class="d-flex justify-content-end border-top___">
                     <AddArea ItemType="@( new ItemType_CheckIn())" RelatedItem="@Item" ButtonTitle="Check-In erstellen..." />
                 </div>
-
             </div>
-
 
             @foreach (IDTO item in Items)
             {
                 <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy"
                          CSS="my-1" BackgroundCSS="bg-surface" />
             }
-
         </div>
     </div>
 }
@@ -162,7 +156,7 @@
 
                 // Check-Ins
                 CheckIns.Clear();
-                CheckIns = await Item.GetRelatedItems(sql, "CheckIn", AssociationTyp.Association);
+                CheckIns = await Item.GetRelatedItems(sql, "CheckIn", AssociationTyp.NULL);
             }
         }
     }

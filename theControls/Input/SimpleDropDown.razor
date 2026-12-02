@@ -2,10 +2,10 @@
 @implements IAsyncDisposable
 
 
-<div class="position-relative overlay-container">
+<div class="position-relative overlay-container @CSS">
 
     <div id="@( "frame_popup_" + ID )" 
-         class="@(" w-100 dropdown-center pointer rounded-1 p-05 small text-muted ")) @( ((IsEditable) ? " hover " : "  no-select ") )">
+         class="@(" w-100 dropdown-center pointer rounded-1 p-05 small text-muted text-nowrap " + LabelCSS) @( ((IsEditable) ? " hover " : "  no-select ") )">
 
         @if (IsEditable == false)
         {
@@ -79,6 +79,12 @@
 
     [Parameter]
     public string Name { get; set; } = string.Empty;
+
+    [Parameter]
+    public string CSS { get; set; } = string.Empty;
+
+    [Parameter]
+    public string LabelCSS { get; set; } = string.Empty;
 
     [Parameter]
     public bool IsGrouped { get; set; } = false;

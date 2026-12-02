@@ -59,13 +59,13 @@
         </Masonry>
     }
 
-    @if (Personal.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Personal").Count() >= 1)
+    @if (PersonalOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Personal").Count() >= 1)
     {
         <div class="d-flex border-top border-bottom bg-surface-secondary pb-1 my-1">
             <h2 class="h2 p-1">Persönliche Ziele</h2>
         </div>
         <Masonry Columns="3" Gap="0.5rem 0.25rem">
-            @foreach (IDTO item in Personal.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Personal"))
+            @foreach (IDTO item in PersonalOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Personal"))
             {
                 <MasonryItem CssClass="">
                     <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
@@ -81,10 +81,10 @@
     public string Id { get; set; } = "comp-" + Guid.NewGuid().ToString("N");
 
     [Parameter]
-    public List<(int, IItemType)> Hierarchy { get; set; } = new List<(int, IItemType)>();
+    public List<(int, IItemType)> Hierarchy { get; set; } = new() { new(1, new ItemType_Objective()), new(2, new ItemType_KeyResult()) };
 
     List<IDTO> BusinessOKRs { get; set; } = new();
-    List<IDTO> Personal { get; set; } = new();
+    List<IDTO> PersonalOKRs { get; set; } = new();
     List<IDTO> TeamOKRs { get; set; } = new();
     List<IDTO> AbteilungOKRs { get; set; } = new();
 
@@ -112,12 +112,13 @@
         this.BusinessOKRs.Clear();
         this.AbteilungOKRs.Clear();
         this.TeamOKRs.Clear();
+        this.PersonalOKRs.Clear();
 
         List<IDTO> employees = await sec.User.GetRelatedItems(sql, "Employee", AssociationTyp.NULL);
         IDTO Employee = employees.FirstOrDefault();
         if (Employee != null)
         {
-            Personal = await Employee.GetRelatedItems(sql, "Objective", AssociationTyp.NULL);
+            PersonalOKRs = await Employee.GetRelatedItems(sql, "Objective", AssociationTyp.NULL);
 
             // Team
             List<IDTO> teams = await Employee.GetRelatedItems(sql, "Team", AssociationTyp.NULL);

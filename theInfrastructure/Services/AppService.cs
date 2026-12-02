@@ -107,8 +107,9 @@ namespace theInfrastructure
             AllApps.Add(new App_Security());
             AllApps.Add(new App_RUNer());
 
-            // PreDefined Apps
+            // PreDefined Apps 
             AllApps.Add(new App_OKR());
+            AllApps.Add(new App_PRODUCT());
             AllApps.Add(new App_PEOPLE());
 
             // Individuall Apps 

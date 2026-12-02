@@ -4,10 +4,16 @@
 {
     <HoverSwap>
         <ShowContent>
-            <strong class="small text-muted">Ziel</strong> @Item.ToEndeDate().ToShortDateString()
+            <div class="d-flex justify-content-between">
+                <small class="fw-bold text-muted pe-1">Ziel</small>
+                <small>@Item.ToEndeDate().ToShortDateString()</small>
+            </div>
         </ShowContent>
         <HiddenContent>
-            <strong class="small text-muted">Beginn</strong> @Item.ToStartDate().ToShortDateString()
+            <div class="d-flex justify-content-between">
+                <small class="fw-bold text-muted pe-1">Start</small>
+                <small>@Item.ToStartDate().ToShortDateString()</small>
+            </div>
         </HiddenContent>
     </HoverSwap>
 

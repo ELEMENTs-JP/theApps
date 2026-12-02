@@ -107,7 +107,7 @@ namespace theInfrastructure
                 Column = "-",
                 Title = "Verantwortlich",
                 Typ = FieldTyp.Select,
-                ItemType = "Employee",
+                ItemType = "User",
                 CSS = "col-12 col-lg-4",
                 Description = "Wer ist für die Umsetzung verantwortlich?",
             });
