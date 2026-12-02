@@ -79,6 +79,13 @@
                  style="@( " " + GetFrameStyle() + " " + SetHeight()  )">
                 <div class="modal-header">
                     <h5 class="modal-title" id="exampleModalLabel">@((MarkupString)Title)</h5>
+
+                    @if (HeaderContent.HasContent())
+                    {
+                        <div class="ms-auto">
+                            @HeaderContent
+                        </div>
+                    }
                     <div class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick="closeclick"></div>
                 </div>
                 @if (!string.IsNullOrEmpty(Description))
@@ -191,6 +198,9 @@ else
     public RenderFragment Icon { get; set; }
 
     [Parameter]
+    public RenderFragment HeaderContent { get; set; }
+
+    [Parameter]
     public RenderFragment RelatedContent { get; set; }
 
     [Parameter]
@@ -234,10 +244,10 @@ else
                     return;
                 }
             }
-            
+
             // Tabler JS-Instanz abrufen und Modal schließen
             var modalId = $"modal_{modalGUID}";
-            await js.InvokeVoidAsync("eval", 
+            await js.InvokeVoidAsync("eval",
                 $"var el = document.getElementById('{modalId}'); var m = (window.tabler && window.tabler.Modal ? window.tabler.Modal.getOrCreateInstance(el) : bootstrap.Modal.getOrCreateInstance(el)); if(m) m.hide();");
 
             // Erst jetzt OK tatsächlich ausführen

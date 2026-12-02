@@ -7,40 +7,52 @@
     {
         <div class="position-relative mt-2">
             <div style="display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(12, 1fr);aspect-ratio: 1 / 1; width: 100%;"
-                    class="w-100">
-            <div style="grid-column: 1 / 13; grid-row: 1 / 13;">
-                <!-- Bild-DIV -->
-                <div id="@( "user_image_relative_" + ID )"
-                     class="border rounded-2 overflow-hidden bg-surface align-items-center"
-                     style="@(MinStyle + " " + app.Configuration.GetAkzentStyle())">
+                 class="w-100">
+                <div style="grid-column: 1 / 13; grid-row: 1 / 13;">
+                    <!-- Bild-DIV -->
+                    <div id="@( "user_image_relative_" + ID )"
+                         class="border rounded-2 overflow-hidden bg-surface align-items-center"
+                         style="@(MinStyle + " " + app.Configuration.GetAkzentStyle())">
 
-                    <div class="@( ImageCSS  + " row col-auto mx-auto position-relative" )"
-                         style="@(ImageStyle + " " + BackgroundColor +
-                                                                            " background-image: url(" + this.Base64String + "); " )">
+                        <div class="@( ImageCSS  + " row col-auto mx-auto position-relative" )"
+                             style="@(ImageStyle + " " + BackgroundColor +
+                                                                " background-image: url(" + this.Base64String + "); " )">
+                        </div>
                     </div>
+
                 </div>
+                <div style="grid-column: 12 / 13; grid-row: 1 / 2;" class="p-2">
+                    <!-- Modal-DIV -->
+                    <div class="p-1 rounded-2">
+                        <ModalForm Size="ModalFormSize.Full"
+                                   ContentCSS="p-0 m-0" ModalCSS="modal-dialog modal-dialog-centered">
+                            <Icon>
+                                <SymbolIcon Symbol="Icon.Max" Color="#777" />
+                            </Icon>
+                            <HeaderContent>
+                                <div class="p-2 d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-secondary" @onclick="SetFullHeight">
+                                        Zoom
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-secondary" @onclick="ResetStyle">
+                                        Standard
+                                    </button>
+                                </div>
+                            </HeaderContent>
+                            <ChildContent>
+                                <div class="position-relative w-100 h-100 align-items-center">
+                                    <div class="@( ImageCSS  + " row col-auto mx-auto " )"
+                                         style="@(ActiveModalImageStyle + " " + BackgroundColor +
+                                                                                        " background-image: url(" + this.Base64String + "); " )">
+                                    </div>
+                                </div>
+                            </ChildContent>
+                        </ModalForm>
+                    </div>
 
-            </div>
-            <div style="grid-column: 12 / 13; grid-row: 1 / 2;" class="p-2">
-                <!-- Modal-DIV -->
-                <div class="p-1 rounded-2">
-                    <ModalForm Size="ModalFormSize.Full"
-                               ContentCSS="p-0 m-0" ModalCSS="modal-dialog modal-dialog-centered">
-                        <Icon>
-                            <SymbolIcon Symbol="Icon.Max" Color="#777" />
-                        </Icon>
-                        <ChildContent>
-                            <div class="@( ImageCSS  + " row col-auto mx-auto " )"
-                                 style="@(FullSizeImageStyle + " " + BackgroundColor +
-                                                                                                                                                                                                                    " background-image: url(" + this.Base64String + "); " )">
-                            </div>
-                        </ChildContent>
-                    </ModalForm>
+
                 </div>
-
-
             </div>
-        </div>
         </div>
 
     }
@@ -48,6 +60,12 @@
 
 @code {
 
+    private enum ModalViewMode
+    {
+        Default,
+        FullHeight,
+        FullWidth
+    }
 
     [Parameter]
     public IDTO Image { get; set; }
@@ -73,6 +91,30 @@
 
     string BackgroundColor { get; set; } = "  ";
 
+    private ModalViewMode CurrentModalViewMode { get; set; } = ModalViewMode.Default;
+
+    private string ActiveModalImageStyle => CurrentModalViewMode switch
+    {
+        ModalViewMode.FullHeight => "height: calc(100vh - 9rem); width: auto; min-width: 100%; display: block; background-size: contain; background-position: center center; background-repeat: no-repeat;",
+        ModalViewMode.FullWidth => "width: 90%; height: auto; min-height: 100vh; display: block; background-size: contain; background-position: center center; background-repeat: no-repeat;",
+        _ => FullSizeImageStyle
+    };
+
+    private void SetFullHeight()
+    {
+        CurrentModalViewMode = ModalViewMode.FullHeight;
+    }
+
+    private void SetFullWidth()
+    {
+        CurrentModalViewMode = ModalViewMode.FullWidth;
+    }
+
+    private void ResetStyle()
+    {
+        CurrentModalViewMode = ModalViewMode.Default;
+    }
+
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
@@ -95,7 +137,4 @@
         }
     }
 
-
- 
-  
 }
