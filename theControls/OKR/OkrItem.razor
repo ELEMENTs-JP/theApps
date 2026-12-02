@@ -96,7 +96,9 @@
                 }
 
                 <div class="d-flex justify-content-end border-top___">
-                    <AddArea ItemType="@( new ItemType_CheckIn())" RelatedItem="@Item" ButtonTitle="Check-In erstellen..." />
+                    <AddArea ItemType="@( new ItemType_CheckIn())" RelatedItem="@Item"
+                             OnItemAdded="@( async e => { await Init(); })"
+                        ButtonTitle="Check-In erstellen..." />
                 </div>
             </div>
 
@@ -138,6 +140,21 @@
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        await Init();
+    }
+
+    private async Task Init()
+    {
+        if (Item != null)
+        {
+            ItemItemType = await appService.BuildItemType(Item.ItemType);
+        }
 
         if (Item != null)
         {
@@ -152,22 +169,13 @@
                 qp.MasterGUID = sql.MasterGUID;
 
                 IQueryResult result = await sql.GetRelatedItems(Item, it.Name, AssociationTyp.NULL);
+                Items.Clear();
                 Items = result.Items;
 
-                // Check-Ins
+                // Check-Ins 
                 CheckIns.Clear();
                 CheckIns = await Item.GetRelatedItems(sql, "CheckIn", AssociationTyp.NULL);
             }
-        }
-    }
-
-    protected override async Task OnParametersSetAsync()
-    {
-        await base.OnParametersSetAsync();
-
-        if (Item != null)
-        {
-            ItemItemType = await appService.BuildItemType(Item.ItemType);
         }
     }
 

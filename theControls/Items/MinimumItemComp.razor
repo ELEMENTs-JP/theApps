@@ -1,4 +1,5 @@
-﻿@inject ISqlDatabaseService sql
+﻿@using theControls.STRIDEsPath
+@inject ISqlDatabaseService sql
 @inject IAppService appService
 
 @if (Item != null && ItemType != null)
@@ -6,17 +7,23 @@
     <div class="border rounded-2 p-2 px-3 bg-surface">
         <div class="small text-muted">@Item.ItemType</div>
         <h1 class="h1">@Item.Title</h1>
-        <div class="d-flex align-items-center text-muted border-bottom py-1">
+        <div class="d-flex align-items-center text-muted border-bottom py-2">
             <small>@appService.App.Title</small>
             <small class="px-1">|</small>
             <small>@Item.ItemType</small>
             <small class="px-1">|</small>
             <small>@Item.ID</small>
         </div>
-        @if (!string.IsNullOrEmpty(Item.Description()))
+
+        @if (ItemType.IsPathElement == true)
+        {
+            <PathFields Item="@Item" IsAnimated="false" CSS="py-2" />
+        }
+
+    @*     @if (!string.IsNullOrEmpty(Item.Description()))
         {
             <div class="small text-muted border-bottom py-1">@Item.Description()</div>
-        }
+        } *@
     </div>
 }
 

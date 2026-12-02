@@ -80,6 +80,10 @@
                         {
                             <StatusBox ID="@entry.ID" Value="@entry.Title" />
                         }
+                        else if (Field.Typ == FieldTyp.Progress)
+                        {
+                            <ProgressBar Value="@entry.Title.ToSecureString()" />
+                        }
                         else
                         {
                             <div class="col px-1">

@@ -14,7 +14,7 @@
 
         @if (ShowID)
         {
-            <div class="col-auto px-1 text-muted" title="@Item.GUID">
+            <div class="col-auto px-1 text-muted text-truncate" style="width:3rem;" title="@Item.GUID">
                 @(Item.ID.ToSecureString())
             </div>
         }
@@ -100,10 +100,12 @@
 
                 @* --- Collapse / Show / Hide --- *@
 
-                <div class="hover pointer rounded p-05 text-muted"
-                     data-bs-toggle="collapse" data-bs-target="@("#" + collapseID)"
-                     aria-expanded="false" aria-controls="@collapseID">
-                    <i class="bi bi-chevron-down"></i>
+                <div class="hover pointer rounded p-05 text-muted collapse-toggle"
+                     data-bs-toggle="collapse"
+                     data-bs-target="@("#" + collapseID)"
+                     aria-expanded="false"
+                     aria-controls="@collapseID">
+                    <i class="bi bi-chevron-down collapse-chevron small text-muted p-05"></i>
                 </div>
             </div>
         }

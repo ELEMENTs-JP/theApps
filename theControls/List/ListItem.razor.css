@@ -1,0 +1,8 @@
+﻿.collapse-chevron {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.collapse-toggle[aria-expanded="true"] .collapse-chevron {
+    transform: rotate(180deg);
+}

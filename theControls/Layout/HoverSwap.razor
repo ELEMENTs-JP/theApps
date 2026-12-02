@@ -1,5 +1,5 @@
 ﻿
-<div class="hover-swap p-05 rounded-1 px-1 cursor-none">
+<div class="hover-swap p-05 rounded-1 px-1 cursor-none @CSS">
     <div class="hover-swap__show">
         @ShowContent
     </div>
@@ -16,4 +16,7 @@
 
     [Parameter]
     public RenderFragment HiddenContent { get; set; }
+
+    [Parameter]
+    public string CSS { get; set; }
 }

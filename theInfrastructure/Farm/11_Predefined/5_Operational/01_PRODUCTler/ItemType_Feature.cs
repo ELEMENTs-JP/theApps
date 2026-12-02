@@ -18,7 +18,7 @@ namespace theInfrastructure
             this.HtmlIcon = "";
 
             // Related ItemTypes for Search 
-            RelatedItemTypes = new() { new() { ItemType = "Product" } };
+            RelatedItemTypes = new() { new() { ItemType = "Product" }, new() { ItemType = "Epic" } };
         }
 
         // Views 

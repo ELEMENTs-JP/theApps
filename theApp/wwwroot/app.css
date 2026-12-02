@@ -282,7 +282,7 @@ a, a:visited {
 }
 
 .hover:hover {
-    background: rgba(185, 195, 215, 0.30) !important;
+    background: rgba(185, 195, 215, 0.18) !important;
     transition: background-color 0.5s ease !important;
 }
 

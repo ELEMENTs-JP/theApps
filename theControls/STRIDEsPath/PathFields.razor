@@ -2,37 +2,82 @@
 {
     @if (!string.IsNullOrEmpty(Priority) || !string.IsNullOrEmpty(Status) || !string.IsNullOrEmpty(Progress))
     {
-        <HoverZoneSwitch CssClass="bg-surface-secondary border rounded p-1 px-2" >
-            <LeftContent>
-                @if (!string.IsNullOrEmpty(Priority))
-                {
-                    <PriorityBox Value="@Priority" Label="Priorität" />
-                }
-            </LeftContent>
-            <CenterContent>
-                @if (!string.IsNullOrEmpty(Progress))
-                {
-                    <ProgressBar Value="@Progress" MinWidth="65" />
-                }
-            </CenterContent>
-            <CenterHoverContent>
-             
-                <DateTimeProgressRange OuterStart="@DateTime.Now.Date.StartOfYear()"
-                                       OuterEnd="@DateTime.Now.Date.EndOfYear()"
-                                       InnerStart="@Item.ToStartDate()"
-                                       InnerEnd="@Item.ToEndeDate()"
-                                       BarColorClass="bg-success"
-                                       ShowDates="true" HeightPx="12" CSS="" />
+        @if (IsAnimated)
+        {
+            <HoverZoneSwitch CssClass="bg-surface-secondary border rounded p-1 px-2">
+                <LeftContent>
+                    @if (!string.IsNullOrEmpty(Priority))
+                    {
+                        <PriorityBox Value="@Priority" Label="Priorität" />
+                    }
+                </LeftContent>
+                <CenterContent>
+                    @if (!string.IsNullOrEmpty(Progress))
+                    {
+                        <ProgressBar Value="@Progress" MinWidth="65" />
+                    }
+                </CenterContent>
+                <CenterHoverContent>
 
-            </CenterHoverContent>
-            <RightContent>
-                @if (!string.IsNullOrEmpty(Status))
-                {
-                    <StatusBox Value="@Status" Label="Status" CSS="ps-5" />
-                }
-            </RightContent>
-        </HoverZoneSwitch>
+                    <DateTimeProgressRange OuterStart="@DateTime.Now.Date.StartOfYear()"
+                                           OuterEnd="@DateTime.Now.Date.EndOfYear()"
+                                           InnerStart="@Item.ToStartDate()"
+                                           InnerEnd="@Item.ToEndeDate()"
+                                           BarColorClass="bg-success"
+                                           ShowDates="true" HeightPx="12" CSS="" />
+
+                </CenterHoverContent>
+                <RightContent>
+                    @if (!string.IsNullOrEmpty(Status))
+                    {
+                        <StatusBox Value="@Status" Label="Status" CSS="ps-5" />
+                    }
+                </RightContent>
+            </HoverZoneSwitch>
+        }
+        else
+        {
+            <HoverSwap CSS="@CSS">
+                <ShowContent>
+                    <div class="row g-0">
+                        @if (!string.IsNullOrEmpty(Priority))
+                        {
+                            <div class="col">
+                                <PriorityBox Value="@Priority" Label="Priorität" />
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Progress))
+                        {
+                            <div class="col">
+                                <ProgressBar Value="@Progress" MinWidth="65" />
+                            </div>
+                        }
+
+
+                        @if (!string.IsNullOrEmpty(Status))
+                        {
+                            <div class="col">
+                                <StatusBox Value="@Status" Label="Status" CSS="ps-5" />
+                            </div>
+                        }
+
+                    </div>
+                </ShowContent>
+                <HiddenContent>
+                    <DateTimeProgressRange OuterStart="@DateTime.Now.Date.StartOfYear()"
+                                           OuterEnd="@DateTime.Now.Date.EndOfYear()"
+                                           InnerStart="@Item.ToStartDate()"
+                                           InnerEnd="@Item.ToEndeDate()"
+                                           BarColorClass="bg-success"
+                                           ShowDates="true" HeightPx="12" CSS="" />
+                </HiddenContent>
+            </HoverSwap>
+
+          
+        }
     }
+
 }
 
 @code {
@@ -40,9 +85,15 @@
     [Parameter]
     public IDTO Item { get; set; }
 
+    [Parameter]
+    public string CSS { get; set; }
+
     private string Priority { get; set; } = string.Empty;
     private string Status { get; set; } = string.Empty;
     private string Progress { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool IsAnimated { get; set; } = true;
 
     protected override async Task OnParametersSetAsync()
     {

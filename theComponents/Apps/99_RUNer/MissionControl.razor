@@ -25,7 +25,7 @@
                         <h3 class="h3 fw-bold">@year.ToSecureString()</h3>
                     </Head>
                     <Content>
-                        @foreach (IDTO item in Items)
+                        @foreach (IDTO item in Items.Where(se => se["Year"] == year.ToString()))
                         {
                             <ListItem Item="@item" ItemType="@ItemType" ExtendedView="true"></ListItem>
                         }
