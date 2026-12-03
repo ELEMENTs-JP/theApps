@@ -706,7 +706,8 @@ namespace theDatabase
             // Excluded ItemTypes 
             query.ItemTypeExcludes = new List<string>() { 
                 "Principal", "User", "Permission", 
-                "App", "ItemType", "Field", "Slot", "Board", "Query", "SearchFilter" };
+                "App", "ItemType", "Field", "Slot", "Board", "Query", "SearchFilter",
+                "ChatMessage" };
 
             FormattableString sql = Query.Search(query);
 

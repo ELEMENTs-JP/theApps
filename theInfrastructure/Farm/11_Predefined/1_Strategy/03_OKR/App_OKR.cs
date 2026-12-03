@@ -116,7 +116,11 @@ namespace theInfrastructure
                 ClassName = "TopFlopByProgress",
                 Name = "OKR List",
                 CSS = " col-12 col-xl-4 p-2",
-                Group = "OKR"
+                Group = "OKR",
+                Parameters = new Dictionary<string, object>
+                {
+                    ["ItemType"] = "Objective",
+                }
             });
 
             comps.Add(new ComponentDefinition
@@ -125,16 +129,24 @@ namespace theInfrastructure
                 ClassName = "TopFlopByProgress",
                 Name = "OKR List",
                 CSS = " col-12 col-xl-4 p-2",
-                Group = "OKR"
+                Group = "OKR",
+                Parameters = new Dictionary<string, object>
+                {
+                    ["ItemType"] = "KeyResult",
+                }
             });
 
             comps.Add(new ComponentDefinition
             {
                 Namespace = "theControls",
-                ClassName = "TopFlopByProgress",
+                ClassName = "NewestByDate",
                 Name = "OKR List",
                 CSS = " col-12 col-xl-4 p-2",
-                Group = "OKR"
+                Group = "OKR",
+                Parameters = new Dictionary<string, object>
+                {
+                    ["ItemType"] = "CheckIn",
+                }
             });
 
             return comps;

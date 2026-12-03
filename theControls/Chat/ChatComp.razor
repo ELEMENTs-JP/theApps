@@ -1,0 +1,33 @@
+﻿
+<div class="btn btn-sm btn-action" type="button" 
+        data-bs-toggle="offcanvas" 
+     data-bs-target="@( "#" + ID )">
+    <i class="bi bi-chat"></i>
+</div>
+
+<div  id="@(ID)" class="offcanvas offcanvas-end m-2 border rounded-2" data-bs-scroll="true" 
+        tabindex="-1" style="width: 600px !important;" >
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title">Chat</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <p class="">Try scrolling the rest of the page to see this option in action.</p>
+    </div>
+    <div class="offcanvas-footer-fixed border-top">
+        <div class="row g-0 p-1">
+            <div class="col p-1">
+                <input class="editbox" />
+            </div>
+            <div class="col-auto p-1">
+                <div class="btn btn-sm btn-action"><i class="bi bi-send"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@code {
+
+    private string ID { get; set; } = "id_chat_comp_" + Guid.NewGuid().ToString("N");
+}

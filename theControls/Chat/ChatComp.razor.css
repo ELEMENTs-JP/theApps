@@ -1,0 +1,12 @@
+﻿body {
+}
+
+.offcanvas-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.offcanvas-footer-fixed {
+    margin-top: auto;
+    background-color: var(--bs-body-bg);
+}

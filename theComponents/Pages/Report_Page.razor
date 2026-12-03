@@ -1,27 +1,21 @@
 ﻿@page "/Reporting/{App}"
 @page "/Reporting/{App}/{IT}/{ID}"
+@page "/Analytics/{App}"
+@page "/Analytics/{App}/{IT}/{ID}"
 
 @inherits BaseCtl
 
-<PageTitle>the App | Report</PageTitle>
+<PageTitle>the App | Analytics | Reporting</PageTitle>
 
-<Header Title="Report" PreTitle="Report" PostTitle="Report"
-        SubTitle="Report" Description="Description" Border="true" />
+
 
 
 @if (appService.App != null)
 {
+    <Header Title="Analytics" PreTitle="Dashboard" PostTitle="@appService.App.Title"
+            SubTitle="" Description="" Border="true" />
+
     <div class="container-flex">
-
-        @*        <Header PreTitle="Application" Title="@appService.App.Name" PostTitle="" Border="true" />
-
-        <div class="row g-0">
-            <div class="col-7 p-2">
-        
-            </div>
-            <div class="col-5 p-2">
-            </div>
-        </div> *@
 
         <div class="row g-0">
 

@@ -17,7 +17,7 @@
     <PackageReference Include="NAudio" Version="3.3.0" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
     <PackageReference Include="theSTRIDEsPath.theCalendar" Version="0.26.272.1212" />
-    <PackageReference Include="theSTRIDEsPath.theCharts" Version="0.26.333.453" />
+    <PackageReference Include="theSTRIDEsPath.theCharts" Version="0.26.337.1256" />
     <PackageReference Include="theSTRIDEsPath.theInteractDragDrop" Version="0.26.263.1544" />
   </ItemGroup>
 

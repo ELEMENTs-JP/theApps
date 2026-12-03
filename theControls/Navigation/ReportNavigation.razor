@@ -10,7 +10,7 @@
             <div class="d-flex rounded-2 hover pointer p-1 px-2"
                 @onclick="@( async e => { nm.NavigateTo($"/Reporting/{App.Name}"); })">
             <div class=" p-1 px-2 fw-bold flex-fill @Selection" style="">
-                    Reporting
+                    Analytics
                 </div>
             </div>
     }
@@ -28,7 +28,7 @@
     {
         await base.OnInitializedAsync();
 
-        // Navigation Handler
+        // Navigation Handler 
         nm.LocationChanged += OnLocationChanged;
     }
 

@@ -4,7 +4,7 @@
 @implements IAsyncDisposable
 @inherits BaseCtl
 
-<div class="border rounded p-1 bg-surface">
+<div class="border rounded p-1 bg-surface-secondary">
     <div class="p-1 d-flex align-items-center justify-content-between">
         <h3 class="h3">Objectives<small class="text-muted px-2">(Fortschritt relativ %)</small></h3>
         <SimpleDropDown Value="@Level" IDValueChanged="@( async e => { Level = e.Value; await LoadSeries(); })"
@@ -15,20 +15,20 @@
     </div>
     <div class="row g-0 p-1">
         <div class="col-auto py-1 pe-1">
-            <div class="bg-surface-secondary border rounded-2 p-2 px-3">
+            <div class="bg-surface border rounded-2 p-2 px-3">
                 <div class="fw-bold">Fortschritt</div>
                 <div class="text-muted small">der Objectives</div>
                 <h1 class="display-6 fw-bold" style="">@Value</h1>
                 <div class="small text-muted">relativ</div>
             </div>
 
-            <div class="bg-surface-secondary border rounded-2 p-2 px-3 mt-2">
+            <div class="bg-surface border rounded-2 p-2 px-3 mt-2">
                 <div class="fw-bold">Objectives</div>
                 <div class="text-muted small">@Items.Count()</div>
             </div>
         </div>
         <div class="col py-1 ps-1">
-            <div class="bg-surface-secondary border rounded-2 p-2">
+            <div class="bg-surface border rounded-2 p-2">
                 <div class="fw-bold">Fortschritt der Check-Ins</div>
                 <ChartCTL Configuration="@Configuration" />
             </div>
@@ -198,12 +198,11 @@
         }
 
         // CheckIns: Fortschritt über alle Objectives der Unternehmensebene pro Monat
+        // CheckIns: Fortschritt über alle Objectives der Unternehmensebene pro Monat
         eSeries c = new eSeries();
         c.Name = "Fortschritt (Check-Ins)";
         c.Opacity = 0.1;
         c.Typ = EChartTyp.lineArea.ToString();
-
-        int prgLstMth = 0;
 
         for (int i = 1; i <= 12; i++)
         {
@@ -213,33 +212,45 @@
             {
                 List<IDTO> checkIns = objectiveCheckIns[objective];
 
-                IDTO? maxCheckIn = checkIns
+                // Letzten bekannten CheckIn bis einschließlich dieses Monats suchen
+                IDTO? lastCheckIn = checkIns
                     .Where(se =>
                         se["Datum"].ToSecureDateTime().Year == start.Year &&
-                        se["Datum"].ToSecureDateTime().Month == i)
+                        se["Datum"].ToSecureDateTime().Month <= i)
                     .MaxBy(se => se["Datum"].ToSecureDateTime());
 
-                if (maxCheckIn != null)
+                if (lastCheckIn != null)
                 {
-                    int pg = maxCheckIn["Fortschritt"].ExtractNumber().ToSecureInt();
+                    int pg = lastCheckIn["Fortschritt"]
+                        .ExtractNumber()
+                        .ToSecureInt();
+
                     monthValues.Add(pg);
                 }
             }
 
-            var monthName = new DateTime(start.Year, i, 1).ToString("MMM", new System.Globalization.CultureInfo("de-DE"));
+            var monthName = new DateTime(start.Year, i, 1)
+                .ToString("MMM", new System.Globalization.CultureInfo("de-DE"));
 
             if (count > 0 && monthValues.Count > 0)
             {
                 int avgPG = ((double)monthValues.Sum() / count).ToSecureInt();
-                c.Data.Add(new eDataItem() { Name = monthName, Value = avgPG });
-                prgLstMth = avgPG;
+
+                c.Data.Add(new eDataItem()
+                {
+                    Name = monthName,
+                    Value = avgPG
+                });
             }
             else
             {
-                c.Data.Add(new eDataItem() { Name = monthName, Value = prgLstMth });
+                c.Data.Add(new eDataItem()
+                {
+                    Name = monthName,
+                    Value = 0
+                });
             }
         }
-
 
         // Farbe anhand des aktuellen Monats im Vergleich zur Durchschnittslinie ("Durchschnitt") setzen
         int currentMonthIndex = DateTime.Now.Month - 1;

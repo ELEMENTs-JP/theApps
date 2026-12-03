@@ -1,4 +1,5 @@
 @using theControls.Masonry
+@using theControls.OKR.Elements
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 @inherits BaseCtl
@@ -15,22 +16,24 @@
 
     @if (BusinessOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Unternehmen").Count() >= 1)
     {
-        <div class="d-flex pb-1 my-1">
+        <div class="d-flex border-bottom pb-1 my-1">
             <h2 class="h2 p-1">Unternehmen</h2>
         </div>
-        <Masonry Columns="3" Gap="0.5rem 0.25rem">
-            @foreach (IDTO item in BusinessOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Unternehmen"))
-            {
-                <MasonryItem CssClass="">
-                    <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
-                </MasonryItem>
-            }
-        </Masonry>
+            
+                <Masonry Columns="3" Gap="0.5rem 0.25rem">
+                    @foreach (IDTO item in BusinessOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Unternehmen"))
+                    {
+                        <MasonryItem CssClass="">
+                            <OkrItem @key="@item.GUID" Item="@item" Hierarchy="@Hierarchy" />
+                        </MasonryItem>
+                    }
+                </Masonry>
+        
     }
 
     @if (AbteilungOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Abteilung").Count() >= 1)
     {
-        <div class="d-flex pb-1 my-1">
+        <div class="d-flex border-bottom pb-1 my-1">
             <h2 class="h2 p-1">Abteilung</h2>
         </div>
 
@@ -46,7 +49,7 @@
 
     @if (TeamOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Team").Count() >= 1)
     {
-        <div class="d-flex pb-1 my-1">
+        <div class="d-flex border-bottom pb-1 my-1">
             <h2 class="h2 p-1">Team</h2>
         </div>
         <Masonry Columns="3" Gap="0.5rem 0.25rem">
@@ -61,7 +64,7 @@
 
     @if (PersonalOKRs.FilterByTimeFrame(appService.TimeFrame).Where(se => se["Ebene"] == "Personal").Count() >= 1)
     {
-        <div class="d-flex pb-1 my-1">
+        <div class="d-flex border-bottom pb-1 my-1">
             <h2 class="h2 p-1">Persönliche Ziele</h2>
         </div>
         <Masonry Columns="3" Gap="0.5rem 0.25rem">
