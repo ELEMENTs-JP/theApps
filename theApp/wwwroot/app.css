@@ -10,16 +10,20 @@
     --tsp-hierarchiy-content-spacer-height: 9.0rem;
     --tsp-scrollbar-size: 4px;
     --tsp-scrollbar-radius: 4px;
+    --tsp-selected: #fff;
 }
 
 [data-bs-theme=light] {
     --tsp-link-color: #555555;
-    --tsp-glass-color: #fff;
+    --tsp-glass-color: inherit;
+    --tsp-selected: #999;
 }
 
 [data-bs-theme=dark] {
     --tsp-link-color: #fff;
     --tsp-glass-color: #ddd;
+    --tsp-selected: #fff;
+    
 }
 
 
@@ -244,7 +248,7 @@ a, a:visited {
 }
 
 .selected {
-    border-left: 3px solid #fff;
+    border-left: 3px solid var(--tsp-selected) !important;
     background-color: var(--tsp-hover) !important;
     border-radius: 0px !important;
     font-weight: bold;
@@ -282,7 +286,7 @@ a, a:visited {
 }
 
 .hover:hover {
-    background: rgba(185, 195, 215, 0.18) !important;
+    background: rgba(115, 125, 135, 0.33) !important;
     transition: background-color 0.5s ease !important;
 }
 

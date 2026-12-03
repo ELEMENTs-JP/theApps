@@ -66,10 +66,12 @@
 
 
 [data-bs-theme=light] {
+    --tblr-body-bg: #333c4d40;
+    --tblr-bg-surface-secondary: #ededed;
 }
 
 [data-bs-theme=dark] {
-    --tblr-body-bg: #292b33;
+    --tblr-body-bg: #212325;
     --tblr-bg-surface: #282b32;
     --tblr-bg-surface-secondary: #12151855;
 }
