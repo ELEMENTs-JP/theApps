@@ -81,9 +81,11 @@ function assignSortableJS(containerElement, dragabbleClass, helper)
             },
 
             onStart(evt) {
+
+                clearSelection();
+
                 let allZones = document.querySelectorAll('.DefaultDragDropZone');
                 allZones.forEach(se => se.classList.add('zone-hover'));
-
             },
 
 
@@ -98,6 +100,8 @@ function assignSortableJS(containerElement, dragabbleClass, helper)
 
             // Element dragging ended 
             async onEnd(evt) {
+
+                clearSelection();
 
                 let allZones = document.querySelectorAll('.DefaultDragDropZone');
                 allZones.forEach(se => se.classList.remove('zone-hover'));
@@ -189,7 +193,12 @@ async function intoDropContainer(container, helper) {
 }
 
 
-
+function clearSelection() {
+    const selection = window.getSelection ? window.getSelection() : null;
+    if (selection && selection.rangeCount > 0) {
+        selection.removeAllRanges();
+    }
+}
 
 // Attributes 
 function assignAttribute(theNode, attributeName, attributeValue)

@@ -39,8 +39,19 @@
 
 
 .zone-hover {
-    border: 1px dashed #aaaaaa33;
+    border: 1px dashed #aaaaaa33 !important;
     border-radius: 0.25rem;
+}
+
+.grab {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.DefaultDragDropZone {
+    border: 1px solid transparent;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 /* ... */
