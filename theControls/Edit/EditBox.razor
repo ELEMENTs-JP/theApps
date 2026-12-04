@@ -28,6 +28,20 @@
 
             </TextArea>
         }
+        else if(Field.Typ == FieldTyp.Markdown)
+        {
+            <MarkdownEditor @key="@( "MarkdownEditor-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)"
+                            Label="@Title" Description="@Description" Value="@Value"
+                            LabelCSS="@Field.LabelCSS" IsEditing="@isMarkdownEditing"
+                            ValueChanged="@(async e => { isMarkdownEditing = true; onValueChanged(e); await Change(); })"
+                            CssClass="@CssClass">
+                <Overlay>
+                    <div class="hover pointer rounded-2 p-1" @onclick="@( async e => { await Save(); isMarkdownEditing = false; })">
+                        <i class="ti ti-check"></i>
+                    </div>
+                </Overlay>
+            </MarkdownEditor>
+        }
         else if (Field.Typ == FieldTyp.Select)
         {
             <Selection @key="@( "Select-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)"
@@ -72,6 +86,7 @@
         }
         else if (Field.Typ == FieldTyp.DropDown ||
                 Field.Typ == FieldTyp.Color ||
+                Field.Typ == FieldTyp.Prognose ||
                 Field.Typ == FieldTyp.NoteColors ||
                 Field.Typ == FieldTyp.FieldTyp ||
                 Field.Typ == FieldTyp.ItemTypeTyp ||
@@ -107,6 +122,10 @@
                     {
                         <StatusBox ID="@headitem.ID" Value="@headitem.Title" />
                     }
+                    else if (Field.Typ == FieldTyp.Prognose)
+                    {
+                        <PrognoseBox ID="@headitem.ID" Value="@headitem.Title" />
+                    }
                     else if (Field.Typ == FieldTyp.Color)
                     {
                         <ColorBar Item="@headitem" />
@@ -141,6 +160,10 @@
                     else if (Field.Typ == FieldTyp.Status)
                     {
                         <StatusBox ID="@entry.ID" Value="@entry.Title" />
+                    }
+                    else if (Field.Typ == FieldTyp.Prognose)
+                    {
+                        <PrognoseBox ID="@entry.ID" Value="@entry.Title" />
                     }
                     else if (Field.Typ == FieldTyp.Progress)
                     {
@@ -267,6 +290,7 @@
     private string Description { get; set; } = string.Empty;
     private string Value { get; set; } = string.Empty;
     bool hasUpdatePermission { get; set; } = true;
+    private bool isMarkdownEditing { get; set; } = false;
 
     [Parameter]
     public List<IDTO> Items { get; set; } = new();

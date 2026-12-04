@@ -16,6 +16,10 @@
     {
         <PriorityBox Value="@Value" />
     }
+    else if (Field.Typ == FieldTyp.Prognose)
+    {
+        <PrognoseBox Value="@Value" />
+    }
     else if (Field.Typ == FieldTyp.CheckBox)
     {
         <BooleanBox Value="@Value" Field="@Field" />

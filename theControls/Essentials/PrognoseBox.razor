@@ -1,0 +1,43 @@
+﻿
+<div class="d-flex align-items-center flex-nowrap @CSS">
+
+ 
+    
+    <div class="px-2 text-truncate-1">
+        @Value
+    </div>
+
+    @if(ID == "positiv" || Value == "positiv")
+    {
+        <i class="bi bi-plus-square text-success fw-bold"></i>
+        @* <i class="bi bi-graph-up-arrow"></i> *@
+        @* <i class="bi bi-arrow-up-right"></i>       *@
+    }
+    else if(ID == "negativ" || Value == "negativ")
+    {
+        <i class="bi bi-dash-square text-danger fw-bold"></i>
+        @* <i class="bi bi-graph-down-arrow"></i> *@
+        @* <i class="bi bi-arrow-down-right"></i> *@
+    }
+    else if(ID == "neutral" || Value == "neutral")
+    {
+        <i class="bi bi-activity fw-bold"></i>
+        @* <i class="bi bi-align-center "></i> *@
+
+    }
+
+</div>
+
+@code {
+
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ID { get; set; } = string.Empty;
+
+    
+    [Parameter]
+    public string CSS { get; set; } = string.Empty;
+
+}

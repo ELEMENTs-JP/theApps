@@ -93,7 +93,9 @@
             <div class="col-auto p-1 text-muted small link pointer rounded-2"
                  @onclick="@( e => { nm.NavToLibrary(Item.ItemType); })">
                 <ToolTip Title="ItemType">
-                    @Item.ItemType
+                    <div class="rounded-1 px-1 p-05 border hover">
+                        @Item.ItemType
+                    </div>
                 </ToolTip>
             </div>
             <div class="col-auto p-1">

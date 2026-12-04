@@ -1,0 +1,7 @@
+﻿.markdown-editor {
+    min-height: 150px;
+    padding: .375rem .75rem;
+    border: 1px solid #ced4da;
+    border-radius: .375rem;
+    cursor: text;
+}

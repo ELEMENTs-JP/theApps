@@ -149,7 +149,9 @@ textarea:disabled {
 
 
 
-
+.text-justify {
+    text-align: justify;
+}
 
 
 

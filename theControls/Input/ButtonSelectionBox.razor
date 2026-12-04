@@ -9,54 +9,71 @@
 }
 
 <div class="position-relative overlay-container p-1">
-    <div class="btn-group" role="group">
 
-        @foreach (IDTO it in Items.FromTo<IDTO>(0, (DisplayItemCount-1)))
-        {
-            <div class="@($"btn btn-sm {(Item?.ID == it.ID ? "btn-primary" : "")}")"
-                 @onclick="@(async e => { Item = it; await onSelect(it); })">
-                @it.Title.ToString()
-            </div>
-        }
+    @if (Mode == ButtonBoxType.Button)
+    {
+        <div class="btn-group" role="group">
 
-        @if (Items.Count() >= (DisplayItemCount + 1))
-        {
-            <div class="btn-group" role="group">
-                <div class="btn btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    ...
+            @foreach (IDTO it in Items.FromTo<IDTO>(0, (DisplayItemCount - 1)))
+            {
+                <div class="@($"btn btn-sm {(Item?.ID == it.ID ? "btn-primary" : "")}")"
+                     @onclick="@(async e => { Item = it; await onSelect(it); })">
+                    @it.Title.ToString()
                 </div>
+            }
 
-
-                <div class="dropdown-menu" style="">
-
-                    @* Es geht um folgende TextBox *@
-                    <div class="p-2" @onclick:stopPropagation="true">
-                        <input type="text"
-                               class="form-control form-control-sm"
-                               placeholder="@loc.GetLabel("Suchen...", "find...")"
-                               @bind="searchTerm"
-                               @bind:event="oninput" />
+            @if (Items.Count() >= (DisplayItemCount + 1))
+            {
+                <div class="btn-group" role="group">
+                    <div class="btn btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        ...
                     </div>
-                    <div class="dropdown-divider"></div>
-                    @foreach (IDTO item in Items.FromTo<IDTO>(DisplayItemCount, Items.Count() + 1))
-                    {
-                        <div class="@( "dropdown-item" )"
-                             @onclick="@( async e => { Item = item; await onSelect(item); })">
-                            @if (ItemTemplate is not null)
-                            {
-                                @ItemTemplate(item)
-                            }
-                            else
-                            {
-                                @item.Title
-                            }
-                        </div>
-                    }
 
+
+                    <div class="dropdown-menu" style="">
+
+                        @* Es geht um folgende TextBox *@
+                        <div class="p-2" @onclick:stopPropagation="true">
+                            <input type="text"
+                                   class="form-control form-control-sm"
+                                   placeholder="@loc.GetLabel("Suchen...", "find...")"
+                                   @bind="searchTerm"
+                                   @bind:event="oninput" />
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        @foreach (IDTO item in Items.FromTo<IDTO>(DisplayItemCount, Items.Count() + 1))
+                        {
+                            <div class="@( "dropdown-item" )"
+                                 @onclick="@( async e => { Item = item; await onSelect(item); })">
+                                @if (ItemTemplate is not null)
+                                {
+                                    @ItemTemplate(item)
+                                }
+                                else
+                                {
+                                    @item.Title
+                                }
+                            </div>
+                        }
+
+                    </div>
                 </div>
-            </div>
-        }
-    </div>
+            }
+        </div>
+    }
+    else if (Mode == ButtonBoxType.Box)
+    {
+        <div class="d-flex gap-1 border rounded-2 p-1">
+            @foreach (IDTO it in Items)
+            {
+                <div class="@($"btn btn-sm btn-action {(Item?.ID == it.ID ? "btn-primary" : "")}")"
+                     @onclick="@(async e => { Item = it; await onSelect(it); })">
+                    @it.Title.ToString()
+                </div>
+            }
+        </div>
+    }
+  
 
     @if (Inlay != null)
     {
@@ -89,6 +106,13 @@
 
 @code {
 
+    public enum ButtonBoxType
+    {
+        NULL = 0,
+        Button = 1,
+        Box = 2
+    }
+
     [Parameter]
     public RenderFragment<IDTO>? ItemTemplate { get; set; }
 
@@ -97,6 +121,9 @@
 
     [Parameter]
     public RenderFragment? Inlay { get; set; }
+
+    [Parameter]
+    public ButtonBoxType Mode { get; set; } = ButtonBoxType.Button;
 
     [Parameter]
     public string ID { get; set; } = Guid.NewGuid().ToString();

@@ -14,6 +14,8 @@ namespace theInfrastructure
             this.InSubNavigation = true;
             this.Order = 44;
             Description = "";
+
+            ExcludedItemTypes = new() { new() { ItemType = "User" }, new() { ItemType = "Employee" } };
         }
 
         // Views 
@@ -143,12 +145,12 @@ namespace theInfrastructure
                 CSS = "col-12"
             });
 
+                //Items = new() { "positiv", "neutral", "negativ" },
             fields.Add(new Field()
             {
                 Column = "Prognose",
                 Title = "Prognose",
-                Typ = FieldTyp.DropDown,
-                Items = new() { "positiv", "neutral", "negativ" },
+                Typ = FieldTyp.Prognose,
                 CSS = "col-12 col-lg-6",
                 Description = "Wie sieht es aus?",
                 OnDisplay = new FieldDisplay(true, true, true, false),

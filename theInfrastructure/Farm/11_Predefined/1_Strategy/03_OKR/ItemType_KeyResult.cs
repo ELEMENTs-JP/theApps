@@ -9,11 +9,11 @@ namespace theInfrastructure
     {
         public ItemType_KeyResult()
         {
-            Name = "KeyResult";
-            Title = "Key Result";
+            this.Name = "KeyResult";
+            this.Title = "Key Result";
             this.InSubNavigation = true;
             this.Order = 22;
-            Description = "";
+            this.Description = "Quantitativ und messbar (z. B. Prozentwerte, Stückzahlen, Messwerte). Sie legen fest, wie die Erreichung des Objectives bewertet wird.";
             this.IsPathElement = true;
             this.HtmlIcon = "<i class='bi bi-card-checklist'></i>";
 

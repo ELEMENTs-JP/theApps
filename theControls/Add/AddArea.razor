@@ -15,8 +15,17 @@
             <SymbolIcon Symbol="Icon.Neu" CSS="" />
         </Icon>
         <ChildContent>
-            <div class="d-flex flex-row border-bottom mb-3">
-                <div class="vstack p-2 px-3">
+
+            @if (ItemTypes.Count() >= 2)
+            {
+                <ButtonSelectionBox Item="@( ItemType.Name.ToIDTO() )" Value="@ItemType.Name" 
+                            Mode="ButtonSelectionBox.ButtonBoxType.Box"
+                        Items="@( ItemTypes.Select(se => se.ToIDTO()).ToList() )" 
+                            ItemChanged="@( async e => { ItemType = await appService.BuildItemType(e.Title); await Init();  })" />
+            }
+
+            <div class="d-flex flex-row border-bottom">
+                <div class="vstack p-2">
                     <div class="fw-bold">@ItemType.Name</div>
                     <small class="text-muted small">@loc.GetLabel("Erstellt einen neuen", "Create a new"): @ItemType.Name</small>
                 </div>
@@ -37,8 +46,14 @@
                 <div class="flex-fill vstack p-2 px-3">
                 </div>
             </div>
+            @if (!string.IsNullOrEmpty(this.ItemType.Description))
+            {
+                <div class="p-2 border-bottom text-justify">
+                    <small class="text-muted overflow-hidden">@this.ItemType.Description</small>
+                </div>
+            }
 
-            <div class="row g-0">
+            <div class="row g-0 mt-3">
 
                 @if (!string.IsNullOrEmpty(Message))
                 {
@@ -93,6 +108,9 @@
     public string ButtonTitle { get; set; } = string.Empty;
 
     [Parameter]
+    public List<string> ItemTypes { get; set; } = new();
+
+    [Parameter]
     public string CSS { get; set; } = string.Empty;
 
     [Parameter]
@@ -117,9 +135,14 @@
     {
         await base.OnParametersSetAsync();
 
+        await Init();
+    }
+    private async Task Init()
+    {
         if (ItemType != null)
         {
             // Fields 
+            Fields.Clear();
             Fields = await ItemType.GetFields();
             Fields = Fields.Where(se => se.OnDisplay.Add == true).ToList();
 
@@ -128,7 +151,6 @@
             Context.ItemType = this.ItemType;
         }
     }
-
     private async Task SearchForDuplicates()
     {
         Message = string.Empty;

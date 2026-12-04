@@ -265,6 +265,7 @@ namespace theInfrastructure
         TextBlock,
         Text,
         TextArea,
+        Markdown,
         DropDown, // Text Drop Down Auswahl 
         Select, // Items Selection // Connection 
         CheckBox,
@@ -316,6 +317,7 @@ namespace theInfrastructure
         // OKR 
         KeyResult,
         Gewichtung,
+        Prognose,
     }
 
     public enum DatabaseTyp

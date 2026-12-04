@@ -10,11 +10,11 @@ namespace theInfrastructure
 
         public ItemType_Objective()
         {
-            Name = "Objective";
-            Title = "Objective";
+            this.Name = "Objective";
+            this.Title = "Objective";
             this.InSubNavigation = false;
             this.Order = 11;
-            Description = "";
+            this.Description = "Qualitativ, inspirierend, ambitioniert und zeitlich begrenzt. Es beschreibt wohin die Reise geht, enthält aber keine Kennzahlen.";
             this.IsPathElement = true;
             this.AppItemType = true;
             this.HtmlIcon = "<i class='bi bi-bullseye'></i>";

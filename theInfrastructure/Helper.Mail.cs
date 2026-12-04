@@ -1,14 +1,14 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using MailKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using Microsoft.AspNetCore.Components;
+using MimeKit;
 using System;
 using System.Collections.Generic;
 using System.Net;
 //using System.Net.Mail;
 //using System.Net.Mime;
 using System.Text;
-
-using MailKit.Net.Smtp;
-using MailKit.Security;
-using MimeKit;
 
 namespace theInfrastructure
 {
@@ -398,17 +398,17 @@ namespace theInfrastructure
             }
         }
 
-        private static async Task SendWithPortAsync(SMTPConfiguration config, int port, MimeMessage message)
+        private static async Task SendWithPortAsync(SMTPConfiguration config,int port,MimeMessage message)
         {
             using var client = new MailKit.Net.Smtp.SmtpClient();
 
-            // SSL/TLS-Option basierend auf Port und Config festlegen
             SecureSocketOptions socketOptions;
+
             if (!config.SSL)
             {
                 socketOptions = SecureSocketOptions.None;
             }
-            else if (config.Port.ToSecureInt() == 465)
+            else if (port == 465)
             {
                 socketOptions = SecureSocketOptions.SslOnConnect;
             }
@@ -417,17 +417,21 @@ namespace theInfrastructure
                 socketOptions = SecureSocketOptions.StartTls;
             }
 
-            // Verbindung aufbauen
-            await client.ConnectAsync(config.Server, config.Port.ToSecureInt(), socketOptions);
+            await client.ConnectAsync(
+                config.Server,
+                port,
+                socketOptions);
 
-            // Authentifizieren (falls Anmeldedaten vorhanden sind)
-            if (!string.IsNullOrEmpty(config.User) && !string.IsNullOrEmpty(config.Password))
+            if (!string.IsNullOrEmpty(config.User) &&
+                !string.IsNullOrEmpty(config.Password))
             {
-                await client.AuthenticateAsync(config.User, config.Password);
+                await client.AuthenticateAsync(
+                    config.User,
+                    config.Password);
             }
 
-            // E-Mail senden & Verbindung trennen
             await client.SendAsync(message);
+
             await client.DisconnectAsync(true);
         }
     }

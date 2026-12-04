@@ -550,14 +550,20 @@ namespace theInfrastructure
             {
                 Items = Helper.NoteColorsBorder();
             }
+            else if (field.Typ == FieldTyp.Prognose)
+            {
+                Items.Add(new DTO() { ID = "positiv", Title = "positiv" });
+                Items.Add(new DTO() { ID = "neutral", Title = "neutral" });
+                Items.Add(new DTO() { ID = "negativ", Title = "negativ" });
+            }
             else if (field.Typ == FieldTyp.BoardTyp)
             {
                 Items.Add(new DTO() { ID = "Business Model Canvas", Title = "Business Model Canvas" });
-                
+
                 Items.Add(new DTO() { ID = "Ansoff Matrix", Title = "Ansoff Matrix" });
                 Items.Add(new DTO() { ID = "SWOT", Title = "SWOT" });
                 Items.Add(new DTO() { ID = "PESTEL", Title = "PESTEL" });
-                
+
                 Items.Add(new DTO() { ID = "Backlog", Title = "Backlog" });
                 Items.Add(new DTO() { ID = "Kanban", Title = "Kanban" });
                 Items.Add(new DTO() { ID = "Balanced Scorecard", Title = "Balanced Scorecard" });
@@ -571,8 +577,8 @@ namespace theInfrastructure
                 Items.Add(new DTO() { ID = "Change Management", Title = "Change Management" });
                 Items.Add(new DTO() { ID = "Brand Positioning", Title = "Brand Positioning" });
                 Items.Add(new DTO() { ID = "Priorization", Title = "Priorization" });
-                
-                
+
+
             }
             else if (field.Typ == FieldTyp.FieldTyp)
             {

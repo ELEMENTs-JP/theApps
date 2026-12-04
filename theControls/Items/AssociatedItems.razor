@@ -164,9 +164,9 @@
             int removes = Items.KeepByItemTypes(ItemType.RelatedItemTypes);
         }
         // Check To Remove ItemTypes 
-        if (ItemType.ToRemoveItemTypes.Count() >= 1)
+        if (ItemType.ExcludedItemTypes.Count() >= 1)
         {
-            int removes = Items.RemoveByItemTypes(ItemType.ToRemoveItemTypes);
+            int removes = Items.RemoveByItemTypes(ItemType.ExcludedItemTypes);
         }
 
         // Distinct 
