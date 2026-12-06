@@ -1,0 +1,27 @@
+﻿<div class="btn btn-sm btn-action" data-bs-toggle="modal" data-bs-target="@( "#" + ID )">
+    <i class="bi bi-question-circle"></i>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="@ID" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border rounded-2">
+            <div class="d-flex p-3">
+                <div class="fw-bold flex-fill">Hilfe</div>
+                <div class="btn-close btn-sm btn-action" data-bs-dismiss="modal"></div>
+            </div>
+            <div class="modal-body">
+                @Content
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private string ID { get; set; } = "help_modal_id_" + Guid.NewGuid().ToString("N");
+
+    [Parameter]
+    public RenderFragment Content { get; set; }
+
+}

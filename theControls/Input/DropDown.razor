@@ -5,7 +5,7 @@
 {
     <label class="form-label @LabelCSS" for="@ID" data-id="lbl-dropdown-@ID">
         @Label
-    
+
         @if (!string.IsNullOrEmpty(TitleNavigationLink))
         {
             <i class="bi bi-box-arrow-up-right pointer mx-2 small" @onclick="Navigate"></i>
@@ -16,102 +16,96 @@
 
 <div class="position-relative overlay-container">
 
-    <div id="@( "frame_popup_" + ID )" name="@InputName" 
+    <div id="@( "frame_popup_" + ID )" name="@InputName"
          class="@(" w-100 dropdown-center ")) @( ((IsEditable) ? " editbox inputBox " : " viewbox no-select ") )">
-
 
         @if (IsEditable == false)
         {
-            
-          @if (HeaderTemplate is not null)
+            @if (HeaderTemplate is not null)
+            {
+                @if (SelectedItem != null)
                 {
-                    @if (SelectedItem != null)
-                    {
-                        @HeaderTemplate(SelectedItem)
-                    }
+                    @HeaderTemplate(SelectedItem)
                 }
-                else
+            }
+            else
+            {
+                @if (SelectedItem != null)
                 {
-                    @if (SelectedItem != null)
-                    {
-                        @SelectedItem.Title
-                    }
-                }    
+                    @SelectedItem.Title
+                }
+            }
         }
         else
-        { 
-
-        <div id="@( "link_popup_" + ID )" class="@(" row g-0 align-items-center ")" data-bs-toggle="dropdown">
-
-            @*  d-none d-xl-block   *@
-            <div id="@( "head_popup_" + ID )" class="col p-025 ">
-                @if (HeaderTemplate is not null)
-                {
-                    @if (SelectedItem != null)
+        {
+            <div id="@( "link_popup_" + ID )" class="@(" row g-0 align-items-center ")" data-bs-toggle="dropdown">
+                <div id="@( "head_popup_" + ID )" class="col p-025 ">
+                    @if (HeaderTemplate is not null)
                     {
-                        @HeaderTemplate(SelectedItem)
-                    }
-                }
-                else
-                {
-                    @if (SelectedItem != null)
-                    {
-                        @SelectedItem.Title
-                    }
-                }
-            </div>
-      @*       <div class="@( "col-auto pointer hover rounded-2 px-1 dropdown-toggle")" 
-                        style="padding-right: 0.5rem !important; margin-right: -0.15rem;">
-            </div> *@
-                <div class="@( "col-auto pointer hover rounded-2 px-1")">
-                    <i class="bi bi-chevron-down small text-muted"></i>
-                </div>
-        </div>
-
-        <div id="@( "body_popup_" + ID )" class="@( "dropdown-menu w-100 ")" style="@MenuStyle">
-
-            <div class="row g-0">
-                <div class="col">
-                    <div class="dropdown-header">@Label</div>
-                    <div class="mb-1 small text-muted text-truncate-2 overflow-hidden" 
-                            style="margin-left:12px;">@Description</div>
-                </div>
-            </div>
-
-            @* Es geht um folgende TextBox *@
-            <div class="p-2" @onclick:stopPropagation="true">
-                <input type="text"
-                       class="form-control form-control-sm"
-                       placeholder="@loc.GetLabel("Suchen...", "find...")"
-                       @bind="searchTerm"
-                       @bind:event="oninput" />
-            </div>
-
-            <div class="dropdown-divider"></div>
-      
-            <GroupedList TItem="IDTO"
-                         Items="GetFilteredItems()"
-                         IsGrouped="@IsGrouped"
-                         GroupSelector="@(p => p[Group].ToSecureString())"
-                         TitleSelector="@(p => p.Title)"
-                         MaxHeightCss="MaxHeightCSS"
-                         OnItemClick="@(e => HandleInput(e))">
-                <ItemTemplate Context="item">
-                    @if (ItemTemplate is not null)
-                    {
-                        @ItemTemplate(item)
+                        @if (SelectedItem != null)
+                        {
+                            @HeaderTemplate(SelectedItem)
+                        }
                     }
                     else
                     {
-                        @item.Title
+                        @if (SelectedItem != null)
+                        {
+                            @SelectedItem.Title
+                        }
                     }
-                </ItemTemplate>
-            </GroupedList>
+                </div>
+                <div class="@( "col-auto pointer hover rounded-2 px-1")">
+                    <i class="bi bi-chevron-down small text-muted"></i>
+                </div>
+            </div>
+
+            <div id="@( "body_popup_" + ID )" class="@( "dropdown-menu w-100 ")" style="@MenuStyle">
+
+                <div class="row g-0">
+                    <div class="col">
+                        <div class="dropdown-header">@Label</div>
+                        <div class="mb-1 small text-muted text-truncate-2 overflow-hidden"
+                             style="margin-left:12px;">
+                            @Description
+                        </div>
+                    </div>
+                </div>
+
+                @* Es geht um folgende TextBox *@
+                <div class="p-2" @onclick:stopPropagation="true">
+                    <input type="text"
+                           class="form-control form-control-sm"
+                           placeholder="@loc.GetLabel("Suchen...", "find...")"
+                           @bind="searchTerm"
+                           @bind:event="oninput" />
+                </div>
+
+                <div class="dropdown-divider"></div>
+
+                <GroupedList TItem="IDTO"
+                             Items="GetFilteredItems()"
+                             IsGrouped="@IsGrouped"
+                             GroupSelector="@(p => p[Group].ToSecureString())"
+                             TitleSelector="@(p => p.Title)"
+                             MaxHeightCss="MaxHeightCSS"
+                             OnItemClick="@(e => HandleInput(e))">
+                    <ItemTemplate Context="item">
+                        @if (ItemTemplate is not null)
+                        {
+                            @ItemTemplate(item)
+                        }
+                        else
+                        {
+                            @item.Title
+                        }
+                    </ItemTemplate>
+                </GroupedList>
 
          
-        </div>
-  }
-    
+            </div>
+        }
+
     </div>
 
     @if (Inlay != null)
@@ -199,7 +193,7 @@
     public string MaxHeightCSS { get; set; } = "max-height:44rem;";
 
     [Parameter]
-    public string Group { get; set; } = string.Empty; // Definiert die Spalte nach der die Items gruppiert werden 
+    public string Group { get; set; } = string.Empty; // Definiert die Spalte nach der die Items gruppiert werden
 
     [Parameter]
     public List<IDTO> Items { get; set; } = new();
@@ -249,8 +243,8 @@
             if (SelectedItem == null)
             {
                 SelectedItem = Items.Where(se => se.ID == Value).FirstOrDefault();
-                
-                // Init Callback 
+
+                // Init Callback
                 if (SelectedItem != null && Initiation.HasDelegate)
                 {
                     await Initiation.InvokeAsync(SelectedItem);
@@ -261,7 +255,7 @@
 
     private async Task HandleInput(IDTO dto)
     {
-        // Item 
+        // Item
         SelectedItem = dto;
 
         await IDChanged.InvokeAsync(dto.ID);
@@ -307,7 +301,7 @@
 
     public async Task ClearSelectedItem()
     {
-        SelectedItem = null;    
+        SelectedItem = null;
     }
 
     public async ValueTask DisposeAsync()

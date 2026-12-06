@@ -1,3 +1,4 @@
+@using theControls.Hilfe
 @using theControls.STRIDEsPath
 @using theControls.Structure
 @inject IJSRuntime JS
@@ -31,7 +32,7 @@
 
                 <small class="pointer hover rounded-1 p-1 ms-1" data-bs-toggle="collapse"
                        data-bs-target="@( "#" + Id + "_collapse_div" )">
-                    Check-In...
+                    Check-In@((CheckIns.Count() >= 1) ? $"s ({CheckIns.Count()})" : " erstellen" )
                 </small>
             </div>
 
@@ -66,6 +67,11 @@
             <div class="col-auto ms-auto p-2">
                 <UserImageList Item="@this.Item" ItemType="User" ShowUserName="false" />
             </div>
+
+            <div class="col-12 p-2">
+
+            </div>
+
 
             <div class="collapse bg-surface rounded-1 p-1 mb-2" id="@( Id + "_collapse_div" )">
 

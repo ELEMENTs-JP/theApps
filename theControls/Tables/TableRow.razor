@@ -45,7 +45,6 @@
             @if (Item.Metadata.CreatedBy != sec.User.GUID)
             {
                 <ToolTip CSS="position-absolute top-50 end-36 translate-middle-y" Title="zugeordneter Datensatz">
-                    @* <span class="badge border border-light rounded-circle bg-secondary p-1"></span> *@
                     <SymbolIcon Symbol="Icon.Connect" Color="#777777" />
                 </ToolTip>
             }
@@ -57,7 +56,7 @@
         @foreach (IField col in ItemType.GetFields().Result.Where(f => f.Typ != FieldTyp.HR && f.OnDisplay.Table == true))
         {
             <td class="@Helper.GetClassByDevice(col) text-nowrap align-items-center">
-                <TableCell @key="@( Item.GUID + col.Column + col.ItemType)"
+                <TableCell @key="@( "item_cell_" + Item.GUID + col.Column + col.ItemType)"
                            Value="@(Item[col.Column].ToSecureString())" Field="@col" Item="@Item" />
             </td>
         }
@@ -70,7 +69,7 @@
             @foreach (IField col in Field.DefaultFields(DefaultFieldTypes.Performance))
             {
                 <td class="@Helper.GetClassByDevice(col) text-nowrap align-items-center">
-                    <TableCell @key="@( Item.GUID + col.Column + col.ItemType)"
+                    <TableCell @key="@( "item_tc_"+ Item.GUID + col.Column + col.ItemType)"
                                Value="@(Item[col.Column].ToSecureString())" Field="@col" Item="@Item" />
                 </td>
             }

@@ -94,12 +94,15 @@
 
     private string dateColumn = string.Empty;
 
+  
     protected override async Task OnInitializedAsync()
     {
         if (ItemType == null)
             return;
 
         dateColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.Date);
+
+        msg.OnMessage += MessageIncome;
 
         if (Context == null)
         {
@@ -163,6 +166,27 @@
         catch (Exception ex)
         {
 
+        }
+    }
+
+    public async void MessageIncome(AppMessage msg)
+    {
+        if (msg.Id == "EditBox" && msg.Action == BusAction.Refresh)
+        {
+            // Update
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            msg.OnMessage -= MessageIncome;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BoardComp : " + ex.Message);
         }
     }
     

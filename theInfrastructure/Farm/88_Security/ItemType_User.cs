@@ -50,7 +50,7 @@ namespace theInfrastructure
             Fields.Add(new Field()
             {
                 Column = "User",
-                Title = "Technischer User",
+                Title = "Mitarbeiter",
                 Typ = FieldTyp.Select,
                 ItemType = "Employee",
                 CSS = " col-12 col-md-6 col-lg-6 ",
