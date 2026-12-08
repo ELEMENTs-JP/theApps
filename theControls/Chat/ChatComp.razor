@@ -14,43 +14,44 @@
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
     </div>
     <div class="offcanvas-body">
-        <div class="row g-0 p-2 border-bottom d-flex align-items-center gap-2">
-            @if (SelectedUser != null)
-            {
+        @if (SelectedUser != null)
+        {
+            <div class="row g-0 p-2 border-bottom d-flex align-items-center gap-2">
                 <div class="col-auto me-3">
                     <div class="btn btn-action" @onclick="@( e => { SelectedUser = null; })">
                         <i class="bi bi-chevron-left"></i>
                     </div>
                 </div>
-                <div class="col-auto me-auto">
+                <div class="col-auto">
                     <div class="d-flex">
-                        <MinUserProfileImg User="@SelectedUser" ShowUserName="true" />
-                        <span class="p-1">@SelectedUser.Title</span>
+                        <MinUserProfileImg User="@SelectedUser"  />
+                        <span class="p-1 ps-2 fw-bold">@SelectedUser.Title</span>
                     </div>
                 </div>
-            }
-            <div class="col">
-            </div>
-            <div class="col-auto ms-auto">
-                <div class="d-flex">
-                    <MinUserProfileImg User="@sec.User" />
-                    <span class="p-1">@sec.User.Title</span>
+                <div class="col">
+                </div>
+                <div class="col-auto">
+                    <div class="d-flex">
+                        <MinUserProfileImg User="@sec.User" />
+                        <span class="p-1 ps-2 fw-bold">@sec.User.Title</span>
+                    </div>
                 </div>
             </div>
-        </div>
+        }
+
 
         @if (SelectedUser == null)
         {
             <div class="p-1 border-bottom">
                 <h3>Gesprächspartner</h3>
             </div>
-            <div class="row g-0 py-1 border-bottom">
+            <div class="row g-0 py-1">
                 @foreach (IDTO user in User.Where(se => se.GUID != sec.User.GUID))
                 {
                     <div class="col-12 p-1" @onclick="@( async e => { SelectedUser = user; await LoadMessages(); })">
                         <div class="d-flex hover pointer rounded-1 p-1 align-items-center">
                             <MinUserProfileImg User="@user" />
-                            <span class="p-1">@user.Title</span>
+                            <span class="p-1 ps-2 fw-bold">@user.Title</span>
                         </div>
                     </div>
                 }
@@ -62,9 +63,9 @@
             <div class="border-bottom">
                 <div class="row g-0 p-1">
                     <div class="col p-1">
-                        <TextBox @ref="messageInput" Placeholder="neue Nachricht hier eingeben..." 
-                                Value="@theMessage"
-                                ValueChanged="@( e => { theMessage = e; })" />
+                        <TextBox @ref="messageInput" Placeholder="neue Nachricht hier eingeben..."
+                                 Value="@theMessage" OnEnter="@( async e => { await CreateMessage(); } )"
+                                 ValueChanged="@( e => { theMessage = e; })" />
                     </div>
                     <div class="col-auto p-1">
                         <div class="btn btn-sm btn-action" @onclick="CreateMessage">
@@ -76,11 +77,13 @@
 
             @foreach (IDTO msg in Messages.OrderByDescending(se => se.Metadata.CreatedAt))
             {
-                <ChatMessageEntry @key="@( "chat_msg_id_" + msg.GUID.ToSecureString())" Item="@msg" Users="@User" />
+                <ChatMessageEntry @key="@( "chat_msg_id_" + msg.GUID.ToSecureString())" 
+                                  OnDelete="@( async e => {  await DeleteMessage(msg); await LoadMessages(); })"
+                                Item="@msg" Users="@User" />
             }
         }
     </div>
-@*     <div class="offcanvas-footer-fixed border-top">
+    @*     <div class="offcanvas-footer-fixed border-top">
     </div> *@
 </div>
 
@@ -134,7 +137,7 @@
     }
     private async Task CreateMessage()
     {
-        // Check 
+        // Check
         if (string.IsNullOrEmpty(theMessage))
         {
             msg.Publish("Nachricht ist leer", BusAction.Info);
@@ -187,12 +190,26 @@
         // Update
         await sql.Update(newItem);
 
-        // Clean 
+        // Clean
         theMessage = string.Empty;
         await messageInput.SetFocusAsync();
 
         // Reload Messages
         await LoadMessages();
     }
+    private async Task DeleteMessage(IDTO message)
+    {
+        // check it!
+        if(message == null)
+            return;
 
+        // delet it baby 
+        await sql.Delete(message);
+
+        // Tell me more 
+        msg.Publish("Nachricht gelöscht", BusAction.Info);
+
+        // set focus 
+        await messageInput.SetFocusAsync();
+    }
 }
