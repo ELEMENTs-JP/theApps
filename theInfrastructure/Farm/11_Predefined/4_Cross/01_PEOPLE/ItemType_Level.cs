@@ -75,6 +75,15 @@ namespace theInfrastructure
                     ItemType = "User",
                     CSS = "col-12 col-lg-4",
                 });
+                fields.Add(new Field()
+                {
+                    Column = "Unternehmen",
+                    Title = "Unternehmen",
+                    Typ = FieldTyp.Select,
+                    ItemType = "Unternehmen",
+                    CSS = "col-12 col-lg-4",
+                });
+
             }
             else if (level == HRLevel.Team)
             {
@@ -86,7 +95,23 @@ namespace theInfrastructure
                     ItemType = "User",
                     CSS = "col-12 col-lg-4",
                 });
+                fields.Add(new Field()
+                {
+                    Column = "Abteilung",
+                    Title = "Abteilung",
+                    Typ = FieldTyp.Select,
+                    ItemType = "Abteilung",
+                    CSS = "col-12 col-lg-4",
+                });
             }
+
+            fields.Add(new Field()
+            {
+                Column = "Farbe",
+                Title = "Farbe",
+                Typ = FieldTyp.Color,
+                CSS = "col-12 col-lg-4"
+            });
 
             fields.Add(new Field()
             {

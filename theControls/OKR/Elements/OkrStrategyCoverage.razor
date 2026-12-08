@@ -74,9 +74,37 @@
         avg.Name = "Coverage";
         avg.Color = "#cccccc";
 
-        foreach (IDTO okr in Items)
+        List<IDTO> unternehmen = searchService.Store.Where(se => se.ItemType == "Unternehmen").ToList();
+
+        foreach (IDTO unt in unternehmen)
         {
-            avg.Data.Add(new() { Name = okr.Title, Value = 1 });
+            IDTO color = Helper.DefaultColors().Where(se => se.ID == unt["Farbe"]).FirstOrDefault();
+            
+            List<IDTO> okr = await unt.GetRelatedItems(sql, "Objective", AssociationTyp.NULL);
+
+            var d = new eDataItem() { Name = "Unt: " + unt.Title, Value = okr.Count(), Color = color["Hex"] };
+
+            List<IDTO> abteilungen = await unt.GetRelatedItems(sql, "Abteilung", AssociationTyp.NULL);
+
+            foreach (IDTO abt in abteilungen)
+            {
+                List<IDTO> okrA = await abt.GetRelatedItems(sql, "Objective", AssociationTyp.NULL);
+
+                var da = new eDataItem() { Name = "Abt: " + abt.Title, Value = okrA.Count(), Color = color["Hex"] };
+
+                List<IDTO> teams = await abt.GetRelatedItems(sql, "Team", AssociationTyp.NULL);
+
+                foreach (IDTO t in teams)
+                {
+                    List<IDTO> okrT = await t.GetRelatedItems(sql, "Objective", AssociationTyp.NULL);
+                    var dat = new eDataItem() { Name = "Team: " + t.Title, Value = okrT.Count(), Color = color["Hex"] };
+                    da.Data.Add(dat);
+                }
+
+                d.Data.Add(da);
+            }
+
+            avg.Data.Add(d);
         }
 
         Configuration.Series.Add(avg);

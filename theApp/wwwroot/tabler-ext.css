@@ -78,6 +78,13 @@
     
 }
 
+.nav-link.active {
+    color: var(--tblr-body-bg) !important;
+    background-color: var(--tblr-primary) !important;
+}
+/*.nav-link:focus {
+    color: var(--tblr-body-bg) !important;
+}*/
 
 /* not */
 [class*="tox"] {
@@ -103,6 +110,7 @@
 .list-item {
     border-bottom: var(--tblr-border-width) solid var(--tblr-border-color);
 }
+
 
 
 

@@ -1,0 +1,31 @@
+﻿@inherits BaseCtl
+
+<div class="border rounded-1 p-2 my-2 @(  (Item["SenderGUID"] == sec.User.GUID.ToString() ? "ms-5" : "me-5")   )">
+    <div class="d-flex align-items-center p-1">
+        <MinUserProfileImg User="@Users.Where(se => se.GUID == Item["SenderGUID"].ToSecureGUID()).FirstOrDefault()" />
+        <span class="fw-bold text-secondary ms-2">
+            @Users.Where(se => se.GUID == Item["SenderGUID"].ToSecureGUID()).FirstOrDefault().Title
+        </span>
+        <span class="text-muted ms-auto px-1">
+            @Item.Metadata.CreatedAt.ToShortDateString()
+        </span>
+        <span class="text-muted px-1">
+            @Item.Metadata.CreatedAt.ToShortTimeString()
+        </span>
+    </div>
+    <div class="p-1">
+        @Item.Title.ToSecureString()
+    </div>
+</div>
+
+
+
+@code {
+
+    [Parameter]
+    public IDTO Item { get; set; }
+
+    [Parameter]
+    public List<IDTO> Users { get; set; }
+
+}

@@ -34,7 +34,12 @@
                     
                     <ImagePreview Image="@RelatedItem" />
                     <VideoPlayer Item="@RelatedItem" FrameCSS="my-2" />
-                    
+
+                    @if (RelatedItem.ItemType == "Link")
+                    {
+                        <MediaPlayer CSS="my-2" Url="@RelatedItem["Link"]" />
+                    }
+
                     <MediaItemMetadata Item="@RelatedItem" ItemType="@this.ItemType" />
                     <AudioPlayer Item="@RelatedItem" FrameCSS="my-2" />
 

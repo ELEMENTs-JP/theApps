@@ -1,0 +1,139 @@
+﻿@implements IAsyncDisposable
+
+@if (!string.IsNullOrWhiteSpace(_embedUrl))
+{
+    <div class="ratio ratio-16x9 rounded overflow-hidden bg-surface-secondary @CSS" @ref="_containerRef">
+        <iframe src="@_embedUrl"
+                title="@Title"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+        </iframe>
+    </div>
+}
+
+
+@code {
+    [Parameter]
+    public string? Url { get; set; }
+
+    [Parameter]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    public string CSS { get; set; } = "";
+
+    [Parameter]
+    public bool UsePrivacyEnhancedMode { get; set; } = true;
+
+    [Parameter]
+    public bool Autoplay { get; set; } = false;
+
+    [Parameter]
+    public int? StartSeconds { get; set; }
+
+    private ElementReference _containerRef;
+    private string? _embedUrl;
+
+    protected override void OnParametersSet()
+    {
+        _embedUrl = BuildEmbedUrl(Url, UsePrivacyEnhancedMode, Autoplay, StartSeconds);
+    }
+
+    public static string? ExtractVideoId(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return null;
+
+        if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri))
+            return null;
+
+        var host = uri.Host.ToLowerInvariant();
+        if (host.StartsWith("www.") || host.StartsWith("m."))
+            host = host[4..];
+
+        string? candidateId = null;
+
+        if (host == "youtu.be")
+        {
+            candidateId = uri.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        }
+        else if (host is "youtube.com" or "youtube-nocookie.com")
+        {
+            var segments = uri.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+            if (segments.Length >= 2 && segments[0] is "embed" or "v" or "shorts" or "live")
+            {
+                candidateId = segments[1];
+            }
+            else if (uri.AbsolutePath.Equals("/watch", StringComparison.OrdinalIgnoreCase))
+            {
+                var queryParams = ParseQueryString(uri.Query);
+                if (queryParams.TryGetValue("v", out var vParam))
+                    candidateId = vParam;
+            }
+        }
+
+        return IsValidVideoId(candidateId) ? candidateId : null;
+    }
+
+    private static string? BuildEmbedUrl(string? url, bool privacyMode, bool autoplay, int? startSeconds)
+    {
+        var videoId = ExtractVideoId(url);
+        if (videoId is null)
+            return null;
+
+        var domain = privacyMode ? "https://www.youtube-nocookie.com" : "https://www.youtube.com";
+        var query = new List<string> { "rel=0" };
+
+        if (autoplay)
+            query.Add("autoplay=1");
+
+        if (startSeconds is > 0)
+            query.Add($"start={startSeconds.Value}");
+
+        return $"{domain}/embed/{Uri.EscapeDataString(videoId)}?{string.Join("&", query)}";
+    }
+
+    private static bool IsValidVideoId(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id) || id.Length != 11)
+            return false;
+
+        foreach (var ch in id)
+        {
+            var isValid = (ch >= 'a' && ch <= 'z')
+                         || (ch >= 'A' && ch <= 'Z')
+                         || (ch >= '0' && ch <= '9')
+                         || ch == '-'
+                         || ch == '_';
+            if (!isValid)
+                return false;
+        }
+
+        return true;
+    }
+
+    private static Dictionary<string, string> ParseQueryString(string query)
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrEmpty(query))
+            return result;
+
+        var trimmed = query.TrimStart('?');
+        foreach (var pair in trimmed.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var idx = pair.IndexOf('=');
+            if (idx > 0)
+            {
+                var key = Uri.UnescapeDataString(pair[..idx]);
+                var val = Uri.UnescapeDataString(pair[(idx + 1)..]);
+                result[key] = val;
+            }
+        }
+
+        return result;
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+}

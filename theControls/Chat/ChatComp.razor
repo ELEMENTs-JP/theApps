@@ -1,33 +1,198 @@
-﻿
-<div class="btn btn-sm btn-action" type="button" 
-        data-bs-toggle="offcanvas" 
+﻿@inherits BaseCtl
+
+
+<div class="btn btn-sm btn-action" type="button"
+     data-bs-toggle="offcanvas"
      data-bs-target="@( "#" + ID )">
     <i class="bi bi-chat"></i>
 </div>
 
-<div  id="@(ID)" class="offcanvas offcanvas-end m-2 border rounded-2" data-bs-scroll="true" 
-        tabindex="-1" style="width: 600px !important;" >
+<div id="@(ID)" class="offcanvas offcanvas-end m-2 border rounded-2" data-bs-scroll="true"
+     tabindex="-1" style="width: 600px !important;">
     <div class="offcanvas-header">
         <h5 class="offcanvas-title">Chat</h5>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
     </div>
     <div class="offcanvas-body">
-        <p class="">Try scrolling the rest of the page to see this option in action.</p>
-    </div>
-    <div class="offcanvas-footer-fixed border-top">
-        <div class="row g-0 p-1">
-            <div class="col p-1">
-                <input class="editbox" />
+        <div class="row g-0 p-2 border-bottom d-flex align-items-center gap-2">
+            @if (SelectedUser != null)
+            {
+                <div class="col-auto me-3">
+                    <div class="btn btn-action" @onclick="@( e => { SelectedUser = null; })">
+                        <i class="bi bi-chevron-left"></i>
+                    </div>
+                </div>
+                <div class="col-auto me-auto">
+                    <div class="d-flex">
+                        <MinUserProfileImg User="@SelectedUser" ShowUserName="true" />
+                        <span class="p-1">@SelectedUser.Title</span>
+                    </div>
+                </div>
+            }
+            <div class="col">
             </div>
-            <div class="col-auto p-1">
-                <div class="btn btn-sm btn-action"><i class="bi bi-send"></i></div>
+            <div class="col-auto ms-auto">
+                <div class="d-flex">
+                    <MinUserProfileImg User="@sec.User" />
+                    <span class="p-1">@sec.User.Title</span>
+                </div>
             </div>
         </div>
+
+        @if (SelectedUser == null)
+        {
+            <div class="p-1 border-bottom">
+                <h3>Gesprächspartner</h3>
+            </div>
+            <div class="row g-0 py-1 border-bottom">
+                @foreach (IDTO user in User.Where(se => se.GUID != sec.User.GUID))
+                {
+                    <div class="col-12 p-1" @onclick="@( async e => { SelectedUser = user; await LoadMessages(); })">
+                        <div class="d-flex hover pointer rounded-1 p-1 align-items-center">
+                            <MinUserProfileImg User="@user" />
+                            <span class="p-1">@user.Title</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (SelectedUser != null)
+        {
+            <div class="border-bottom">
+                <div class="row g-0 p-1">
+                    <div class="col p-1">
+                        <TextBox @ref="messageInput" Placeholder="neue Nachricht hier eingeben..." 
+                                Value="@theMessage"
+                                ValueChanged="@( e => { theMessage = e; })" />
+                    </div>
+                    <div class="col-auto p-1">
+                        <div class="btn btn-sm btn-action" @onclick="CreateMessage">
+                            <i class="bi bi-send"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @foreach (IDTO msg in Messages.OrderByDescending(se => se.Metadata.CreatedAt))
+            {
+                <ChatMessageEntry @key="@( "chat_msg_id_" + msg.GUID.ToSecureString())" Item="@msg" Users="@User" />
+            }
+        }
     </div>
+@*     <div class="offcanvas-footer-fixed border-top">
+    </div> *@
 </div>
 
 
 @code {
 
     private string ID { get; set; } = "id_chat_comp_" + Guid.NewGuid().ToString("N");
+    private string ItemType = "ChatMessage";
+    private TextBox? messageInput { get; set; }
+    private bool shouldFocusMessageInput;
+    private List<IDTO> User { get; set; } = new();
+    private List<IDTO> Messages { get; set; } = new();
+    private IDTO SelectedUser { get; set; }
+    private string theMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        IQueryParameter qp = QueryParameter.Default("");
+        qp.MasterGUID = sql.MasterGUID;
+        qp.ItemType = "User";
+        IQueryResult result = await sql.GetItems(qp);
+        User = result.Items;
+    }
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        shouldFocusMessageInput = true;
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (shouldFocusMessageInput && messageInput is not null)
+        {
+            shouldFocusMessageInput = false;
+            await messageInput.SetFocusAsync();
+        }
+    }
+    private async Task LoadMessages()
+    {
+        // alle Nachrichten des Nutzers
+        Messages = await sec.User.GetRelatedItems(sql, this.ItemType, AssociationTyp.Association);
+
+        // Filter
+        Messages = Messages.Where(se =>
+            se["ReceiverGUID"] == SelectedUser.GUID.ToSecureString()
+            || se["SenderGUID"] == SelectedUser.GUID.ToSecureString()
+        ).ToList();
+    }
+    private async Task CreateMessage()
+    {
+        // Check 
+        if (string.IsNullOrEmpty(theMessage))
+        {
+            msg.Publish("Nachricht ist leer", BusAction.Info);
+            return;
+        }
+        if (SelectedUser == null)
+        {
+            msg.Publish("ausgewählter User ist Empty", BusAction.Info);
+            return;
+        }
+        if (sec.User == null)
+        {
+            msg.Publish("User ist Empty", BusAction.Info);
+            return;
+        }
+
+        // Parameter
+        IQueryParameter qpCreate = QueryParameter.Default(theMessage);
+        qpCreate.GUID = Guid.NewGuid();
+        qpCreate.Title = theMessage;
+        qpCreate.ItemType = this.ItemType;
+        qpCreate.MasterGUID = sql.MasterGUID;
+
+        // Create
+        IQueryResult result = await sql.Create(qpCreate);
+
+        // Get
+        result = await sql.GetItem(qpCreate);
+        if (result.Items.FirstOrDefault() == null)
+        {
+            msg.Publish("Nachricht konnte nicht erstellt werden", BusAction.Info);
+            return;
+        }
+
+        IDTO newItem = result.Items.FirstOrDefault();
+        if (newItem == null)
+        {
+            msg.Publish("Datensatz konnte nicht erstellt werden", BusAction.Info);
+            return;
+        }
+
+        // set Items
+        newItem["SenderGUID"] = sec.User.GUID.ToSecureString();
+        newItem["ReceiverGUID"] = SelectedUser.GUID.ToSecureString();
+
+        // Sender / Receiver
+        sec.User.Assign(sql, newItem, AssociationTyp.Association);
+        SelectedUser.Assign(sql, newItem, AssociationTyp.Association);
+
+        // Update
+        await sql.Update(newItem);
+
+        // Clean 
+        theMessage = string.Empty;
+        await messageInput.SetFocusAsync();
+
+        // Reload Messages
+        await LoadMessages();
+    }
+
 }

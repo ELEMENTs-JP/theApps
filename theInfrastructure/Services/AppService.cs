@@ -111,6 +111,7 @@ namespace theInfrastructure
             AllApps.Add(new App_OKR());
             AllApps.Add(new App_PRODUCT());
             AllApps.Add(new App_PEOPLE());
+            AllApps.Add(new App_WIKI());
 
             // Individuall Apps 
             IQueryParameter qp = new QueryParameter();

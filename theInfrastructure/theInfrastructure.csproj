@@ -23,8 +23,8 @@
     <Folder Include="Farm\11_Predefined\1_Strategy\01_BMC\" />
     <Folder Include="Farm\11_Predefined\1_Strategy\02_STRATEGYzer\" />
     <Folder Include="Farm\11_Predefined\1_Strategy\04_BD\" />
-    <Folder Include="Farm\11_Predefined\3_Tactical\" />
-    <Folder Include="Farm\11_Predefined\9_Support\" />
+    <Folder Include="Farm\11_Predefined\2_Tactical\" />
+    <Folder Include="Farm\11_Predefined\7_Personal\" />
   </ItemGroup>
 
 

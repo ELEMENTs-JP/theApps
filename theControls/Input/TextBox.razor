@@ -37,6 +37,7 @@
         minlength="@MinLength"
         value="@Value"
         autocomplete="@GetAutocomplete()"
+        @onkeyup="HandleKeyUp"
         @oninput="HandleInput"
         @onchange="HandleChange" />
     }
@@ -139,6 +140,9 @@
     public EventCallback<string> KeyPressed { get; set; }
 
     [Parameter]
+    public EventCallback<string> OnEnter { get; set; }
+
+    [Parameter]
     public string Placeholder { get; set; } = string.Empty;
 
     [Parameter]
@@ -161,6 +165,23 @@
 
     [Parameter]
     public bool IsEditable { get; set; } = true;
+
+    public async Task SetFocusAsync()
+    {
+        if (!IsEditable)
+        {
+            return;
+        }
+
+        if (inputElement.Context is not null)
+        {
+            await inputElement.FocusAsync();
+        }
+        else if (!string.IsNullOrWhiteSpace(Id))
+        {
+            await js.InvokeVoidAsync($"document.getElementById({Id})?.focus()");
+        }
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -208,25 +229,16 @@
             }
         }
     }
+    
+    private async Task HandleKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await OnEnter.InvokeAsync(Value);
+        }
 
-    // private async Task HandleKeyDown(KeyboardEventArgs e)
-    // {
-    //     if (e.Key == "Enter")
-    //     {
-    //         if (Type == FieldTyp.Money)
-    //         {
-    //             // Live-Formatierung im DOM via JS während des Tippens
-    //             Value = await js.InvokeAsync<string>("numberFormatter.formatInput", inputElement, Culture);
-    //         }
-    //         else
-    //         {
-    //             Value = e.Value?.ToString() ?? string.Empty;
-    //         }
-
-    //         await KeyPressed.InvokeAsync(Value);
-    //     }
-    // }
-
+        await KeyPressed.InvokeAsync(e.Key);
+    }
     private string? GetAutocomplete()
     {
         return Type switch

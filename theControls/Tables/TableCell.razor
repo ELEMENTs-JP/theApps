@@ -24,6 +24,10 @@
     {
         <BooleanBox Value="@Value" Field="@Field" />
     }
+    else if (Field.Typ == FieldTyp.Color)
+    {
+       <div class="rounded-2" style="@( "border: 2px solid #fff; width:15px; height:15px; background-color:" + Item["Farbe"] + " !important;" )"></div>
+    }
     else if (Field.Typ == FieldTyp.Select)
     {
         if (isLoading)
@@ -37,9 +41,9 @@
             @foreach (IDTO dto in this.Items)
             {
                 <a class="px-2 text-nowrap text-truncate rounded-1 bg-surface-secondary "
-                   style="max-width:5rem;"
-                   title="@dto.Title"
-                   href="@( "/Item/" + dto.ItemType + "/" + dto.GUID )">
+                style="max-width:5rem;"
+                title="@dto.Title"
+                href="@( "/Item/" + dto.ItemType + "/" + dto.GUID )">
                     @(dto.Title.ToSecureString())
                 </a>
             }
@@ -47,7 +51,8 @@
     }
     else if (Field.Typ == FieldTyp.Password)
     {
-        @("..."
+        @(
+        "..."
                     )
     }
     else if (Field.Typ == FieldTyp.Date)

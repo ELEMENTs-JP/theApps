@@ -1,0 +1,58 @@
+@inherits BaseCtl
+
+<div class="bg-surface rounded p-2" id="@Id">
+
+    <h2 class="h2 p-2">Wöchentliche Ziel, Motto und Prioritäten</h2>
+    <EditBox Field="@( appService.BuildField(FieldTyp.TextArea, "Target", "Ziel und Motto"))"
+                Context="@Context" Border="false" Rows="2" />
+
+    <EditBox Field="@( appService.BuildField(FieldTyp.TextArea, "Priorities", "Prioritäten"))"
+                Context="@Context" Border="false" Rows="2" />
+
+</div>
+
+@code {
+    [Parameter]
+    public string Id { get; set; } = "comp-" + Guid.NewGuid().ToString("N");
+
+    [Parameter]
+    public IQueryContext Context { get; set; } = new QueryContext();
+
+
+    private IJSObjectReference? jsModule;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        Context.Item = sec.User;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var type = this.GetType();
+            var assemblyName = type.Assembly.GetName().Name;
+            var componentName = type.Name;
+
+            var jsPath = $"./_content/{assemblyName}/Dashboard/{componentName}.razor.js";
+
+            jsModule = await JS.InvokeAsync<IJSObjectReference>("import", jsPath);
+            await jsModule.InvokeVoidAsync("init", DotNetObjectReference.Create(this), "Initialisierungswert");
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (jsModule is not null)
+        {
+            await jsModule.DisposeAsync();
+        }
+    }
+}

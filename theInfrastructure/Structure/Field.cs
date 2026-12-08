@@ -18,6 +18,7 @@ namespace theInfrastructure
         string Extension { get; set; }
         bool IsNecessary { get; set; }
         string DefaultValue { get; set; }
+        bool IsDescription { get; set; }
 
         FieldDisplay OnDisplay { get; set; }
         FieldFunction Funktionen { get; set; }
@@ -50,6 +51,7 @@ namespace theInfrastructure
         public string Column { get; set; } = string.Empty;
         public bool IsNecessary { get; set; } = false;
         public string DefaultValue { get; set; } = string.Empty;
+        public bool IsDescription { get; set; } = false;
 
         public string CSS { get; set; } = "col";
         public string LabelCSS { get; set; } = "";

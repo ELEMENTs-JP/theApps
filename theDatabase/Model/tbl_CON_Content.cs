@@ -133,8 +133,23 @@ namespace theDatabase
             }
             if (string.IsNullOrEmpty(description))
             {
+                description = this["Value"].ToSecureString();
+            }
+            if (string.IsNullOrEmpty(description))
+            {
+                description = this["In-Scope"].ToSecureString();
+            }
+            if (string.IsNullOrEmpty(description))
+            {
+                description = this["Out-of-Scope"].ToSecureString();
+            }
+            if (string.IsNullOrEmpty(description))
+            {
                 description = this.Content.ToSecureString();
             }
+
+        
+
             return description;
         }
 

@@ -4,11 +4,11 @@
 @implements IAsyncDisposable
 @inherits BaseCtl
 
-<div class="border rounded p-1 bg-surface-secondary">
+<div class="border rounded p-1 bg-surface">
     <div class="p-1 d-flex align-items-center justify-content-between">
         <h3 class="h3">Objectives<small class="text-muted px-2">(Fortschritt relativ %)</small></h3>
         <SimpleDropDown Value="@Level" IDValueChanged="@( async e => { Level = e.Value; await LoadSeries(); })"
-            Items="@( new() { "Unternehmen".ToIDTO(), "Abteilung".ToIDTO(), "Team".ToIDTO(), "Personal".ToIDTO() } )" />
+            Items="@( new() { "Unternehmen".ToIDTO() } )" />
     </div>
     <div class="border-bottom p-1 text-muted small">
         Eine aggregierte Kennzahl über alle aktuellen Ziele macht den laufenden Zielerreichungsgrad transparent und zeigt Planabweichungen sofort.

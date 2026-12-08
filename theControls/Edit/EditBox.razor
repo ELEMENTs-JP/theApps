@@ -247,6 +247,7 @@
                      Label="@Title" Description="@Description" Value="@Value" ShowLabel="@ShowLabel"
                      LabelCSS="@Field.LabelCSS"
                      ValueChanged="@(async e =>{ onValueChanged(e); await Change(); })"
+                     OnEnter="@(async e =>{ await Save(); })"
                      Type="@Field.Typ"
                      Placeholder="@Field.Placeholder"
                      CssClass="@CssClass"
@@ -378,7 +379,6 @@
     {
         if (Context == null || Context.ItemType == null)
             return;
-
 
         hasUpdatePermission = await sec.HasItemTypePermission(Context.ItemType, SecurityFunction.Update);
         this.IsEditable = hasUpdatePermission;
@@ -546,6 +546,11 @@
     {
         try
         {
+            if(Context == null) return string.Empty;
+            if(Context.Item == null) return string.Empty;
+
+
+
             if (Binding == ValueBindingTyp.Property)
             {
                 string val = Context.Item[Field.Column].ToSecureString();
