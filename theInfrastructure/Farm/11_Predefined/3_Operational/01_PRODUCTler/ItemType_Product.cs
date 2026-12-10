@@ -7,7 +7,6 @@ namespace theInfrastructure
 {
     public class ItemType_Product : BaseItemType, IItemType
     {
-
         public ItemType_Product()
         {
             Name = "Product";

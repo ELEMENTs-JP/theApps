@@ -256,7 +256,7 @@
 
             await sql.Update(CurrentItem);
 
-            nm.NavToItem(ItemType.Name, CurrentItem.GUID);
+            nm.NavToItem(app.AppByItemType(ItemType.Name).Result.Name, ItemType.Name, CurrentItem.GUID);
         }
     }
     private async Task Follow()
@@ -398,7 +398,7 @@
                 // Search Refresh
                 await search.Init();
 
-                nm.NavToLibrary(originalItemType);
+                nm.NavToLibrary(app.AppByItemType(originalItemType).Result.Name, originalItemType);
             }
         }
     }
@@ -412,7 +412,7 @@
             // Search Refresh
             await search.Init();
 
-            nm.NavToLibrary(ItemType.Name);
+            nm.NavToLibrary(app.AppByItemType(ItemType.Name).Result.Name, ItemType.Name);
         }
     }
     private async Task ToTash()
@@ -425,7 +425,7 @@
             // Search Refresh
             await search.Init();
 
-            nm.NavToLibrary(ItemType.Name);
+            nm.NavToLibrary(app.AppByItemType(ItemType.Name).Result.Name, ItemType.Name);
         }
     }
     private async Task DeleteItem()
@@ -500,7 +500,7 @@
                 await ItemDeleted.InvokeAsync("Deleted");    
             }
 
-            nm.NavToLibrary(ItemType.Name, ItemType.Typ);
+            nm.NavToLibrary(app.AppByItemType(ItemType.Name).Result.Name, ItemType.Name, ItemType.Typ);
 
             msg.Publish("", BusAction.Info, info);
 

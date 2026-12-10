@@ -1,8 +1,7 @@
 ﻿@using theControls.Reminder
-@inject IAppService apps
+@inject IAppService appService
 @inject NavigationManager nm
 @inject IMessagingBusService msg
-
 
 <Collapse>
     <Content>
@@ -29,17 +28,17 @@
         <div class="vr"></div>
 
         <div class="pointer hover rounded-2 p-1 fs-3">
-            <a href="/Items/Folder">
+            <a href="@( $"/{appService.AppByItemType("Folder").Result.Name}/Items/Folder" )">
                 <i class="bi bi-folder2-open"></i>
             </a>
         </div>
         <div class="pointer hover rounded-2 p-1 fs-3">
-            <a href="/Items/Tag">
+            <a href="@(  $"/{appService.AppByItemType("Tag").Result.Name}/Items/Tag" )">
                 <i class="bi bi-tag"></i>
             </a>
         </div>
         <div class="pointer hover rounded-2 p-1 fs-3">
-            <a href="/Items/Label">
+            <a href="@(  $"/{appService.AppByItemType("Label").Result.Name}/Items/Label" )">
                 <i class="bi bi-bookmark"></i>
             </a>
         </div>
@@ -51,12 +50,6 @@
     </Expandable>
 </Collapse>
 
-
-
-
-
-
-
 @code {
 
     List<IItemType> ItemTypes { get; set; } = new();
@@ -66,24 +59,26 @@
         await base.OnInitializedAsync();
 
         ItemTypes.Clear();
-        IApp? app = apps.AllApps.Where(se => se.Name == "RUNer").FirstOrDefault();
+        IApp? app = appService.AllApps.Where(se => se.Name == "RUNer").FirstOrDefault();
         if (app != null)
         {
             ItemTypes.AddRange(app.GetItemTypes().Result);
         }
-
     }
 
     private async Task NavigateToItemType(IItemType it)
     {
-        await apps.SetItemType(it);
+        IApp? app = await appService.AppByItemType(it);
+        if (app != null)
+        {
+            // await apps.SetItemType(it);
+            
+            nm.NavToLibrary(app.Name, it.Name, it.Typ);
 
-        nm.NavToLibrary(it.Name, it.Typ);
-
-        // // Refresh
-        // msg.Publish(new AppMessage("ItemType", BusAction.Refresh));
-        // Refresh
-        msg.Publish(new AppMessage("App", BusAction.Refresh));
-
+            // // Refresh
+            // msg.Publish(new AppMessage("ItemType", BusAction.Refresh));
+            // Refresh
+            msg.Publish(new AppMessage("App", BusAction.Refresh));
+        }
     }
 }

@@ -23,11 +23,11 @@ namespace theInfrastructure
 
         // Properties 
         private IApp _app = null;
-        public IApp App 
-        { 
-            get { return _app; } 
-            set { _app = value; OnPropertyChanged(); } 
-        } 
+        public IApp App
+        {
+            get { return _app; }
+            set { _app = value; OnPropertyChanged(); }
+        }
         public List<IApp> AllApps { get; set; } = new();
         public List<IDTO> AllPages { get; set; } = new();
         public List<IDTO> AllBoards { get; set; } = new();
@@ -144,7 +144,7 @@ namespace theInfrastructure
                 App = null;
             }
             else
-            { 
+            {
                 App = AllApps.FirstOrDefault(se => se.Name == _app.Name);
             }
 
@@ -240,25 +240,61 @@ namespace theInfrastructure
             foreach (IApp _app in AllApps)
             {
                 List<IItemType> _its = await _app.GetItemTypes(AssociationTyp.Children);
-                foreach (IItemType _it in _its)
+
+                IItemType _it = _its.Find(se => se.Name == it.Name);
+                if (_it != null)
                 {
-                    if (it.Name == _it.Name)
+                    if (App == null || App.Name != _app.Name)
                     {
                         App = _app;
-                        return _app;
                     }
+                    return _app;
                 }
+
             }
 
             return null;
         }
+        public async Task<IApp?> AppByItemType(string it)
+        {
+            if (it == null || AllApps == null || !AllApps.Any())
+                return null;
 
+            // 1.) App by ItemType 
+            foreach (IApp _app in AllApps)
+            {
+                List<IItemType> _its = await _app.GetItemTypes(AssociationTyp.Children);
+
+                IItemType _it = _its.Find(se => se.Name == it);
+                if (_it != null)
+                {
+                    if (App == null || App.Name != _app.Name)
+                    {
+                        App = _app;
+                    }
+                    return _app;
+                }
+
+            }
+
+            return null;
+        }
+        public async Task<IApp?> AppByName(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return null;
+            }
+
+            IApp _app = AllApps.Find(se => se.Name == name || se.Title == name);
+            return _app;
+        }
         // Property Changed 
         private void AppService_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == "App")
-            { 
-            
+            {
+
             }
         }
 

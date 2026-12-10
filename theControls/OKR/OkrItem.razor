@@ -20,11 +20,12 @@
                 }
 
                 <small class="link-icon pointer fw-bold" title="Typ"
-                       @onclick="@( e => { nm.NavToLibrary(Item.ItemType); })">
+                       @onclick="@( e => { nm.NavToLibrary(appService.AppByItemType(Item.ItemType).Result.Name, Item.ItemType); })">
                     @Item.ItemType
                 </small>
 
-                <small class="px-1">|</small><small class="link-icon pointer" title="ID" @onclick="@( e => { nm.NavToItem(Item.ItemType, Item.GUID); })">@Item.ID</small>
+                <small class="px-1">|</small><small class="link-icon pointer" title="ID" 
+                @onclick="@( e => { nm.NavToItem(appService.AppByItemType(Item.ItemType).Result.Name, Item.ItemType, Item.GUID); })">@Item.ID</small>
                 @if (!string.IsNullOrEmpty(Item["Ebene"]))
                 {
                     <small class="rounded-1 p-05 px-1 bg-surface ms-2" title="Level / Ebene">@Item["Ebene"].ToSecureString()</small>
@@ -40,7 +41,7 @@
                 <DateStartEnde Item="@this.Item" />
             </div>
 
-            <div class="col-12 p-1 fw-bold pointer link-icon" @onclick="@( e => { nm.NavToItem(Item.ItemType, Item.GUID); })">
+            <div class="col-12 p-1 fw-bold pointer link-icon" @onclick="@( e => { nm.NavToItem(appService.AppByItemType(Item.ItemType).Result.Name, Item.ItemType, Item.GUID); })">
                 @Item.Title
             </div>
             @if (Item.Description() != string.Empty)
@@ -84,7 +85,7 @@
                     @foreach (IDTO checkIn in CheckIns.OrderBy(se => se["Datum"].ToSecureDateTime().Date))
                     {
                         <div class="row g-0 d-flex p-05 border rounded-1 my-1 align-items-center"
-                             @onclick="@( e => { nm.NavToItem(checkIn.ItemType, checkIn.GUID); })">
+                             @onclick="@( e => { nm.NavToItem(appService.AppByItemType(checkIn.ItemType).Result.Name, checkIn.ItemType, checkIn.GUID); })">
                             <div class="col p-05 px-1 hover">
                                 <strong class="link-icon pointer">@checkIn.Title</strong>
                             </div>

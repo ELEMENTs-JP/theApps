@@ -4,6 +4,7 @@
 @inject NavigationManager nm
 @inject ISecurityService secService
 @inject IMessagingBusService msg
+@inject IAppService appService
 @implements IDisposable
 
 
@@ -185,7 +186,7 @@
         isDropdownOpen = false;
         selectedIndex = -1;
 
-        nm.NavToItem(item.ItemType, item.GUID);
+        nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID);
 
         if (OnItemSelected.HasDelegate)
         {

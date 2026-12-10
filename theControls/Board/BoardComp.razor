@@ -1,25 +1,20 @@
 ﻿@using theControls.Board.SubBoards
+@inherits BaseCtl
 
-@inject IJSRuntime JS
-@inject ISqlDatabaseService sql
-@inject ISecurityService sec
-@inject IMessagingBusService msg
-@implements IAsyncDisposable
+<Frame Border="true" ContentCSS=" p-2 ">
+    <Header>
+        <Header PreTitle="@( (Item != null) ? Item.ItemType : "" )" 
+                Title="@( (Item != null) ? Item.Title : "" )"
+                PostTitle="@Typ" 
+                Description="@( (Item != null) ? Item.Description() : "" )" />
+    </Header>
+    <Content>
 
-@if (Item != null)
-{
-  
-        <Frame Border="true" ContentCSS=" p-2 " >
-        <Header>
-            <Header PreTitle="@Item.ItemType" Title="@Item.Title" 
-                    PostTitle="@Typ"  Description="@Item.Description()"  />
-        </Header>
-    
-        <Content>
-
+        @if (Item != null)
+        {
             @if (Typ == "Backlog")
             {
-                <BacklogComp Item="@Item" />    
+                <BacklogComp Item="@Item" />
             }
             else if (Typ == "Kanban")
             {
@@ -27,7 +22,7 @@
             }
             else if (Typ == "Business Model Canvas")
             {
-                <BmcComp Item="@Item" />    
+                <BmcComp Item="@Item" />
             }
             else if (Typ == "Balanced Scorecard")
             {
@@ -35,7 +30,7 @@
             }
             else if (Typ == "Moscow Priorisierung")
             {
-                <MoscowComp Item="@Item"/>    
+                <MoscowComp Item="@Item" />
             }
             else if (Typ == "Idea Funnel")
             {
@@ -73,7 +68,7 @@
             {
                 <BrandComp Item="@Item" />
             }
-              else if (Typ == "Priorization")
+            else if (Typ == "Priorization")
             {
                 <PriorizationComp Item="@Item" />
             }
@@ -85,47 +80,55 @@
             {
                 <PestelComp Item="@Item" />
             }
-        </Content>
-    </Frame>
-  
+        }
 
-}
+        else
+        {
+            <h1>Bitte wählen Sie ein Element aus.</h1>
+        }
+    
+    </Content>
+</Frame>
+
+
 
 @code {
 
     [Parameter]
-    public IDTO Item { get; set; } // Board 
+    public IDTO Item { get; set; } // Board
 
     [Parameter]
     public string Typ { get; set; } = string.Empty;
 
-
-    // CTR
+    // CTR 
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-        
+
         msg.OnMessage += OnMessageDone;
     }
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
 
-    
+        if (Item == null)
+        {
+            if (appService.Item != null)
+            {
+                Item = appService.Item;
+            }
+        }
     }
 
     public async void OnMessageDone(AppMessage msg)
     {
         if (msg.Id == "Item" && msg.Action == BusAction.Refresh)
         {
-    
             // Update
             await InvokeAsync(StateHasChanged);
         }
     }
 
-
-    
     public async ValueTask DisposeAsync()
     {
         try

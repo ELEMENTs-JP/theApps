@@ -75,7 +75,7 @@
                     StartSelector="@(item => item["Start"].ToSecureDateTime().TimeOfDay)"
                     EndSelector="@(item => item["Ende"].ToSecureDateTime().TimeOfDay)"
                     TitleSelector="@(item => item.Title)"
-                    OnItemClick="@(item => nm.NavToItem(item.ItemType, item.GUID))"
+                    OnItemClick="@(item => nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID))"
                     OnCreateAppointment="@CreateRedirect" />
                 }
                 else if (View == "Tag")
@@ -86,7 +86,7 @@
                     StartSelector="@(item => item["Start"].ToSecureDateTime().TimeOfDay)"
                     EndSelector="@(item => item["Ende"].ToSecureDateTime().TimeOfDay)"
                     TitleSelector="@(item => item.Title)"
-                    OnItemClick="@(item => nm.NavToItem(item.ItemType, item.GUID))"
+                    OnItemClick="@(item => nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name,item.ItemType, item.GUID))"
                     OnCreateAppointment="@CreateRedirect" />
                 }
                 else if (View == "Planner")
@@ -242,7 +242,7 @@
         IDTO newItem = result.Items.FirstOrDefault();
         if (newItem != null)
         {
-            nm.NavToItem(qp.ItemType, qp.GUID);
+            nm.NavToItem(appService.AppByItemType(qp.ItemType).Result.Name, qp.ItemType, qp.GUID);
 
             if (sec.Configuration.EventHandler == true)
             {

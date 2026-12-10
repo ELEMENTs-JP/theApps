@@ -1,5 +1,5 @@
 ﻿@using theControls.Essentials
-@inject NavigationManager nm
+@inherits BaseCtl
 
 @if (ItemType != null)
 {
@@ -10,7 +10,8 @@
     {
         @if (!Helper.NotNavigateableItemTypes().Contains(ItemType.Name))
         {
-            <div class="p-1 hover rounded-2 pointer me-2" @onclick="@( e => { nm.NavToLibrary(ItemType.Name, ItemType.Typ); })">
+            <div class="p-1 hover rounded-2 pointer me-2" 
+                 @onclick="@( e => { nm.NavToLibrary(appService.AppByItemType(ItemType.Name).Result.Name, ItemType.Name, ItemType.Typ); })">
                 <SymbolIcon Symbol="Icon.Link" />
             </div>
         }

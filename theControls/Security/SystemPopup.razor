@@ -17,7 +17,7 @@
                                ((Centered) ? " dropdown-center " : " dropdown ")) ">
 
     <div id="@( "link_popup_" + ID )" class="@(" d-flex p-1 align-items-center " + ButtonCssClass
-                                                   + ((TextColorReset) ? " text-reset " : "") )  " data-bs-toggle="dropdown">
+                        + ((TextColorReset) ? " text-reset " : "") )  " data-bs-toggle="dropdown">
 
         @if (!string.IsNullOrEmpty(ImageUrl))
         {
@@ -63,7 +63,7 @@
                     @if (sec.User["IsAdmin"].ToSecureBool())
                     {
                         <div class="dropdown-item d-flex"
-                             @onclick="@( async e => { nm.NavigateTo("/Setting"); })">
+                             @onclick="@( async e => { nm.NavigateTo("/System/Setting"); })">
                             <div class="flex-fill">Einstellungen</div>
                             <SymbolIcon Symbol="Icon.Admin" Color="var(--tblr-red)" Title="Admin Funktion" />
                         </div>
@@ -214,8 +214,9 @@
     {
 
         IItemType it = await appService.BuildItemType(itemType);
+        string appName = appService.AppByItemType(it).Result.Name;
         
-        nm.NavToLibrary(it.Name, it.Typ);
+        nm.NavToLibrary(appName, it.Name, it.Typ);
         
         await app.AppByItemType(it);
 

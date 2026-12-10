@@ -19,6 +19,19 @@ namespace theInfrastructure
             Sortierung = 3;
         }
 
+        public override async Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association)
+        {
+            List<IDTO> Boards = new();
+
+            Boards.Add(
+                new DTO()
+                {
+                    
+                }
+                );
+
+            return Boards;
+        }
         public override async Task<List<IItemType>> GetItemTypes(AssociationTyp typ = AssociationTyp.Association)
         {
             List<IItemType> ItemTypes = new();

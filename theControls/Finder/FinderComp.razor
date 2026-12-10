@@ -51,11 +51,11 @@
                                     @Item.ID
                                 </div>
                                 <div class="py-1 px-2 flex-fill fw-bold link rounded pointer"
-                                     @onclick="@( e => { nm.NavToItem(Item.ItemType, Item.GUID); })">
+                                     @onclick="@( e => { nm.NavToItem(appService.AppByItemType(Item.ItemType).Result.Name, Item.ItemType, Item.GUID); })">
                                     @Item.Title
                                 </div>
                                 <div class="py-1 px-2 link pointer rounded"
-                                     @onclick="@( e => { nm.NavToLibrary(Item.ItemType); })">
+                                     @onclick="@( e => { nm.NavToLibrary(appService.AppByItemType(Item.ItemType).Result.Name, Item.ItemType); })">
                                     @Item.ItemType
                                 </div>
                             </div>
@@ -65,8 +65,6 @@
                 <div class="col-3 px-2">
                 </div>
             </div>
-
-          
 
         </Content>
         <Bottom>

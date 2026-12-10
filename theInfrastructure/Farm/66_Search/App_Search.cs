@@ -9,7 +9,8 @@ namespace theInfrastructure
     {
         public App_Search()
         { 
-            Name = "System";
+            Name = "Search";
+            Title = "the SEARCHer";
             IsNavigation = false;
 
             // Typ 

@@ -10,6 +10,7 @@ namespace theInfrastructure
         public App_System()
         { 
             Name = "System";
+            Title = "System";
             IsNavigation = false;
 
             // Typ 

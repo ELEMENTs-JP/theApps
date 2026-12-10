@@ -19,6 +19,23 @@ namespace theInfrastructure
             Sortierung = 3;
         }
 
+        public override async Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association)
+        {
+            List<IDTO> Boards = new();
+
+            Boards.Add(new DTO() {
+                GUID = Guid.Empty,
+                MasterGUID = Guid.Empty,
+                Title = "Priorization Board",
+                ["Description"] = "Board zur Priorisierung von Produkten",
+                ["IsActive"] = "true",
+                ["Typ"] = "Priorization",
+                ["ItemType"] = "Product",
+            });
+
+            return Boards;
+        }
+
         public override async Task<List<IItemType>> GetItemTypes(AssociationTyp typ = AssociationTyp.Association)
         {
             List<IItemType> ItemTypes = new();
@@ -31,9 +48,15 @@ namespace theInfrastructure
             ItemTypes.Add(new ItemType_Story(StoryTyp.UserStory));
             ItemTypes.Add(new ItemType_Story(StoryTyp.Bug));
 
-            ItemTypes.Add(new ItemType_Output(ItemType_Output.ProductOutputTyp.Release));
-            ItemTypes.Add(new ItemType_Output(ItemType_Output.ProductOutputTyp.Version));
-            ItemTypes.Add(new ItemType_Output(ItemType_Output.ProductOutputTyp.Edition));
+            ItemTypes.Add(new ItemType_ProductOutput(ItemType_ProductOutput.ProductOutputTyp.Release));
+            ItemTypes.Add(new ItemType_ProductOutput(ItemType_ProductOutput.ProductOutputTyp.Version));
+            ItemTypes.Add(new ItemType_ProductOutput(ItemType_ProductOutput.ProductOutputTyp.Edition));
+
+            ItemTypes.Add(new ItemType_ProductInput(ItemType_ProductInput.ProductInputTyp.FocusGroup));
+            ItemTypes.Add(new ItemType_ProductInput(ItemType_ProductInput.ProductInputTyp.Idea));
+            ItemTypes.Add(new ItemType_ProductInput(ItemType_ProductInput.ProductInputTyp.Requirement));
+            ItemTypes.Add(new ItemType_ProductInput(ItemType_ProductInput.ProductInputTyp.Persona));
+            ItemTypes.Add(new ItemType_ProductInput(ItemType_ProductInput.ProductInputTyp.JobToBeDone));
 
             return ItemTypes;
         }

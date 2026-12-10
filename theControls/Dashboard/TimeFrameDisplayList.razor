@@ -13,7 +13,7 @@
         {
             <div class="d-flex gap-1 p-1 hover">
                 <div class="flex-fill fw-bold hover pointer rounded-2"
-                     @onclick="@( e => { nm.NavToItem(item.ItemType, item.GUID); })">
+                     @onclick="@( e => { nm.NavToItem(app.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID); })">
                     @item.Title.ToString()
                 </div>
             </div>

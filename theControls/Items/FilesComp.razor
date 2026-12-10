@@ -15,8 +15,8 @@
         <Frame Border="true">
             <Header>
                 <Header PreTitle="List" Title="@Title"
-                               SubTitle="@("Typ " + ItemType.Typ.ToSecureString())"
-                               Description="@ItemType.Description" />
+                        SubTitle="@("Typ " + ItemType.Typ.ToSecureString())"
+                        Description="@ItemType.Description" />
             </Header>
             <Controls>
                 <div class="d-flex align-items-center">
@@ -39,9 +39,11 @@
                                  OnSettingChanged="@( async e => {  })" />
                     <div class="vr"></div>
 
-                    <ClipboardCopyPaste ItemType="@this.ItemType" />
-                    <FileUploadComp ItemType="@this.ItemType" 
-                            OnFileUploaded="@( async e => { await Context.Search(); })" />
+                    <ClipboardCopyPaste ItemType="@this.ItemType"
+                                        OnPaste="@( async e => { await Context.Search(); })" />
+
+                    <FileUploadComp ItemType="@this.ItemType"
+                                    OnFileUploaded="@( async e => { await Context.Search(); })" />
                 }
             </Related>
             <Content>
@@ -56,9 +58,9 @@
                             this.ItemType.Typ == ItemTypeTyp.Video ||
                             this.ItemType.Typ == ItemTypeTyp.Image)
                 {
-                    <FileList ItemType="@ItemType" Matchcode="@Context.Filter.Matchcode" 
+                    <FileList ItemType="@ItemType" Matchcode="@Context.Filter.Matchcode"
                               OnFileUploaded="@( async e => { await Context.Search(); })"
-                        Items="@Context.Items" OnItemDelete="@( async e => { await Context.Search(); })" />
+                              Items="@Context.Items" OnItemDelete="@( async e => { await Context.Search(); })" />
                 }
 
             </Content>
@@ -110,12 +112,12 @@
         if (ItemType == null)
             return;
 
-        // Items 
+        // Items
         Fields = await ItemType.GetFields();
         Context.ItemType = ItemType;
         await Context.Search();
 
-        // Title 
+        // Title
         Title = await Helper.GetSettingValue(sql, "Title", ItemType.Name);
         Title = Title.IsEmpty() ? ItemType.Name : Title;
 
@@ -145,7 +147,7 @@
         IDTO newItem = result.Items.FirstOrDefault();
         if (newItem != null)
         {
-            nm.NavToItem(qp.ItemType, qp.GUID);
+            nm.NavToItem(app.AppByItemType(qp.ItemType).Result.Name, qp.ItemType, qp.GUID);
 
             if (sec.Configuration.EventHandler == true)
             {

@@ -35,7 +35,7 @@
             <div class="d-flex align-items-center gap-2">
 
                 <a class="fw-bold pointer text-truncate flex-grow-1 me-2"
-                   href="@( "/Item/" + ItemType.Name + "/" + Item.GUID )">
+                   href="@( $"/{app.AppByItemType(ItemType).Result.Name}/Item/" + ItemType.Name + "/" + Item.GUID )">
                     @(Item.Title.ToSecureString())
                 </a>
             

@@ -18,7 +18,6 @@
             <div class="col-12 text-muted  ps-4">zurück zum Start</div>
         </div>
     }
-
     
     @* --- HOME Modus --- *@
     @if (appService.App == null)
@@ -71,7 +70,7 @@
     @if (appService.App != null)
     {    
         @* --- Navigation --- *@
-        <div class="border-top my-3"></div>
+        <div class="border-bottom my-2"></div>
 
         <div class="small fw-bold text-muted p-1 px-2">
             App
@@ -90,43 +89,21 @@
             }
         </div>
 
-        <div class="border-top my-3"></div>
+
         <MainAppItemSelector App="@appService.App" />
 
+
+        @* --- Reporting --- *@
         @if (appService.App.HasReporting)
         {
-            <div class="border-top my-3"></div>
+        
             <ReportNavigation App="@appService.App" />
-        }
-
-
-        @* --- ItemTypes  --- *@
-        @if (CurrentItemTypes.Count() >= 1)
-        {
-            @* --- Listen  --- *@
-            <div class="border-top my-3"></div>
-            <div class="text-muted small fw-bold ps-2">Listen</div>
-            <div class="row g-0">
-                @foreach (IItemType it in CurrentItemTypes.Where(se => se.IsNavigation == true)
-                            .OrderBy(se => se.Order != 0 ? se.Order : int.MaxValue).ThenBy(se => se.Title))
-                {
-                    <div class="col-12 p-1">
-                        <div class="rounded-2 hover pointer p-1 px-2 fw-bold
-                            @( " " + (it.InSubNavigation ? " text-secondary ps-4 " : "" ) )
-                            @( " " + GetItemTypeSelection(it) )"
-                             @onclick="@( async e => { await OnItemType(it); })">
-                            @it.ToString()
-                        </div>
-                    </div>
-
-                }
-            </div>
         }
 
         @* --- Pages --- *@
         @if (CurrentPages.Count() >= 1)
         {
-            <div class="border-top my-3"></div>
+            <div class="border-top my-2"></div>
             <div class="text-muted small fw-bold ps-2">Pages</div>
             <div class="row g-0">
                 @foreach (IDTO _page in CurrentPages)
@@ -144,7 +121,7 @@
         @* --- Boards --- *@
         @if (CurrentBoards.Count() >= 1)
         {
-            <div class="border-top my-3"></div>
+            <div class="border-top my-2"></div>
             <div class="text-muted small fw-bold ps-2">Boards</div>
             <div class="row g-0">
                 @foreach (IDTO _board in CurrentBoards)
@@ -155,6 +132,29 @@
                             @_board.Title
                         </div>
                     </div>
+                }
+            </div>
+        }
+
+        @* --- ItemTypes  --- *@
+        @if (CurrentItemTypes.Count() >= 1)
+        {
+            @* --- Listen  --- *@
+            <div class="border-top my-2"></div>
+            <div class="text-muted small fw-bold ps-2">Listen</div>
+            <div class="row g-0">
+                @foreach (IItemType it in CurrentItemTypes.Where(se => se.IsNavigation == true)
+                            .OrderBy(se => se.Order != 0 ? se.Order : int.MaxValue).ThenBy(se => se.Title))
+                {
+                    <div class="col-12 px-1">
+                        <div class="rounded-2 hover pointer p-1 px-2 fw-bold
+                            @( " " + (it.InSubNavigation ? " text-secondary ps-3 " : "" ) )
+                            @( " " + GetItemTypeSelection(it) )"
+                             @onclick="@( async e => { await OnItemType(it); })">
+                            @it.ToString()
+                        </div>
+                    </div>
+
                 }
             </div>
         }
@@ -227,24 +227,15 @@
         await appService.SetApp(_app);
 
         nm.NavToApp(_app.Name);
-
-        // // Refresh
-        // msg.Publish(new AppMessage("App", BusAction.Refresh));
-
-        // await Task.CompletedTask;
     }
     private async Task OnItemType(IItemType it)
     {
-        await appService.SetItemType(it);
-        nm.NavToLibrary(it.Name, it.Typ);
-
-        // App Selection
-        await appService.AppByItemType(it);
-
-        // Refresh
-        // msg.Publish(new AppMessage("ItemType", BusAction.Refresh));
-
-        // await Task.CompletedTask;
+        IApp? app = await appService.AppByItemType(it);
+        if (app != null)
+        {
+            await appService.SetItemType(it);
+            nm.NavToLibrary(app.Name, it.Name, it.Typ);
+        }
     }
     private async Task OnPage(IDTO page)
     {

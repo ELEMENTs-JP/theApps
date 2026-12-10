@@ -269,6 +269,7 @@ a, a:visited {
 .scrollable {
     display: block;
     height: calc(100vh - var(--tsp-header-height) - var(--tsp-user-profile-height) - var(--tsp-menu-height) - var(--tsp-footer-height));
+    min-height: 0;
     overflow-y: auto;
 }
 

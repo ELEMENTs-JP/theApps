@@ -1,4 +1,4 @@
-﻿@page "/Item/{IT}/{ID}"
+﻿@page "/{App}/Item/{IT}/{ID}"
 @using theControls.Chart
 
 
@@ -17,6 +17,9 @@
 
 
 @code {
+
+    [Parameter]
+    public string App { get; set; } = string.Empty;
 
     [Parameter]
     public string ID { get; set; } = string.Empty;

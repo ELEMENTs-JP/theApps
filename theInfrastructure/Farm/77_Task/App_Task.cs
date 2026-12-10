@@ -10,6 +10,7 @@ namespace theInfrastructure
         public App_RUNer()
         { 
             Name = "RUNer";
+            Title = "the RUNer";
             IsNavigation = false;
 
             // Typ 

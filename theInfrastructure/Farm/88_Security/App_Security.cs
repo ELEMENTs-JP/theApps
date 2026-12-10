@@ -10,6 +10,7 @@ namespace theInfrastructure
         public App_Security()
         { 
             Name = "Security";
+            Title = "Security";
             IsNavigation = false;
 
             // Typ 

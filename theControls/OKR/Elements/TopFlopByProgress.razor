@@ -13,7 +13,8 @@
         </div>
         @foreach (IDTO okr in Items.OrderByDescending(se => se["Progress"].ToSecureString().ExtractNumber()).Take(3))
         {
-            <div class="d-flex p-1 pointer" @onclick="@( e => { nm.NavToItem(okr.ItemType, okr.GUID); })">
+            <div class="d-flex p-1 pointer" 
+                @onclick="@( e => { nm.NavToItem(appService.AppByItemType(okr.ItemType).Result.Name, okr.ItemType, okr.GUID); })">
                 <div class="flex-fill fw-bold p-1 bg-success text-white rounded">
                     @okr.Title
                 </div>
@@ -28,7 +29,8 @@
         @foreach (IDTO okr in Items
                 .OrderBy(se => se["Progress"].ToSecureString().ExtractNumber()).Take(3))
         {
-            <div class="d-flex p-1 pointer" @onclick="@( e => { nm.NavToItem(okr.ItemType, okr.GUID); })">
+            <div class="d-flex p-1 pointer" 
+            @onclick="@( e => { nm.NavToItem(appService.AppByItemType(okr.ItemType).Result.Name, okr.ItemType, okr.GUID); })">
                 <div class="flex-fill fw-bold p-1 bg-danger text-white rounded">
                     @okr.Title
                 </div>

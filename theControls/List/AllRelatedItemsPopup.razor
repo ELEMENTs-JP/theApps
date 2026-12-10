@@ -1,4 +1,4 @@
-﻿@inject NavigationManager nm
+﻿@inherits BaseCtl
 
 @if (Items != null && Items.Count > 0)
 {
@@ -19,7 +19,7 @@
                 {
                     <div class="rounded hover pointer d-flex align-items-center px-2 py-1">
                         <div class="flex-grow-1 text-truncate pe-3"
-                             @onclick="@(() => nm.NavToItem(item.ItemType, item.GUID))">
+                             @onclick="@(() => nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID))">
                             @item.Title
                         </div>
 

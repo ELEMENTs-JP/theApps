@@ -46,7 +46,7 @@
                 @foreach (IDTO item in Items)
                 {
                     <div class="d-flex hover pointer rounded-2 py-1 px-2" 
-                            @onclick="@( async e => { nm.NavigateTo($"/FINDits/{item.GUID}"); })">
+                         @onclick="@( async e => { nm.NavigateTo($"/Search/FINDits/Query/{item.GUID}"); })">
                         <div class="flex-fill">
                             @item.Title
                         </div>

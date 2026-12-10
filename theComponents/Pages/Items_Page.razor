@@ -1,6 +1,6 @@
-﻿@page "/{Typ}/{IT}"
-@page "/{Typ}/{IT}/{View}"
-@page "/{Typ}/{IT}/{View}/{Date}"
+﻿@page "/{App}/{Typ}/{IT}"
+@page "/{App}/{Typ}/{IT}/{View}"
+@page "/{App}/{Typ}/{IT}/{View}/{Date}"
 
 @inject ISqlDatabaseService sql
 @inject IAppService appService
@@ -50,6 +50,9 @@
 </div>
 
 @code {
+
+    [Parameter]
+    public string App { get; set; } = string.Empty;
 
     [Parameter]
     public string Typ { get; set; } = string.Empty;

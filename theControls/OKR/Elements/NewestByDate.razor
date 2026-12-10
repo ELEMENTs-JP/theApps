@@ -13,7 +13,8 @@
         </div>
         @foreach (IDTO okr in Items.OrderByDescending(se => se["Datum"].ToSecureDateTime().Date).Take(5))
         {
-            <div class="d-flex p-1 pointer" @onclick="@( e => { nm.NavToItem(okr.ItemType, okr.GUID); })">
+            <div class="d-flex p-1 pointer" 
+                 @onclick="@( e => { nm.NavToItem(appService.AppByItemType(okr.ItemType).Result.Name, okr.ItemType, okr.GUID); })">
                 <div class="flex-fill fw-bold p-1 rounded">
                     @okr.Title
                 </div>

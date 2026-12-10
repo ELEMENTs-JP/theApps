@@ -10,6 +10,7 @@ namespace theInfrastructure
         public ItemType_Task()
         {
             Name = "Task";
+            Title = "Task";
             Icon = Icon.Task;
             this.InSubNavigation = false;
             this.Order = 1;

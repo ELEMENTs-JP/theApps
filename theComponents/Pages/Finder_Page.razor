@@ -1,4 +1,5 @@
-﻿@page "/FINDits/{ID}"
+﻿@page "/{App}/FINDits/{ItemType}/{ID}"
+
 @using theControls.Finder
 @inject ISqlDatabaseService sql
 
@@ -13,6 +14,12 @@
 
 
 @code {
+
+    [Parameter]
+    public string App { get; set; }
+
+    [Parameter]
+    public string ItemType { get; set; }
 
     [Parameter]
     public string ID { get; set; }

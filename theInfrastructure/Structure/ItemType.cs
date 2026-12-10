@@ -494,8 +494,10 @@ namespace theInfrastructure
             if (AppService == null)
                 throw new Exception("App Service");
 
-            if (Item == null)
-                throw new Exception("Item");
+            //if (Item == null)
+            //{ 
+            //    throw new Exception("Item");
+            //}
         }
      
     }

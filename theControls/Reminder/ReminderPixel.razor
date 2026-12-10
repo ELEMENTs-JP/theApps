@@ -52,7 +52,7 @@
                 @foreach (IDTO item in Reminder)
                 {
                     <div class="d-flex m-1 mx-2 hover pointer rounded-2 p-1"
-                        @onclick="@( e => { nm.NavToItem(item.ItemType, item.GUID); } )" >
+                        @onclick="@( e => { nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name,item.ItemType, item.GUID); } )" >
                       
                         <div class="flex-fill p-1">
                             @item.Title

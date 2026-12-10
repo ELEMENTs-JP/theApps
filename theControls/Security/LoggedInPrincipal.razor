@@ -1,5 +1,6 @@
 ﻿@using theControls.Icons
 @inject ISecurityService sec
+@inject IAppService appService
 @inject NavigationManager nm
 
 @if(sec.Principal != null)
@@ -20,7 +21,7 @@
     {
         if (sec.User["IsAdmin"].ToSecureBool() == true)
         {
-            nm.NavToItem(sec.Principal.ItemType, sec.Principal.GUID);
+            nm.NavToItem(appService.AppByItemType(sec.Principal.ItemType).Result.Name, sec.Principal.ItemType, sec.Principal.GUID);
             await Task.CompletedTask;
         }
     }

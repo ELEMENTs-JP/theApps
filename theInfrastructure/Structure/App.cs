@@ -56,17 +56,12 @@ namespace theInfrastructure
 
         public virtual async Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association)
         {
-            List<IDTO> Pages = new();
+            List<IDTO> Boards = new();
 
-            return Pages;
+            return Boards;
         }
 
-        //public virtual async Task<List<IDTO>> GetBoards()
-        //{
-        //    List<IDTO> Boards = new();
 
-        //    return Boards;
-        //}
 
         public virtual async Task<List<ComponentDefinition>> GetAppComponents(string typ = "")
         {

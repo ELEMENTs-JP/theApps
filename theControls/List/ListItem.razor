@@ -65,7 +65,7 @@
         {
             <div class="col px-2 py-1 pointer link fw-bold pointer text-truncate text-nowrap @CheckStrikeOut()"
                  title="@Item.ItemType"
-                 @onclick="@( e => { nm.NavToItem(ItemType.Name, Item.GUID); })">
+                 @onclick="@( e => { nm.NavToItem(app.AppByItemType(ItemType.Name).Result.Name, ItemType.Name, Item.GUID); })">
                 @(Item.Title.ToSecureString())
 
                 @if (ExtendedView)
@@ -91,7 +91,7 @@
         @if (ExtendedView)
         {
             <div class="col-auto p-1 text-muted small link pointer rounded-2"
-                 @onclick="@( e => { nm.NavToLibrary(Item.ItemType); })">
+                 @onclick="@( e => { nm.NavToLibrary(app.AppByItemType(ItemType.Name).Result.Name, Item.ItemType); })">
                 <ToolTip Title="ItemType">
                     <div class="rounded-1 px-1 p-05 border hover">
                         @Item.ItemType

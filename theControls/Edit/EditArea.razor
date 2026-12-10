@@ -33,7 +33,7 @@
 
                 @if (Context != null && Context.ItemType != null)
                 {
-                    <a href="@( Helper.LibraryUrl(Context.ItemType.Name, Context.ItemType.Typ) )" class="text-muted small link-icon" title="ItemType">
+                    <a href="@( Helper.LibraryUrl(appService.AppByItemType(Context.ItemType).Result.Name, Context.ItemType.Name, Context.ItemType.Typ) )" class="text-muted small link-icon" title="ItemType">
                         @Context.ItemType.Name.ToSecureString()
                     </a>
                     <div class="vr"></div>

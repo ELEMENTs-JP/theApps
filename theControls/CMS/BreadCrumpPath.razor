@@ -2,22 +2,34 @@
 
 <div class="row g-0">
 
+
+    @* --- App --- *@
     @if (appService != null && appService.App != null)
     {
         <div class="col-auto pointer hover bg-surface p-2 px-3 align-items-center border-bottom border-end"
              @onclick="@( async e => { await OnAppSelect(appService.App); })">
-            @appService.App.Name
+            @appService.App.Title
         </div>
     }
 
+    @* --- Typ --- *@
+    @if (!string.IsNullOrEmpty(Typ))
+    {
+        <div class="col-auto pointer hover bg-surface p-2 px-3 align-items-center border-bottom border-end">
+            @Typ
+        </div>
+    }
+
+    @* --- ItemType --- *@
     @if (appService != null && appService.ItemType != null)
     {
         <div class="col-auto bg-surface p-2 px-3 align-items-center border-bottom border-end hover pointer"
-             @onclick="@( e => { nm.NavToLibrary(appService.ItemType.Name, appService.ItemType.Typ); })">
-            @appService.ItemType.ToString()
+             @onclick="@( e => { nm.NavToLibrary(appService.AppByItemType(appService.ItemType).Result.Name, appService.ItemType.Name, appService.ItemType.Typ); })">
+            @appService.ItemType.Title
         </div>
     }
 
+    @* --- Page --- *@
     @if (appService != null && appService.Page != null)
     {
         <div class="col-auto bg-surface p-2 px-3 align-items-center border-bottom border-end">
@@ -25,6 +37,7 @@
         </div>
     }
 
+    @* --- TimeFrame --- *@
     @if (appService != null && appService.TimeFrame != null)
     {
         <div class="col-auto d-flex bg-surface p-2 px-3 align-items-center border-bottom border-end">
@@ -69,6 +82,8 @@
 
 @code {
 
+    private string Typ { get; set; } = string.Empty;
+
     // Events
     protected override async Task OnInitializedAsync()
     {
@@ -91,12 +106,12 @@
     // Method
     private async Task OnAppSelect(IApp _app)
     {
-        await appService.SetApp(_app);
+        // await appService.SetApp(_app);
 
         nm.NavToApp(_app.Name);
 
         // Refresh
-        msg.Publish(new AppMessage("App", BusAction.Refresh));
+        // msg.Publish(new AppMessage("App", BusAction.Refresh));
     }
     private async void OnMessageRun(AppMessage msg)
     {
@@ -134,24 +149,76 @@
     {
         try
         {
+            // Clean
+            Typ = string.Empty;
 
-            // Globaler Code bei jeder Navigation (z. B. Logging, Analytics)
+            // Url
             string newUrl = e.Location;
 
+            // Url Analytics
             UrlAnalysis analysis = UrlAnalysis.AnalyzeUrl(nm);
-            if (analysis.Segments.PrepareUriSegments().Count() >= 1)
+            // Filterung u. Uri Escaping
+            var segments = analysis.Segments.PrepareUriSegments().ToList();
+            segments = segments.Select(s => Uri.UnescapeDataString(s)).ToList();
+
+            // HOME s
+            if (segments.Count == 0)
             {
-                // Filterung u. Uri Escaping
-                var segments = analysis.Segments.PrepareUriSegments().ToList();
-                segments = segments.Select(s => Uri.UnescapeDataString(s)).ToList();
+                // Setzt all == null
+                await appService.SetApp(null);
+                msg.Publish("App", BusAction.Refresh);
+            }
 
-                // 0. Vorlauf: App Pages
-                if (segments.Count() == 2)
+            // App 
+            if (segments.Count() >= 1)
+            {
+                string app = segments[0];
+
+                IApp? _app = await appService.AppByName(app);
+                if (_app != null)
                 {
-                    string form = segments[0];
+                    // setzt ItemType und App
+                    await appService.SetApp(_app);
+                    msg.Publish("App", BusAction.Refresh);
+                }
+            }
 
-                    // App Main Item
-                    if (form == "Main")
+            // Typ 
+            if (segments.Count() >= 2)
+            {
+                this.Typ = segments[1];
+                await InvokeAsync(StateHasChanged);
+            }
+
+            // ItemType 
+            if (segments.Count() >= 3)
+            {
+                string itemType = segments[2];
+
+                IItemType? _it = await appService.BuildItemType(itemType);
+                if (_it != null)
+                {
+                    if (appService.App != null)
+                    {
+                        // setzt ItemType und App
+                        await appService.SetItemType(_it);
+                        msg.Publish("ItemType", BusAction.Refresh);
+                    }
+                }
+            }
+
+            // Typen 
+            switch (Typ)
+            {
+                case "FINDits":
+                    {
+                        break;    
+                    }
+                case "Analytics":
+                    {
+                        break;
+                    }
+                case "Main":
                     {
                         string itemTypeCandidate = segments[1];
                         IItemType? _it = await appService.BuildItemType(itemTypeCandidate);
@@ -166,85 +233,50 @@
                                 return; // Pärchen erfolgreich gefunden -> Ende
                             }
                         }
+                        break;
                     }
-                }
-
-                // 1. Versuch: Suche nach der Kombination aus App (i - 1) und ItemType (i)
-                if (segments.Count >= 2)
-                {
-                    for (int i = 1; i < segments.Count; i++)
+                case "Page":
                     {
-                        string itemTypeCandidate = segments[i];
-
-                        IItemType? _it = await appService.BuildItemType(itemTypeCandidate);
-                        if (_it != null)
+                        foreach (string seg in segments)
                         {
-                            IApp? _app = await appService.AppByItemType(_it);
-                            if (_app != null)
+                            Guid pageGUID = seg.ToSecureGUID();
+                            if (pageGUID != Guid.Empty)
                             {
-                                // setzt ItemType und App
-                                await appService.SetItemType(_it);
-                                msg.Publish("ItemType", BusAction.Refresh);
-                                // await InvokeAsync(StateHasChanged);
-                                return; // Pärchen erfolgreich gefunden -> Ende
+                                IDTO? Page = appService.AllPages.Find(se => se.GUID == pageGUID);
+                                if (Page != null)
+                                {
+                                    await appService.SetPage(Page);
+                                    msg.Publish("Page", BusAction.Refresh);
+                                    return;
+                                }
                             }
                         }
+                        break;
                     }
-                }
-
-                // 2. Versuch (Fallback): Prüfen, ob ein Segment eine reine App ist (über die Factory)
-                foreach (string seg in segments.AsEnumerable().Reverse())
-                {
-                    IApp? _app = await appService.BuildApp(seg);
-                    if (_app != null)
+                case "Board":
                     {
-                        await appService.SetApp(_app);
-                        msg.Publish("App", BusAction.Refresh);
-                        // await InvokeAsync(StateHasChanged);
-                        return;
-                    }
-                }
-
-                // 3. Versuch: Prüfen ob die Segmente in Form von /.../Page/58439309-585904-75843/... vorliegen
-                foreach (string seg in segments)
-                {
-                    Guid pageGUID = seg.ToSecureGUID();
-                    if (pageGUID != Guid.Empty)
-                    {
-                        IDTO? Page = appService.AllPages.Find(se => se.GUID == pageGUID);
-                        if (Page != null)
+                        foreach (string seg in segments)
                         {
-                            await appService.SetPage(Page);
-                            msg.Publish("Page", BusAction.Refresh);
-                            return;
-                        }
-                    }
-                }
-
-                // 4. Versuch: Prüfen ob es sich um ein Board handelt /.../Board/Typ des Boards/58439309-585904-75843/...
-                bool boardExists = segments.Any(x => x == "Board");
-                if (boardExists == true)
-                {
-                    foreach (string seg in segments)
-                    {
-                        Guid boardGUID = seg.ToSecureGUID();
-                        if (boardGUID != Guid.Empty)
-                        {
-                            IDTO? Board = appService.AllBoards.Find(se => se.GUID == boardGUID);
-                            if (Board != null)
+                            Guid boardGUID = seg.ToSecureGUID();
+                            if (boardGUID != Guid.Empty)
                             {
-                                await appService.SetBoard(Board);
-                                msg.Publish("Board", BusAction.Refresh);
-                                return;
+                                IDTO? Board = appService.AllBoards.Find(se => se.GUID == boardGUID);
+                                if (Board != null)
+                                {
+                                    await appService.SetBoard(Board);
+                                    msg.Publish("Board", BusAction.Refresh);
+                                    return;
+                                }
                             }
                         }
+                        break;    
                     }
-                }
+                default:
+                    {
+                        break;
+                    }
             }
 
-            // Setzt App, ItemType u. Page == null
-            await appService.SetApp(null);
-            msg.Publish("App", BusAction.Refresh);
 
         }
         catch (Exception ex)
@@ -253,7 +285,7 @@
         }
     }
 
-    // Dipose 
+    // Dipose
     public new async ValueTask DisposeAsync()
     {
         try

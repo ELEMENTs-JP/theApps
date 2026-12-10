@@ -72,46 +72,50 @@ namespace theInfrastructure
             return true;
         }
 
-        // Navigation 
+        // App 
         public static void NavToApp(this NavigationManager nm, string App)
         {
-            nm.NavigateTo("/App/" + App, false);
+            nm.NavigateTo(App + "/App" , false);
         }
-        public static void NavToItem(this NavigationManager nm, string ItemType, Guid GUID)
+        
+        // Item 
+        public static void NavToItem(this NavigationManager nm, string app, string ItemType, Guid GUID)
         {
-            nm.NavigateTo("/Item/" + ItemType + "/" + GUID.ToString(), false);
+            nm.NavigateTo("/{app}/Item/" + ItemType + "/" + GUID.ToString(), false);
         }
-        public static void NavToLibrary(this NavigationManager nm, string ItemType, ItemTypeTyp typ = ItemTypeTyp.Item)
+
+        // Library 
+        public static void NavToLibrary(this NavigationManager nm, string app, string ItemType, ItemTypeTyp typ = ItemTypeTyp.Item)
         {
-            nm.NavigateTo(LibraryUrl(ItemType, typ), false);
+            nm.NavigateTo(LibraryUrl(app, ItemType, typ), false);
         }
-        public static string LibraryUrl(string ItemType, ItemTypeTyp typ = ItemTypeTyp.Item)
+        public static string LibraryUrl(string app, string ItemType, ItemTypeTyp typ = ItemTypeTyp.Item)
         {
             if (typ == ItemTypeTyp.Item)
             {
-                return "/Items/" + ItemType;
+                return $"/{app}/Items/" + ItemType;
             }
             if (typ == ItemTypeTyp.File || 
                 typ == ItemTypeTyp.Audio || 
                 typ == ItemTypeTyp.Video || 
                 typ == ItemTypeTyp.Image)
             {
-                return "/File/" + ItemType;
+                return $"/{app}/File/" + ItemType;
             }
             if (typ == ItemTypeTyp.Appointment)
             {
-                return "/Calendar/" + ItemType;
+                return $"/{app}/Calendar/" + ItemType;
             }
             if (typ == ItemTypeTyp.Hierarchy)
             {
-                return "/Hierarchy/" + ItemType;
+                return $"/{app}/Hierarchy/" + ItemType;
             }
             if (typ == ItemTypeTyp.Folder)
             {
-                return "/Folder/" + ItemType;
+                return $"/{app}/Folder/" + ItemType;
             }
 
-            return "/Items/" + ItemType;
+            return $"/{app}/Items/" + ItemType;
         }
     }
 }

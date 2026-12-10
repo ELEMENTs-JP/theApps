@@ -1,4 +1,6 @@
-﻿@page "/App/{ID}"
+﻿@page "/App/{ID_Name}"
+@page "/{ID_Name}/App"
+
 @inherits BaseCtl
 
 <PageTitle>the App | Application</PageTitle>
@@ -36,7 +38,7 @@
 @code {
 
     [Parameter]
-    public string ID { get; set; } = string.Empty;
+    public string ID_Name { get; set; } = string.Empty;
 
     private List<ComponentDefinition> Components { get; set; } = new List<ComponentDefinition>();
 
@@ -44,7 +46,7 @@
     {
         await base.OnParametersSetAsync();
 
-        if (!string.IsNullOrEmpty(this.ID))
+        if (!string.IsNullOrEmpty(this.ID_Name))
         {
             if (appService.App != null)
             {

@@ -5,12 +5,12 @@ using System.Text;
 
 namespace theInfrastructure
 {
-    public class ItemType_Output : BaseItemType, IItemType
+    public class ItemType_ProductOutput : BaseItemType, IItemType
     {
         public enum ProductOutputTyp { Release, Version, Edition }
 
         public ProductOutputTyp Typ { get; set; }
-        public ItemType_Output(ProductOutputTyp typ)
+        public ItemType_ProductOutput(ProductOutputTyp typ)
         {
             Name = typ.ToString();
             Title = typ.ToString();

@@ -47,7 +47,7 @@
                 }
             </div>
             <div class="col-12 p-1 fw-bold pointer text-truncate" title="@Item.Title.ToSecureString()"
-                 @onclick="@( e => { nm.NavToItem(ItemType.Name, Item.GUID); })">
+                 @onclick="@( e => { nm.NavToItem(app.AppByItemType(ItemType).Result.Name, ItemType.Name, Item.GUID); })">
                 @(Item.Title.ToSecureString())
             </div>
          

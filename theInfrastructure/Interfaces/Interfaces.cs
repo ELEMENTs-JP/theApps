@@ -101,7 +101,9 @@ namespace theInfrastructure
         Task SetPage(IDTO page);
         Task SetBoard(IDTO board);
         Task SetPage(Guid GUID);
+        Task<IApp?> AppByName(string name);
         Task<IApp?> AppByItemType(IItemType? it);
+        Task<IApp?> AppByItemType(string it);
         Task<IApp?> AppByPage(IDTO? page);
         Task<IApp?> AppByBoard(IDTO? board);
         LayoutConfiguration Configuration { get; set; }

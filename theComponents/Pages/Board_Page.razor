@@ -1,4 +1,5 @@
-﻿@page "/Board/{Typ}/{ID}"
+﻿@page "/Board/{Typ}"
+@page "/Board/{Typ}/{ID}"
 
 @inject ISqlDatabaseService sql
 
@@ -6,9 +7,9 @@
 
 <div class="overflow-hidden">
 
-    @if (Board != null)
+    @if (!string.IsNullOrEmpty(Typ))
     {
-        <BoardComp Item="@Board" Typ="@Typ" />
+        <BoardComp Item="@Item" Typ="@Typ" />
     }
 </div>
 
@@ -21,20 +22,24 @@
     [Parameter]
     public string Typ { get; set; } = string.Empty;
 
-    private IDTO? Board { get; set; }
+    private IDTO? Item { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
 
         // Query 
-        IQueryParameter query = new QueryParameter();
-        query.Matchcode = string.Empty;
-        query.MasterGUID = sql.MasterGUID;
-        query.ItemType = "Board";
-        query.GUID = ID.ToSecureGUID();
-        IQueryResult result = await sql.GetItem(query);
-        Board = result.Items.FirstOrDefault();
+        if (!string.IsNullOrEmpty(ID) && !string.IsNullOrEmpty(Typ))
+        {
+            IQueryParameter query = new QueryParameter();
+            query.Matchcode = string.Empty;
+            query.MasterGUID = sql.MasterGUID;
+            query.ItemType = "Board";
+            query.GUID = ID.ToSecureGUID();
+            IQueryResult result = await sql.GetItem(query);
+            Item = result.Items.FirstOrDefault();
+        }
+        
     }
 
 }
