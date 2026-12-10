@@ -24,6 +24,7 @@ namespace theInfrastructure
             {
                 this.InSubNavigation = false;
                 this.Order = 21;
+                this.Line = true;
 
                 // Related ItemTypes for Search 
                 RelatedItemTypes = new() { new() { ItemType = "Product" }, new() { ItemType = "Feature" }, 

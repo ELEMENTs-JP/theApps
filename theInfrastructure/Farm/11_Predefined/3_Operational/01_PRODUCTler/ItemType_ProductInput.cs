@@ -24,6 +24,7 @@ namespace theInfrastructure
             {
                 this.InSubNavigation = false;
                 this.Order = 31;
+                this.Line = true;
             }
             if (Typ == ProductInputTyp.Idea)
             {
@@ -40,6 +41,7 @@ namespace theInfrastructure
             {
                 this.InSubNavigation = false;
                 this.Order = 41;
+                this.Line = true;
             }
             if (Typ == ProductInputTyp.JobToBeDone)
             {

@@ -21,7 +21,9 @@ namespace theInfrastructure
             this.Description = dto["Description"].ToSecureString();
             this.AppItemType = dto["AppItemType"].ToSecureBool();
             this.IsPathElement = dto["IsPathElement"].ToSecureBool();
-
+            
+            // Navigation 
+            this.Line = dto["Line"].ToSecureBool();
             this.Order = dto["Order"].ToSecureInt();
         }
 

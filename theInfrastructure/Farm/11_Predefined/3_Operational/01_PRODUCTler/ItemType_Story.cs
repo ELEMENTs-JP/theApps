@@ -20,6 +20,7 @@ namespace theInfrastructure
             {
                 this.Order = 11;
                 this.InSubNavigation = false;
+                this.Line = true;
             }
             else if (Typ == StoryTyp.UserStory)
             {

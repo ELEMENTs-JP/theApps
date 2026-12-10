@@ -24,7 +24,15 @@ namespace theInfrastructure
             Fields.Add(new Field() { Title = "Link", Typ = FieldTyp.Url, Column = "Link", CSS = " col-12 col-md-6 col-lg-12 ", OnDevice = DeviceDisplay.Desktop });
 
             Fields.Add(new Field() { Title = "Beschreibung", Typ = FieldTyp.HR });
-            Fields.Add(new Field() { Title = "Information", Typ = FieldTyp.TextArea, Column = "Information", CSS = " col-12 col-md-6 col-lg-12 ", OnDevice = DeviceDisplay.Desktop });
+            Fields.Add(new Field() 
+            { 
+                Title = "Information", 
+                Typ = FieldTyp.TextArea, 
+                Column = "Information", 
+                CSS = " col-12 col-md-6 col-lg-12 ", 
+                OnDisplay = new FieldDisplay(true, true, false, false),
+                OnDevice = DeviceDisplay.Desktop 
+            });
 
             return Fields;
         }

@@ -23,6 +23,7 @@ namespace theInfrastructure
         bool ShowInTaskBarNavigation { get; set; }
         bool AppItemType { get; set; } // Legt fest, ob es sich um den Hauptitemtyp der App handelt, der für die Dashboard-Selektion verwendet wird
         int Order { get; set; } // Sortierung in Navigation 
+        bool Line { get; set; } // Zeigt eine Linie in der Navigation obendrüber 
         bool IsPathElement { get; set; } // Legt fest, ob es sich um einen ItemType des STRIDEsPath handelt (Beinhaltet dadurch die Properties: Status, Priorität und Fortschritt) 
 
         // ItemType 
@@ -62,9 +63,12 @@ namespace theInfrastructure
         public bool InSubNavigation { get; set; } = false; // In untergeordneter Navigation anzeigen 
         public bool ShowInTaskBarNavigation { get; set; } = true; // In der Taskbar unten rechts anzeigen 
         public bool AppItemType { get; set; } = false; // Definiert den HauptitemType der App für die Dashboard Selektion 
-        public int Order { get; set; } = 0;
         public bool IsPathElement { get; set; } = false;
 
+        // Navigation 
+        public int Order { get; set; } = 0;
+        public bool Line { get; set; } = false;
+ 
         public ItemTypeTyp Typ { get; set; } = ItemTypeTyp.Item;
 
         // CTR 

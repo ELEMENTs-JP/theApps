@@ -62,23 +62,6 @@ namespace theInfrastructure
 
 
             Fields.Add(new Field() { Title = "Navigation", Typ = FieldTyp.HR });
-            Fields.Add(new Field()
-            {
-                Title = "Order",
-                Description = "Legt die Reihenfolge des ItemTyp fest.",
-                Typ = FieldTyp.Integer,
-                DefaultValue = "1",
-                Column = "Order",
-                CSS = " col-4 "
-            });
-            Fields.Add(new Field()
-            {
-                Title = "Sub Navigation",
-                Description = "Legt fest ob dieser ItemType in der Subnavigation angezeigt wird.",
-                Typ = FieldTyp.CheckBox,
-                Column = "InSubNavigation",
-                CSS = " col-4 "
-            });
             // AppItemType 
             Fields.Add(new Field()
             {
@@ -86,8 +69,35 @@ namespace theInfrastructure
                 Description = "Legt den App relevanten ItemType fest.",
                 Typ = FieldTyp.CheckBox,
                 Column = "AppItemType",
-                CSS = " col-4 "
+                CSS = " col-12 col-lg-3 "
             });
+            Fields.Add(new Field()
+            {
+                Title = "Order",
+                Description = "Legt die Reihenfolge des ItemTyp fest.",
+                Typ = FieldTyp.Integer,
+                DefaultValue = "1",
+                Column = "Order",
+                CSS = " col-12 col-lg-3 "
+            });
+            Fields.Add(new Field()
+            {
+                Title = "Line",
+                Description = "Zeigt eine Linie oberhalb an",
+                Typ = FieldTyp.CheckBox,
+                DefaultValue = "false",
+                Column = "Line",
+                CSS = " col-12 col-lg-3 "
+            });
+            Fields.Add(new Field()
+            {
+                Title = "Sub Navigation",
+                Description = "Legt fest ob dieser ItemType in der Subnavigation angezeigt wird.",
+                Typ = FieldTyp.CheckBox,
+                Column = "InSubNavigation",
+                CSS = " col-12 col-lg-3 "
+            });
+        
 
 
             Fields.Add(new Field() { Title = "Beschreibung", Typ = FieldTyp.HR });

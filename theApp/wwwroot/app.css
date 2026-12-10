@@ -107,8 +107,21 @@ textarea:disabled {
 
 
 
+.pastday {
+    border-left: 3px solid #eeeeee33 !important;
+}
 
+.weekend {
+    background-color: #eeeeee11 !important;
+}
 
+.border-hover {
+    border-top: 1px solid #99999911;
+    transition: border-color 0.25s ease;
+}
+    .border-hover:hover {
+        border-top: 1px solid #99999955;
+    }
 
 
 

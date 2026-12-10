@@ -146,7 +146,13 @@
                 @foreach (IItemType it in CurrentItemTypes.Where(se => se.IsNavigation == true)
                             .OrderBy(se => se.Order != 0 ? se.Order : int.MaxValue).ThenBy(se => se.Title))
                 {
-                    <div class="col-12 px-1">
+                    <div class="@( " col-12 px-1 " )">
+
+                        @if (it.Line == true)
+                        {
+                            <div class="border-hover mx-2 my-1"></div>
+                        }
+
                         <div class="rounded-2 hover pointer p-1 px-2 fw-bold
                             @( " " + (it.InSubNavigation ? " text-secondary ps-3 " : "" ) )
                             @( " " + GetItemTypeSelection(it) )"

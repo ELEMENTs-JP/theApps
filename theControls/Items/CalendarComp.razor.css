@@ -1,0 +1,9 @@
+﻿body {
+}
+
+.pastday {
+    border-left: 3px solid #ccc !important;
+}
+.weekend {
+    background-color:#fff !important;
+}

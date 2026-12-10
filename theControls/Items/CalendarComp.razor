@@ -28,12 +28,13 @@
 
                  
                     <ButtonSelectionBox Value="@View" ItemChanged="@(e => { View = e.ID; })"
-                        DisplayItemCount="4" ShowSwitchMessage="false"
+                        DisplayItemCount="5" ShowSwitchMessage="false"
                                         Items="@(new List<IDTO>() {
                                             new DTO() { ID = "Monat", Title = "Monat" },
                                             new DTO() { ID = "Woche", Title = "Woche" },
                                             new DTO() { ID = "Tag", Title = "Tag" },
-                                            new DTO() { ID = "Planner", Title = "Planner" }} )" />
+                                            new DTO() { ID = "Planner", Title = "Planner" },
+                                            new DTO() { ID = "Year", Title = "Jahr" }} )" />
 
                 </div>
             </Controls>
@@ -62,7 +63,7 @@
                     Items="@Context.Items"
                     DateSelector="@(dto => dto[dateColumn].ToSecureString().ToSecureDateTime())"
                     TitleSelector="@(dto => dto.Title.ToSecureString())"
-                    OnItemClick="@(dto => nm.NavigateTo(Helper.GetItemUrl(dto)))"
+                    OnItemClick="@(dto => nm.NavigateTo( $"/{appService.AppByItemType(dto.ItemType).Result.Name}/Item/{dto.ItemType}/{dto.GUID}"))"
                     OnItemDeleted="@(async dto => await ItemDelete(dto))" />
 
                 }
@@ -92,11 +93,12 @@
                 else if (View == "Planner")
                 {
                     <Planner TItem="IDTO" Year="@CurrentDate.Year"
-                             Items="@Context.Items" CSS=""
-                             TitleSelector="@(item => item.Title)"
-                             AgendaSelector="@(item => item.Content)"
-                             StartDateSelector="@(item => GetStartDate(item))"
-                             EndDateSelector="@(item => GetEndDate(item))">
+                    Items="@Context.Items" CSS=""
+                    TitleSelector="@(item => item.Title)"
+                    OnEventClick="@(item => nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID))"
+                    AgendaSelector="@(item => item.Content)"
+                    StartDateSelector="@(item => GetStartDate(item))"
+                    EndDateSelector="@(item => GetEndDate(item))">
                         <ItemTemplate Context="item">
                             <div class="bg-secondary text-white rounded p-1 mb-1 text-truncate small">
                                 <strong>@item.Title</strong>
@@ -104,6 +106,17 @@
                             </div>
                         </ItemTemplate>
                     </Planner>
+                }
+                else if (View == "Year" || View == "Jahr")
+                {
+                    @*  *@
+
+                    <YearCalendar TItem="IDTO"
+                                  SelectedDate="@DateTime.Now.Date"
+                                  Items="@Context.Items"
+                                  PastDayCSS="pastday" WeekendCSS="weekend"
+                                  DateSelector="@(t => t["Date"].ToSecureString().ToSecureDateTime())" />
+                    
                 }
 
             </Content>
@@ -219,14 +232,14 @@
     }
     private DateTime GetStartDate(IDTO item)
     {
-        string start = ItemType.GetRelevantPropertyName(RelevantPropertyType.StartDate).Result;
+        string start = ItemType.GetRelevantPropertyName(RelevantPropertyType.Date).Result;
         DateTime dt = item[start].ToSecureDateTime();
         return dt;
     }
 
     private DateTime GetEndDate(IDTO item)
     {
-        string ende = ItemType.GetRelevantPropertyName(RelevantPropertyType.EndDate).Result;
+        string ende = ItemType.GetRelevantPropertyName(RelevantPropertyType.Date).Result;
         DateTime dt = item[ende].ToSecureDateTime();
         return dt;
     }
