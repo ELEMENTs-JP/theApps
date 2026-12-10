@@ -6,13 +6,11 @@
 <PageTitle>the App | Board | @Typ</PageTitle>
 
 <div class="overflow-hidden">
-
     @if (!string.IsNullOrEmpty(Typ))
     {
         <BoardComp Item="@Item" Typ="@Typ" />
     }
 </div>
-
 
 @code {
 

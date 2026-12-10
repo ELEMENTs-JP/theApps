@@ -24,20 +24,29 @@ namespace theInfrastructure
             {
                 this.InSubNavigation = false;
                 this.Order = 21;
+
+                // Related ItemTypes for Search 
+                RelatedItemTypes = new() { new() { ItemType = "Product" }, new() { ItemType = "Feature" }, 
+                    new() { ItemType = "Edition" }, new() { ItemType = "Release" } };
             }
             if (Typ == ProductOutputTyp.Edition)
             {
                 this.InSubNavigation = true;
                 this.Order = 22;
+
+                // Related ItemTypes for Search 
+                RelatedItemTypes = new() { new() { ItemType = "Version" }};
             }
             if (Typ == ProductOutputTyp.Release)
             {
                 this.InSubNavigation = true;
                 this.Order = 23;
+
+                // Related ItemTypes for Search 
+                RelatedItemTypes = new() { new() { ItemType = "Edition" }, new() { ItemType = "Version" } };
             }
 
-            // Related ItemTypes for Search 
-            RelatedItemTypes = new() { new() { ItemType = "Product" }, new() { ItemType = "Feature" } };
+       
         }
 
         // Views 
