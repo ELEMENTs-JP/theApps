@@ -23,6 +23,9 @@ namespace theControls.Elements
         [Inject]
         public ISecurityService sec { get; set; } = default;
 
+        [Inject]
+        public IAppService app { get; set; } = default;
+
         [Parameter]
         public IItemType ItemType { get; set; }
 
@@ -77,9 +80,16 @@ namespace theControls.Elements
 
             await Context.Delete(Item);
 
+            // ItemType Event 
+            IItemEventArgs args = new ItemEventArgs(Context.Item, null, sql, sec, app);
+            Context.Item = await Context.ItemType.OnDeleteItem(args);
+
             // Message
-            AppMessage am = new AppMessage("ID", BusAction.Refresh, "Datensatz verbunden");
+            AppMessage am = new AppMessage("ID", BusAction.Refresh, "Datensatz gelöscht");
             msg.Publish(am);
+
+            // Update 
+            //msg.Publish("Item", BusAction.Refresh);
 
             if (OnDelete.HasDelegate)
             {
@@ -90,7 +100,11 @@ namespace theControls.Elements
         {
             await Context.Update(Item);
 
-            // Message
+            // ItemType Event 
+            IItemEventArgs args = new ItemEventArgs(Context.Item, null, sql, sec, app);
+            Context.Item = await Context.ItemType.OnUpdateItem(args);
+
+            // Message 
             AppMessage am = new AppMessage("ID", BusAction.Refresh, "Datensatz aktualisiert");
             msg.Publish(am);
 

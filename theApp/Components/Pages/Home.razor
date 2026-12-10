@@ -1,5 +1,6 @@
 ﻿@page "/"
 @using theComponents.Apps._99_RUNer
+@using theControls.Image
 
 @inject ISecurityService sec
 
@@ -9,7 +10,14 @@
 
     <div class="d-flex justify-content-between border-bottom">
         <Header PreTitle="Dashboard" Title="the App" PostTitle="the App Plattform" Border="false" Orientation="Orientation.Left" />
-        <Header PreTitle="Willkommen" Title="@user" PostTitle="@post" Border="false" Orientation="Orientation.Right" />
+        <Header PreTitle="Willkommen" PostTitle="@post" Border="false" Orientation="Orientation.Right" >
+            <TitleContent>
+                <div class="d-flex align-items-center">
+                    <MinUserProfileImg User="@sec.User" ShowUserName="false" />
+                    <h1 class="ms-2">@sec.User.Title</h1>
+                </div>
+            </TitleContent>
+        </Header>
     </div>
 
     <div class="row g-0">

@@ -56,6 +56,7 @@ namespace theInfrastructure
 
             // Refresh current User 
             await args.SecurityService.RefreshUser();
+            await args.SecurityService.ClearPermission();
 
             // return 
             return args.Item;
@@ -64,6 +65,7 @@ namespace theInfrastructure
         {
             // Refresh current User 
             await args.SecurityService.RefreshUser();
+            await args.SecurityService.ClearPermission();
 
             // return 
             return args.Item;

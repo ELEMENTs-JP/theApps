@@ -1,4 +1,4 @@
-﻿@inject NavigationManager nm
+﻿@inherits BaseCtl
 
 @if (ItemType != null)
 {
@@ -56,6 +56,11 @@
     {
         <th class="min-col"></th>
     }
+
+    @if (hasDeletePermission)
+    {
+        <th class="min-col"></th>
+    }
 }
 
 @code {
@@ -68,6 +73,14 @@
 
     [Parameter]
     public EventCallback<(ListSortDirection?, IField)> OnSort { get; set; }
+
+    private bool hasDeletePermission { get; set; } = false;
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        hasDeletePermission = await sec.HasItemTypePermission(this.ItemType, SecurityFunction.Delete);
+    }
 
     private async Task SortByColumn(ListSortDirection? dir, IField field)
     {

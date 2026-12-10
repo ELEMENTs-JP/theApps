@@ -30,7 +30,7 @@ namespace theInfrastructure
         }
 
         public List<IDTO> AllUser { get; set; } = new();
-        public List<IDTO> Permissions { get; set; } = new(); // Berechtigungen des aktuellen Nutzers 
+        
 
         // CTR 
         public SecurityService()
@@ -87,8 +87,7 @@ namespace theInfrastructure
             }
 
             // Permissions 
-            IQueryResult resultPerm = await SqlService.GetRelatedItems(User, "Permission", AssociationTyp.Children);
-            Permissions = resultPerm.Items;
+            await ClearPermission();
 
             await Task.CompletedTask;
         }
@@ -114,8 +113,25 @@ namespace theInfrastructure
 
             }
         }
+
+        // Permissions 
+        public List<IDTO> Permissions { get; set; } = new(); // Berechtigungen des aktuellen Nutzers 
+        private bool GeneralPermission { get; set; } = true;  // true == Zugriff erlaubt, false == kein Zugriff 
         public async Task<bool> HasAppPermission(IApp theApp)
         {
+            // User // Kein Nutzer angemeldet 
+            if (User == null) { return false; }
+
+            if (this.Permissions.Count == 0)
+            {
+                // Permissions 
+                Permissions = await User.GetRelatedItems(SqlService, "Permission", AssociationTyp.Children);
+                if (Permissions.Count() == 0)
+                {
+                    return GeneralPermission;
+                }
+            }
+
             // Permission laden (ggf. zu ungenau)
             IDTO? perm = this.Permissions.Where(se => se["Typ"] == "App" && se["App"] == theApp.Name).FirstOrDefault();
 
@@ -132,6 +148,20 @@ namespace theInfrastructure
         }
         public async Task<bool> HasItemTypePermission(IItemType itemType, SecurityFunction seFunc)
         {
+            // User // Kein Nutzer angemeldet 
+            if (User == null)
+            { return false; }
+
+            if (this.Permissions.Count == 0)
+            {
+                // Permissions 
+                Permissions = await User.GetRelatedItems(SqlService, "Permission", AssociationTyp.Children);
+                if (Permissions.Count() == 0)
+                {
+                    return GeneralPermission;
+                }
+            }
+
             // Permission laden (ggf. zu ungenau)
             List<IDTO> perms = this.Permissions.Where(se => 
                         se["Typ"] == "ItemType" && 
@@ -149,7 +179,21 @@ namespace theInfrastructure
 
             return true;
         }
+        public async Task ClearPermission()
+        {
+            if (Permissions == null)
+            {
+                Permissions = new();
+            }
 
+            if(Permissions != null)
+            {
+                if (Permissions.Count() >= 1)
+                { 
+                    Permissions.Clear();
+                }
+            }
+        }
         // Events 
 
         private void AppService_PropertyChanged(object? sender, PropertyChangedEventArgs e)

@@ -11,39 +11,30 @@
      tabindex="-1" style="width: 600px !important;">
     <div class="offcanvas-header">
         <h5 class="offcanvas-title">Chat</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        <div class="btn-close" data-bs-dismiss="offcanvas"></div>
     </div>
     <div class="offcanvas-body">
         @if (SelectedUser != null)
         {
             <div class="row g-0 p-2 border-bottom d-flex align-items-center gap-2">
-                <div class="col-auto me-3">
+                <div class="col-auto me-auto">
                     <div class="btn btn-action" @onclick="@( e => { SelectedUser = null; })">
                         <i class="bi bi-chevron-left"></i>
                     </div>
                 </div>
-                <div class="col-auto">
+                <div class="col-auto ms-auto">
                     <div class="d-flex">
                         <MinUserProfileImg User="@SelectedUser"  />
                         <span class="p-1 ps-2 fw-bold">@SelectedUser.Title</span>
                     </div>
                 </div>
-                <div class="col">
-                </div>
-                <div class="col-auto">
-                    <div class="d-flex">
-                        <MinUserProfileImg User="@sec.User" />
-                        <span class="p-1 ps-2 fw-bold">@sec.User.Title</span>
-                    </div>
-                </div>
             </div>
         }
 
-
         @if (SelectedUser == null)
         {
-            <div class="p-1 border-bottom">
-                <h3>Gesprächspartner</h3>
+            <div class="p-1 py-2 border-bottom">
+                <h2 class="h2">Gesprächspartner</h2>
             </div>
             <div class="row g-0 py-1">
                 @foreach (IDTO user in User.Where(se => se.GUID != sec.User.GUID))

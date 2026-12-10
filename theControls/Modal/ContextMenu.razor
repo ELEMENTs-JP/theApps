@@ -463,7 +463,7 @@
             string info = "";
             string ext = Context.Item["FileExtension"].ToSecureString();
 
-            // File
+            // File 
             string file = Context.Item.GUID.ToSecureString() + "." + ext;
             string fullFilePath = Path.Combine(env.ContentRootPath, loc.DefaultFilePath, file);
             if (File.Exists(fullFilePath))
@@ -472,7 +472,7 @@
                 info = "Datei und ";
             }
 
-            // Min Image File
+            // Min Image File 
             string minFile = Context.Item.GUID.ToSecureString() + "_min." + ext;
             string minFullFilePath = Path.Combine(env.ContentRootPath, loc.DefaultFilePath, minFile);
             if (File.Exists(minFullFilePath))
@@ -481,6 +481,7 @@
                 info = " und Mindatei und ";
             }
 
+            // DELETE 
             await Context.Delete(Context.Item);
             info += "Datensatz wurde gelöscht";
 

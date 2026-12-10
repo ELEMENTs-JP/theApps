@@ -68,10 +68,9 @@
     }
 
     @* --- App INHALT --- *@
-    
-    @* --- Navigation --- *@
     @if (appService.App != null)
-    {
+    {    
+        @* --- Navigation --- *@
         <div class="border-top my-3"></div>
 
         <div class="small fw-bold text-muted p-1 px-2">
@@ -101,8 +100,10 @@
         }
 
 
+        @* --- ItemTypes  --- *@
         @if (CurrentItemTypes.Count() >= 1)
         {
+            @* --- Listen  --- *@
             <div class="border-top my-3"></div>
             <div class="text-muted small fw-bold ps-2">Listen</div>
             <div class="row g-0">
@@ -122,6 +123,7 @@
             </div>
         }
 
+        @* --- Pages --- *@
         @if (CurrentPages.Count() >= 1)
         {
             <div class="border-top my-3"></div>
@@ -139,7 +141,7 @@
             </div>
         }
 
-
+        @* --- Boards --- *@
         @if (CurrentBoards.Count() >= 1)
         {
             <div class="border-top my-3"></div>
@@ -218,7 +220,6 @@
             await InvokeAsync(StateHasChanged);
         }
     }
-
 
     // Structure
     private async Task OnAppSelect(IApp _app)

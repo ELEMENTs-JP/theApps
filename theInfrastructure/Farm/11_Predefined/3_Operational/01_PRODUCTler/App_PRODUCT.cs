@@ -26,9 +26,14 @@ namespace theInfrastructure
             // ItemTypes 
             ItemTypes.Add(new ItemType_Product());
             ItemTypes.Add(new ItemType_Feature());
+
             ItemTypes.Add(new ItemType_Story(StoryTyp.Epic));
             ItemTypes.Add(new ItemType_Story(StoryTyp.UserStory));
             ItemTypes.Add(new ItemType_Story(StoryTyp.Bug));
+
+            ItemTypes.Add(new ItemType_Output(ItemType_Output.ProductOutputTyp.Release));
+            ItemTypes.Add(new ItemType_Output(ItemType_Output.ProductOutputTyp.Version));
+            ItemTypes.Add(new ItemType_Output(ItemType_Output.ProductOutputTyp.Edition));
 
             return ItemTypes;
         }

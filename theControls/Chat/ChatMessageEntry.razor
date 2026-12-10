@@ -1,7 +1,9 @@
 ﻿@inherits BaseCtl
 
-<div class="@(  (Item["SenderGUID"] == sec.User.GUID.ToString() ? "ms-5" : "me-5") )">
-    <div class="border rounded-1 p-2 my-2 @(  (Item["SenderGUID"] == sec.User.GUID.ToString() ? "ms-5" : "me-5")   )">
+<div class="@(  (Item["SenderGUID"] == sec.User.GUID.ToString() ? " ms-5 " : " me-5 ") )">
+    <div class="border rounded-1 p-2 my-2 
+            @( (Item["SenderGUID"] == sec.User.GUID.ToString() ? " bg-background " : " bg-surface-secondary ")  )
+            @(  (Item["SenderGUID"] == sec.User.GUID.ToString() ? " ms-5 " : " me-5 ")   )">
         <div class="d-flex align-items-center p-1">
             <MinUserProfileImg User="@Users.Where(se => se.GUID == Item["SenderGUID"].ToSecureGUID()).FirstOrDefault()" />
             <span class="fw-bold text-secondary ms-2">
@@ -13,9 +15,13 @@
             <span class="text-muted px-1">
                 @Item.Metadata.CreatedAt.ToShortTimeString()
             </span>
-            <span class="ms-1 hover pointer rounded-1 p-1" @onclick="@(async () => await OnDelete.InvokeAsync(Item))">
-                <i class="bi bi-x text-muted"></i>
-            </span>
+
+            @if (Item["SenderGUID"] == sec.User.GUID.ToString())
+            {
+                <span class="ms-1 hover pointer rounded-1 p-1" @onclick="@(async () => await OnDelete.InvokeAsync(Item))">
+                    <i class="bi bi-x text-muted"></i>
+                </span>
+            }
         </div>
         <div class="p-1">
             @Item.Title.ToSecureString()

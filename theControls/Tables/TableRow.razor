@@ -84,14 +84,26 @@
                             OnClick="@( async  e => { await Disconnect(); })" />
             </td>
         }
+
+        @if (hasDeletePermission)
+        {
+            <td class="p-05">
+                <div class="hover pointer rounded-1 p-05 px-1" @onclick="@( async e => {  await Delete();  } )">
+                    <i class="bi bi-x text-danger"></i>
+                </div>
+            </td>
+        }
     </tr>
 }
 
 @code {
 
+    private bool hasDeletePermission { get; set; } = false;
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
+
+        hasDeletePermission = await sec.HasItemTypePermission(this.ItemType, SecurityFunction.Delete);
     }
 
 }
