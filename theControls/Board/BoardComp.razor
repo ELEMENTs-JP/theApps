@@ -4,7 +4,7 @@
 <Frame Border="true" ContentCSS=" p-2 ">
     <Header>
         <Header PreTitle="@( (Item != null) ? Item.ItemType : "" )" 
-                Title="@( (Item != null) ? Item.Title : "" )"
+                Title="@( (Item != null) ? Item.Title : "Keine Auswahl" )"
                 PostTitle="@Typ" 
                 Description="@( (Item != null) ? Item.Description() : "" )" />
     </Header>

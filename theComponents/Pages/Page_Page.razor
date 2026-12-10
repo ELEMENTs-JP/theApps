@@ -1,4 +1,4 @@
-﻿@page "/Page/{ID}"
+﻿@page "/{App}/Page/{ID}"
 
 
 @inject ISqlDatabaseService sql
@@ -15,6 +15,9 @@
 
 
 @code {
+
+    [Parameter]
+    public string App { get; set; } = string.Empty;
 
     [Parameter]
     public string ID { get; set; } = string.Empty;

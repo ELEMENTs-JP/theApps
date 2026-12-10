@@ -1,5 +1,5 @@
-﻿@page "/Board/{Typ}"
-@page "/Board/{Typ}/{ID}"
+﻿@page "/{App}/Board/{Typ}"
+@page "/{App}/Board/{Typ}/{ItemType}/{ID}"
 
 @inject ISqlDatabaseService sql
 
@@ -17,10 +17,16 @@
 @code {
 
     [Parameter]
+    public string App { get; set; } = string.Empty;
+
+    [Parameter]
     public string ID { get; set; } = string.Empty;
 
     [Parameter]
     public string Typ { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ItemType { get; set; } = string.Empty;
 
     private IDTO? Item { get; set; }
 

@@ -18,7 +18,7 @@
             <div class="col-12 text-muted  ps-4">zurück zum Start</div>
         </div>
     }
-    
+
     @* --- HOME Modus --- *@
     @if (appService.App == null)
     {
@@ -68,7 +68,7 @@
 
     @* --- App INHALT --- *@
     @if (appService.App != null)
-    {    
+    {
         @* --- Navigation --- *@
         <div class="border-bottom my-2"></div>
 
@@ -96,7 +96,7 @@
         @* --- Reporting --- *@
         @if (appService.App.HasReporting)
         {
-        
+
             <ReportNavigation App="@appService.App" />
         }
 
@@ -201,10 +201,10 @@
             IApp _app = await appService.AppByItemType(appService.ItemType);
             if (_app != null && _it != null)
             {
-                // set App 
+                // set App
                 await appService.SetApp(_app);
 
-                // Load 
+                // Load
                 CurrentItemTypes = await appService.App.GetItemTypes(AssociationTyp.Children);
                 CurrentPages = await appService.App.GetPages(AssociationTyp.Children);
                 CurrentBoards = await appService.App.GetBoards(AssociationTyp.Children);
@@ -239,25 +239,31 @@
     }
     private async Task OnPage(IDTO page)
     {
-        await appService.SetPage(page);
-        nm.NavigateTo("/Page/" + page.GUID, false);
+        IApp app = await appService.AppByPage(page);
+        if (app != null)
+        {
+            await appService.SetPage(page);
+            nm.NavigateTo($"/{app.Name}/Page/" + page.GUID, false);
 
-        // Refresh
-        msg.Publish(new AppMessage("Page", BusAction.Refresh));
-
-        await Task.CompletedTask;
+            // Refresh
+            msg.Publish(new AppMessage("Page", BusAction.Refresh));
+        }
     }
     private async Task OnBoard(IDTO board)
     {
         string boardTyp = board["Typ"].ToSecureString();
-        await appService.SetBoard(board);
-        nm.NavigateTo($"/Board/{boardTyp}/{board.GUID}", false);
+        string itemType = board["ItemType"].ToSecureString();
 
-        // Refresh
-        msg.Publish(new AppMessage("Board", BusAction.Refresh));
+        IApp? app = await appService.AppByItemType(itemType);
+        if (app != null)
+        {
+            await appService.SetBoard(board);
 
-        await Task.CompletedTask;
+            nm.NavigateTo($"/{app.Name}/Board/{boardTyp}/{itemType}/{board.GUID}", false);
 
+            // Refresh
+            msg.Publish(new AppMessage("Board", BusAction.Refresh));
+        }
     }
 
     // Layout
