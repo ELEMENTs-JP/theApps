@@ -78,13 +78,7 @@
     
 }
 
-.nav-link.active {
-    color: var(--tblr-body-bg) !important;
-    background-color: var(--tblr-primary) !important;
-}
-/*.nav-link:focus {
-    color: var(--tblr-body-bg) !important;
-}*/
+
 
 /* not */
 [class*="tox"] {
@@ -128,13 +122,30 @@
     border-radius: 2px 2px;
 }
 
-.nav-link:focus, .nav-link:hover {
-    color: inherit !important;
-}
+
+
+
+
+/* --- Navigation --- */
 .nav {
-    --tblr-nav-link-padding-x: 0.35rem !important;
-    --tblr-nav-link-padding-y: 0.25rem !important;
+    --tblr-nav-link-padding-x: 0.25rem !important;
+    --tblr-nav-link-padding-y: 0.15rem !important;
 }
+.nav-link {
+    border: 0px solid transparent !important;
+}
+.nav-link.active {
+    color: var(--tblr-body-bg) !important;
+    background-color: var(--tblr-primary) !important;
+}
+.nav-link:focus {
+    color: var(--tblr-body-bg) !important;
+}
+.nav-link:hover {
+    color: var(--tblr-primary) !important;
+    background-color: var(--tblr-secondary) !important;
+}
+
 
 .form-switch .form-check-input:focus {
     border-color: #ccc !important;

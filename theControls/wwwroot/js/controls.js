@@ -25,7 +25,10 @@ window.scrollToById = function (elementId, scrollTop)
 
 
 
-
+window.autoResizeTextArea = function (element) {
+    element.style.height = "auto";
+    element.style.height = element.scrollHeight + "px";
+}
 
 
 

@@ -94,11 +94,20 @@
 
 @code {
 
+
+    IDTO Item { get; set; } // Board
+
     [Parameter]
-    public IDTO Item { get; set; } // Board
+    public string App { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ID { get; set; } = string.Empty;
 
     [Parameter]
     public string Typ { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ItemType { get; set; } = string.Empty;
 
     // CTR 
     protected override async Task OnInitializedAsync()
@@ -110,6 +119,29 @@
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
+
+        // Injected Item (CMS) 
+        if (!string.IsNullOrEmpty(ID) && !string.IsNullOrEmpty(Typ))
+        {
+            IQueryParameter query = new QueryParameter();
+            query.Matchcode = string.Empty;
+            query.MasterGUID = sql.MasterGUID;
+            query.ItemType = "Board";
+            query.GUID = ID.ToSecureGUID();
+            IQueryResult result = await sql.GetItem(query);
+            Item = result.Items.FirstOrDefault();
+        }
+
+        // App Board 
+        if (this.Item == null && !string.IsNullOrEmpty(this.App))
+        {
+            IApp? app = await appService.AppByName(this.App);
+            if (app != null)
+            {
+                List<IDTO> boards = await app.GetBoards();
+                Item = boards.Where(se => se.GUID == ID.ToSecureGUID()).FirstOrDefault();
+            }
+        }
 
         if (Item == null)
         {

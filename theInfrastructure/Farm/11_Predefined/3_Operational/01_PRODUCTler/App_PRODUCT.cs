@@ -24,7 +24,7 @@ namespace theInfrastructure
             List<IDTO> Boards = new();
 
             Boards.Add(new DTO() {
-                GUID = Guid.Empty,
+                GUID = new Guid("A07B06F7-B74E-4DD7-9CE8-4043BCA0CCD7"),
                 MasterGUID = Guid.Empty,
                 Title = "Priorization Board",
                 ["Description"] = "Board zur Priorisierung von Produkten",

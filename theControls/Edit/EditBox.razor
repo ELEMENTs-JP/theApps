@@ -192,7 +192,13 @@
         else if(Field.Typ == FieldTyp.ListBox || Field.Typ == FieldTyp.CheckListBox)
         {
             <ListBox @key="@( "CheckListBox-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)" 
-                        Label="@Title" Typ="@Field.Typ"
+                        Label="@Title" Typ="@Field.Typ" LabelCSS="@Field.LabelCSS"
+                     Value="@Value" ValueChanged="@( async e => { onValueChanged(e); await Change(); await Save(); })" />
+        }
+        else if (Field.Typ == FieldTyp.ContentBox)
+        {
+            <EditorBox @key="@( "ContentBox-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)"
+                     Label="@Title" LabelCSS="@Field.LabelCSS"
                      Value="@Value" ValueChanged="@( async e => { onValueChanged(e); await Change(); await Save(); })" />
         }
         else if(Field.Typ == FieldTyp.KeyResult)
@@ -490,7 +496,7 @@
         return Context.Item;
     }
 
-    // SELECTION
+    // Selection 
     private async Task SelectAssign(IDTO dto)
     {
         // Assign
@@ -499,6 +505,15 @@
 
         msg.Publish("Assign", BusAction.Refresh);
 
+        // Load Relations 
+        List<IDTO> items = await Context.Item.GetRelatedItems(sql, Field.ItemType, Field.Association);
+        string json = items.Select(se => se.Title).ToList().ToJson();
+
+        // Set Value 
+        onValueChanged(json);
+
+        // Save 
+        await Save();
     }
     private async Task SelectRemove(IDTO dto)
     {
@@ -508,7 +523,18 @@
 
         msg.Publish("Remove", BusAction.Refresh);
 
+        // Load Relations 
+        List<IDTO> items = await Context.Item.GetRelatedItems(sql, Field.ItemType, Field.Association);
+        string json = items.Select(se => se.Title).ToList().ToJson();
+
+        // Set Value
+        onValueChanged(json);
+
+        // Save
+        await Save();
     }
+    
+    // Helper 
     private async Task NavigateExt()
     {
         if (this.Field.Typ == FieldTyp.Url)

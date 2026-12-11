@@ -7,33 +7,39 @@
     </label>
 }
 
-    <div class="my-2 px-1">
-        @if (items != null && items.Any())
+<div class="my-1 mx-1 p-1 overflow-hidden">
+    @if (items != null && items.Any())
+    {
+        @foreach (var item in items)
         {
-            @foreach (var item in items)
-            {
-                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-1 px-1">
-                    <div class="d-flex align-items-center gap-2">
-                        @if (Typ == FieldTyp.CheckListBox)
-                        {
-                            <input type="checkbox" class="form-check-input m-0" @bind="item.IsChecked" @bind:after="UpdateValueAsync" />
-                        }
-                        <span>@item.Text</span>
-                    </div>
-                    <div class="hover pointer rounded p-1 px-2 text-danger" @onclick="() => RemoveItem(item)">x</div>
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1 border-bottom pb-1 px-1">
+                <div class="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden">
+                    @if (Typ == FieldTyp.CheckListBox)
+                    {
+                        <input type="checkbox" class="form-check-input m-0 flex-shrink-0" 
+                            @bind="item.IsChecked" @bind:after="UpdateValueAsync" />
+                    }
+                    <span class="text-truncate">@item.Text</span>
                 </div>
-            }
+                <div class="hover pointer rounded p-05 px-2 text-muted flex-shrink-0"
+                     @onclick="() => RemoveItem(item)">
+                    x
+                </div>
+            </div>
         }
-        else
-        {
-            <div class="text-muted">Keine Einträge vorhanden.</div>
-        }
-    </div>
+    }
+    else
+    {
+        <div class="text-muted">Keine Einträge vorhanden.</div>
+    }
+</div>
 
-    <div class="d-flex gap-2 align-items-center">
-        <input type="text" class="form-control form-control-sm" @bind="newItemText" placeholder="Neuer Eintrag..." />
-        <div class="hover pointer rounded p-1 px-2 bg-primary text-white" @onclick="AddItem">+</div>
-    </div>
+<div class="@( " d-flex gap-1 mx-1 align-items-center pe-1 " + ((this.items.Count() == 0) ? " border-top pt-1 " : "") )">
+    <input type="text" class="editbox"
+           @bind="newItemText" @bind:event="oninput" @onkeydown="HandleKeyDown"
+           placeholder="Neuer Eintrag..." />
+    <div class="hover pointer rounded p-05 px-1 text-white" @onclick="AddItem">+</div>
+</div>
 
 
 @code {
@@ -82,6 +88,14 @@
         else
         {
             items = new();
+        }
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await AddItem();
         }
     }
 

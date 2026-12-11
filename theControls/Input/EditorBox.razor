@@ -1,0 +1,157 @@
+﻿@using System.Text.Json
+@if (!string.IsNullOrEmpty(Label))
+{
+    <label class="form-label @LabelCSS" for="@Id">
+        @Label
+    </label>
+}
+<div class="my-1">
+    @if (items.Any())
+    {
+        @foreach (var item in items)
+        {
+            <div class="d-flex row g-0 align-items-center my-1" title="@item.Type">
+                <div class="col">
+                    @switch (item.Type)
+                    {
+                        case ContentType.H1:
+                            {
+                                <input class="editbox h1"
+                                       value="@item.Value"
+                                       @oninput="e => UpdateItem(item, e.Value?.ToString() ?? string.Empty)"
+                                       @onblur="SaveAsync" />
+                                break;
+                            }
+                        case ContentType.H2:
+                            {
+                                <input class="editbox h2"
+                                       value="@item.Value"
+                                       @oninput="e => UpdateItem(item, e.Value?.ToString() ?? string.Empty)"
+                                       @onblur="SaveAsync" />
+                                break;
+                            }
+                        case ContentType.H3:
+                            {
+                                <input class="editbox h3"
+                                       value="@item.Value"
+                                       @oninput="e => UpdateItem(item, e.Value?.ToString() ?? string.Empty)"
+                                       @onblur="SaveAsync" />
+                                break;
+                            }
+                        case ContentType.TextBox:
+                            {
+                                <input class="editbox"
+                                       value="@item.Value"
+                                       @oninput="e => UpdateItem(item, e.Value?.ToString() ?? string.Empty)"
+                                       @onblur="SaveAsync" />
+                                break;
+                            }
+                        case ContentType.TextArea:
+                            {
+                                <textarea class="editbox" rows="6"
+                                          @oninput="e => UpdateItem(item, e.Value?.ToString() ?? string.Empty)"
+                                          @onblur="SaveAsync">@item.Value</textarea>
+                                break;
+                            }
+                    }
+                </div>
+                <div class="col-auto px-2">
+                    <div class="hover pointer rounded-1 p-05 px-1 text-muted"
+                         @onclick="() => RemoveItem(item)">
+                        x
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="text-muted">
+            Keine Elemente vorhanden.
+        </div>
+    }
+</div>
+<div class="dropdown mx-1">
+    <div class="btn btn-sm dropdown-toggle"
+         data-bs-toggle="dropdown">
+        Hinzufügen
+    </div>
+    <div class="dropdown-menu">
+        <div class="dropdown-item" @onclick="() => AddItem(ContentType.H1)">H1</div>
+        <div class="dropdown-item" @onclick="() => AddItem(ContentType.H2)">H2</div>
+        <div class="dropdown-item" @onclick="() => AddItem(ContentType.H3)">H3</div>
+        <div class="dropdown-item" @onclick="() => AddItem(ContentType.TextBox)">Text</div>
+        <div class="dropdown-item" @onclick="() => AddItem(ContentType.TextArea)">Absatz</div>
+    </div>
+</div>
+@code {
+    [Parameter]
+    public string Id { get; set; } = Guid.NewGuid().ToString();
+    [Parameter]
+    public string Label { get; set; } = string.Empty;
+    [Parameter]
+    public string LabelCSS { get; set; } = string.Empty;
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+    private List<ContentItem> items = new();
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true,
+        IncludeFields = true
+    };
+    protected override void OnParametersSet()
+    {
+        if (string.IsNullOrWhiteSpace(Value))
+        {
+            items = new();
+            return;
+        }
+        try
+        {
+            items = JsonSerializer.Deserialize<List<ContentItem>>(Value, JsonOptions) ?? new();
+        }
+        catch
+        {
+            items = new();
+        }
+    }
+    private async Task AddItem(ContentType type)
+    {
+        items.Add(new ContentItem
+        {
+            Type = type,
+            Value = string.Empty
+        });
+        await SaveAsync();
+    }
+    private async Task RemoveItem(ContentItem item)
+    {
+        items.Remove(item);
+        await SaveAsync();
+    }
+    private void UpdateItem(ContentItem item, string value)
+    {
+        item.Value = value;
+    }
+    private async Task SaveAsync()
+    {
+        Value = JsonSerializer.Serialize(items, JsonOptions);
+        await ValueChanged.InvokeAsync(Value);
+    }
+    public class ContentItem
+    {
+        public ContentType Type { get; set; }
+        public string Value { get; set; } = string.Empty;
+    }
+    public enum ContentType
+    {
+        H1,
+        H2,
+        H3,
+        TextBox,
+        TextArea
+    }
+}

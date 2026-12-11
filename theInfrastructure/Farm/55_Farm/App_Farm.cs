@@ -10,6 +10,7 @@ namespace theInfrastructure
         public App_Farm()
         { 
             Name = "Farm";
+            Title = "the App Farm";
             IsNavigation = false;
 
             // Typ 

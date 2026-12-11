@@ -26,7 +26,7 @@
     }
     else if (Field.Typ == FieldTyp.Color)
     {
-       <div class="rounded-2" style="@( "border: 2px solid #fff; width:15px; height:15px; background-color:" + Item["Farbe"] + " !important;" )"></div>
+        <div class="rounded-2" style="@( "border: 2px solid #fff; width:15px; height:15px; background-color:" + Item["Farbe"] + " !important;" )"></div>
     }
     else if (Field.Typ == FieldTyp.Select)
     {
@@ -38,7 +38,7 @@
         }
         else
         {
-            @foreach (IDTO dto in this.Items)
+            @*        @foreach (IDTO dto in this.Items)
             {
                 <a class="px-2 text-nowrap text-truncate rounded-1 bg-surface-secondary "
                 style="max-width:5rem;"
@@ -46,6 +46,14 @@
                 href="@( "/Item/" + dto.ItemType + "/" + dto.GUID )">
                     @(dto.Title.ToSecureString())
                 </a>
+            } *@
+
+            @foreach (string dto in this.Relations)
+            {
+                <span class="px-2 text-nowrap text-truncate rounded-1 bg-surface-secondary me-1 "
+                      style="max-width:5rem;" title="@dto">
+                    @(dto.ToSecureString())
+                </span>
             }
         }
     }
@@ -89,6 +97,7 @@
     public IDTO Item { get; set; }
 
     List<IDTO> Items { get; set; } = new();
+    List<string> Relations { get; set; } = new();
 
     bool isLoading { get; set; } = true;
 
@@ -117,13 +126,22 @@
 
     private async Task LoadBySelect()
     {
-        if (Field.Typ == FieldTyp.Select)
+        try
         {
-            IQueryResult result = await sql.GetRelatedItems(Item, Field.ItemType, Field.Association);
-            Items = result.Items;
-        }
+            if (Field.Typ == FieldTyp.Select)
+            {
+                // IQueryResult result = await sql.GetRelatedItems(Item, Field.ItemType, Field.Association);
+                // Items = result.Items;
 
-        isLoading = false;
+                Relations = Item[Field.Column].FromJson();
+            }
+
+            isLoading = false;
+        }
+        catch (Exception ex)
+        {
+            ex.LogConsole();
+        }
     }
 
     public async Task Convert()

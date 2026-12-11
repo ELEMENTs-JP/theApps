@@ -11,27 +11,27 @@
         </Icon>
         <ChildContent>
 
-               <div class="row g-0 p-1 border-bottom border-3">
-                    <div class="col-5 p-1 text-muted fw-bold">Item</div>
-                    <div class="col-7 p-1 fw-bold">Value</div>
-                </div>
+            <div class="row g-0 p-1 border-bottom border-3">
+                <div class="col-5 p-1 text-muted fw-bold">Item</div>
+                <div class="col-7 p-1 fw-bold">Value</div>
+            </div>
 
-                   <div class="row g-0 p-1 border-bottom">
-                    <div class="col-5 p-1 text-muted">GUID</div>
-                    <div class="col-7 p-1 fw-bold">@Item.GUID.ToSecureString()</div>
-                </div>
-                <div class="row g-0 p-1 border-bottom">
-                    <div class="col-5 p-1 text-muted">ID</div>
-                    <div class="col-7 p-1 fw-bold">@Item.ID</div>
-                </div>
-                <div class="row g-0 p-1 border-bottom">
-                    <div class="col-5 p-1 text-muted">Title</div>
-                    <div class="col-7 p-1 fw-bold">@Item.Title</div>
-                </div>
-                <div class="row g-0 p-1 border-bottom">
-                    <div class="col-5 p-1 text-muted">Content</div>
-                    <div class="col-7 p-1 fw-bold">@Item.Content</div>
-                </div>
+            <div class="row g-0 p-1 border-bottom">
+                <div class="col-5 p-1 text-muted">GUID</div>
+                <div class="col-7 p-1 fw-bold">@Item.GUID.ToSecureString()</div>
+            </div>
+            <div class="row g-0 p-1 border-bottom">
+                <div class="col-5 p-1 text-muted">ID</div>
+                <div class="col-7 p-1 fw-bold">@Item.ID</div>
+            </div>
+            <div class="row g-0 p-1 border-bottom">
+                <div class="col-5 p-1 text-muted">Title</div>
+                <div class="col-7 p-1 fw-bold">@Item.Title</div>
+            </div>
+            <div class="row g-0 p-1 border-bottom">
+                <div class="col-5 p-1 text-muted">Content</div>
+                <div class="col-7 p-1 fw-bold">@Item.Content</div>
+            </div>
 
 
             @if (Item != null)
@@ -66,30 +66,55 @@
                 }
             }
 
-              <div class="row g-0 p-1 border-bottom border-3 mt-5">
-                    <div class="col-5 p-1 text-muted fw-bold">
-                        Property
+            <div class="row g-0 p-1 border-bottom border-3 mt-5">
+                <div class="col-5 p-1 text-muted fw-bold">
+                    Interface Property
+                </div>
+                <div class="col-7 p-1 fw-bold">
+                    Value
+                </div>
+            </div>
+
+            @foreach (IField field in Fields.Where(se => se.Typ != FieldTyp.HR))
+            {
+                <div class="row g-0 p-1 border-bottom">
+                    <div class="col-5 p-1 pe-5 text-muted text-truncate" title="@field.Column">
+                        @field.Title
                     </div>
-                    <div class="col-7 p-1 fw-bold">
-                        Value
+                    <div class="col p-1 text-truncate" style="min-width: 0;" title="@Item[field.Column].ToSecureString()">
+                        @Item[field.Column].ToSecureString()
                     </div>
                 </div>
-            @foreach (ItemProperty property in Item.Properties)
+            }
+
+
+            <div class="row g-0 p-1 border-bottom border-3 mt-5">
+                <div class="col-5 p-1 text-muted fw-bold">
+                    Technical Property
+                </div>
+                <div class="col-7 p-1 fw-bold">
+                    Value
+                </div>
+            </div>
+    
+
+            @foreach (ItemProperty property in Properties)
             {
-               <div class="row g-0 p-1 border-bottom">
+                <div class="row g-0 p-1 border-bottom">
                     <div class="col-5 p-1 pe-5 text-muted text-truncate" title="@property.Property">
                         @property.Property
                     </div>
                     <div class="col p-1 text-truncate" style="min-width: 0;" title="@property.Value">
                         @property.Value
                     </div>
-                    <div class="col-auto p-1 px-2 hover pointer rounded-1" 
-                            @onclick="@( async e => { Item[property.Property] = ""; await Item.Save(sql); })">
+                    <div class="col-auto p-1 px-2 hover pointer rounded-1"
+                         @onclick="@( async e => { Item[property.Property] = ""; await Item.Save(sql); })">
                         <i class="bi bi-x-square text-danger"></i>
                     </div>
                 </div>
             }
-            
+
+           
         </ChildContent>
         <FooterContent>
 
@@ -97,12 +122,36 @@
     </ModalForm>
 }
 
-
-
-
 @code {
 
     [Parameter]
     public IDTO Item { get; set; }
+
+    [Parameter]
+    public IItemType ItemType { get; set; }
+
+    private List<IField> Fields { get; set; } = new();
+    private List<ItemProperty> Properties { get; set; } = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        if (ItemType != null)
+        {
+            // UI Properties 
+            Fields.Clear();
+            Fields = await ItemType.GetFields();
+            if (ItemType.IsPathElement == true)
+            {
+                // Performance Felder 
+                Fields.AddRange(Field.DefaultFields(DefaultFieldTypes.Performance));
+            }
+
+            // Technical Properties 
+            Properties = Item.Properties.Where(p => !Fields.Any(f => f.Column == p.Property)).ToList();
+         
+        }
+    }
 
 }

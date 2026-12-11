@@ -313,6 +313,7 @@ namespace theInfrastructure
         Currency,
         ListBox,
         CheckListBox,
+        ContentBox,
 
         // OKR 
         KeyResult,

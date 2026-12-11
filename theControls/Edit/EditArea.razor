@@ -62,7 +62,7 @@
                 <SetPasswordComp Item="@Context.Item" Mode="ModalRenderMode.Modal" />
             }
 
-            <ItemMetadataModal Item="@Context.Item" />
+            <ItemMetadataModal Item="@Context.Item" ItemType="@Context.ItemType" />
         </Related>
         <Content>
             <TabEditViews ItemType="@this.ItemType" Context="@Context">
@@ -71,13 +71,13 @@
 
 
                     <div class="row g-0">
-                        <div class="@(this.ItemType.IsPathElement ? "col-12 col-md-8 p-1" : "col-12 p-1")">
+                        <div class="@(this.ItemType.IsPathElement ? "col-12 col-md-9 p-1" : "col-12 p-1")">
                             <EditFields Fields="@Fields" Context="@Context" />
                         </div>
 
                         @if (this.ItemType.IsPathElement)
                         {
-                            <div class="col-12 col-md-4 p-2">
+                            <div class="col-12 col-md-3 p-2">
                                 <div class="bg-surface-secondary border rounded p-1">
                                     <div class="fw-bold p-2 mx-2 border-bottom">
                                         <i class="bi bi-bar-chart-steps me-1"></i>

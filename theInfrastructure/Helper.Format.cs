@@ -6,12 +6,26 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 
 namespace theInfrastructure
 {
     public static partial class Helper
     {
-      public static List<IDTO> ToIDTO(this List<string> items)
+
+        public static string ToJson(this List<string> items)
+        {
+            return JsonSerializer.Serialize(items);
+        }
+
+        public static List<string> FromJson(this string json)
+        {
+            return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
+        }
+
+
+
+        public static List<IDTO> ToIDTO(this List<string> items)
         {
             List<IDTO> result = new();
             foreach (string item in items)

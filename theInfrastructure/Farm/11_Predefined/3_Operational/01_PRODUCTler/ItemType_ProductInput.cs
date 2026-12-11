@@ -46,6 +46,7 @@ namespace theInfrastructure
             if (Typ == ProductInputTyp.JobToBeDone)
             {
                 this.InSubNavigation = true;
+                this.Title = "Job to be done";
                 this.Order = 42;
             }
 

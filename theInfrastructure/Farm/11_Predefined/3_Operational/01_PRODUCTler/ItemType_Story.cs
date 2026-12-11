@@ -25,6 +25,7 @@ namespace theInfrastructure
             else if (Typ == StoryTyp.UserStory)
             {
                 this.Order = 12;
+                this.Title = "User Story";
             }
             else if (Typ == StoryTyp.Bug)
             {

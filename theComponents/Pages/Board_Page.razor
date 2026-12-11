@@ -8,7 +8,7 @@
 <div class="overflow-hidden">
     @if (!string.IsNullOrEmpty(Typ))
     {
-        <BoardComp Item="@Item" Typ="@Typ" />
+        <BoardComp App="@App" ID="@ID" ItemType="@ItemType" Typ="@Typ" />
     }
 </div>
 
@@ -26,23 +26,13 @@
     [Parameter]
     public string ItemType { get; set; } = string.Empty;
 
-    private IDTO? Item { get; set; }
+
 
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
 
-        // Query 
-        if (!string.IsNullOrEmpty(ID) && !string.IsNullOrEmpty(Typ))
-        {
-            IQueryParameter query = new QueryParameter();
-            query.Matchcode = string.Empty;
-            query.MasterGUID = sql.MasterGUID;
-            query.ItemType = "Board";
-            query.GUID = ID.ToSecureGUID();
-            IQueryResult result = await sql.GetItem(query);
-            Item = result.Items.FirstOrDefault();
-        }
+      
         
     }
 
