@@ -9,6 +9,12 @@ using System.Text.RegularExpressions;
 
 namespace theInfrastructure
 {
+
+
+
+
+
+
     // Link 
     public record LinkMetadata(string Title, string Description, Uri ResolvedUri);
 

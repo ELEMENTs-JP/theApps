@@ -1,0 +1,116 @@
+﻿
+<div id="@( Item.GUID.ToSecureString() )" class="d-flex row g-0 align-items-center my-1 hover-enter  drag " title="@Item["Type"]">
+    <div class="col-auto grab">
+        <SymbolIcon Symbol="Icon.Grib" CSS="" Style="cursor:move; margin-top:-3px;" Color="#999" />
+    </div>
+    <div class="col">
+        @switch (Item["Type"].ToString())
+        {
+            case "H1":
+                {
+                    <input class="editorLine h1"
+                           value="@Item.Title"
+                           @oninput="e => UpdateItem(Item, e.Value?.ToString() ?? string.Empty)"
+                           @onblur="SaveAsync" />
+                    <div class="border-bottom"></div>
+                    break;
+                }
+            case "H2":
+                {
+                    <input class="editorLine h2"
+                           value="@Item.Title"
+                           @oninput="e => UpdateItem(Item, e.Value?.ToString() ?? string.Empty)"
+                           @onblur="SaveAsync" />
+                    break;
+                }
+            case "H3":
+                {
+                    <input class="editorLine h3"
+                           value="@Item.Title"
+                           @oninput="e => UpdateItem(Item, e.Value?.ToString() ?? string.Empty)"
+                           @onblur="SaveAsync" />
+                    break;
+                }
+            case "TextBox":
+                {
+                    <input class="editorLine"
+                           value="@Item.Title"
+                           @oninput="e => UpdateItem(Item, e.Value?.ToString() ?? string.Empty)"
+                           @onblur="SaveAsync" />
+                    break;
+                }
+            case "TextArea":
+                {
+
+
+                    <EditableDIV Value="@Item.Title" CSS="editorLine"
+                                 ValueChanged="v => UpdateItem(Item, v ?? string.Empty)"
+                                 LostFocus="SaveAsync" />
+                    break;
+                }
+            case "Link":
+                {
+                    <input class="editorLine d-inline-block" style="width:90%"
+                           value="@Item.Title"
+                           @oninput="e => UpdateItem(Item, e.Value?.ToString() ?? string.Empty)"
+                           @onblur="SaveAsync" />
+                    @if (!string.IsNullOrWhiteSpace(Item.Title))
+                    {
+                        <a href="@Item.Title" target="_blank" class="ms-1">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+                    }
+                    break;
+                }
+        }
+    </div>
+    <div class="col-auto px-2 ">
+        <div class="hover pointer rounded-1 p-05 px-1 hover-content "
+             @onclick="() => RemoveItem(Item)">
+            <i class="bi bi-x text-muted"></i>
+        </div>
+    </div>
+</div>
+
+
+@code {
+
+    private string ID { get; set; } = "editor-box-item-" + Guid.NewGuid().ToString();
+
+    [Parameter]
+    public IDTO Item { get; set; }
+
+    [Parameter]
+    public EventCallback<IDTO> OnRemoveItem { get; set; }
+
+    private async Task RemoveItem(IDTO item)
+    {
+        if (OnRemoveItem.HasDelegate)
+        {
+            await OnRemoveItem.InvokeAsync(item);
+        }
+    }
+
+    [Parameter]
+    public EventCallback<string> OnValueChanged { get; set; }
+
+    private async Task UpdateItem(IDTO item, string value)
+    {
+        if (OnValueChanged.HasDelegate)
+        {
+            await OnValueChanged.InvokeAsync(value);
+        }
+    }
+
+    [Parameter]
+    public EventCallback<IDTO> OnSaved { get; set; }
+
+    private async Task SaveAsync()
+    {
+        if (OnSaved.HasDelegate)
+        {
+            await OnSaved.InvokeAsync(Item);
+        }
+    }
+
+}

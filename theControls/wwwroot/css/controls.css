@@ -103,6 +103,27 @@
     color: #9c9da1ff !important;
 }
 
+
+.editorLine {
+    border: 1px solid transparent !important;
+    width: 100%;
+    background-color: transparent !important;
+    outline: none;
+    padding: 0.2rem 0.4rem;
+    flex: 1;
+}
+
+    .editorLine:hover {
+        background-color: var(--tsp-hover) !important;
+        transition: background-color 0.35s ease;
+    }
+
+    .editorLine:focus {
+        background-color: var(--tsp-hover) !important;
+        transition: background-color 0.35s ease;
+    }
+
+
 .editbox {
     border: 1px solid transparent !important;
     border-radius: 0.35rem !important;

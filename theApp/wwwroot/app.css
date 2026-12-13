@@ -332,6 +332,16 @@ a, a:visited {
 }
 
 
+
+
+.hover-content {
+    display: none;
+}
+
+.hover-enter:hover .hover-content {
+    display: block;
+}
+
 /* ==========================================================================
    Globales Schlankes & Halbtransparentes Scrollbar-Design
    ========================================================================== */

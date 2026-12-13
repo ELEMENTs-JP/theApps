@@ -28,7 +28,12 @@ namespace theInfrastructure
         {
             List<IEditView> Views = new();
 
-
+            Views.Add(new EditView()
+            {
+                Name = "Editor",
+                Title = "Editor",
+                Description = "Editor",
+            });
 
             return Views;
         }
@@ -38,83 +43,98 @@ namespace theInfrastructure
             // Fields 
             List<IField> fields = new List<IField>();
 
-            fields.Add(new Field()
+            if (view == "Editor")
             {
-                Column = "Value",
-                Title = "Nutzen",
-                Typ = FieldTyp.TextArea,
-                CSS = "col-12",
-                Description = "Wie sieht der Nutzen dieses Produktes aus?",
-                OnDisplay = new FieldDisplay(true, true, false, false),
-            });
+                fields.Add(new Field()
+                {
+                    Column = "Editor",
+                    Title = "Editor",
+                    Typ = FieldTyp.ContentBox,
+                    CSS = "col-12",
+                    Description = "",
+                    OnDisplay = new FieldDisplay(true, false, false, false),
+                });
+            }
 
-            fields.Add(new Field()
+            if (view == "" || view == "init")
             {
-                Column = "-s-",
-                Title = "Scope",
-                Typ = FieldTyp.HR,
-                CSS = "col-12"
-            });
-            fields.Add(new Field()
-            {
-                Column = "In-Scope",
-                Title = "In-Scope",
-                Typ = FieldTyp.TextArea,
-                CSS = "col-12 col-lg-6",
-                Description = "Was ist abgedeckt.",
-                OnDisplay = new FieldDisplay(true, false, false, false),
-                LabelCSS = "text-success",
-            });
+                fields.Add(new Field()
+                {
+                    Column = "Value",
+                    Title = "Nutzen",
+                    Typ = FieldTyp.TextArea,
+                    CSS = "col-12",
+                    Description = "Wie sieht der Nutzen dieses Produktes aus?",
+                    OnDisplay = new FieldDisplay(true, true, false, false),
+                });
 
-            fields.Add(new Field()
-            {
-                Column = "Out-of-Scope",
-                Title = "Out-of-Scope",
-                Typ = FieldTyp.TextArea,
-                CSS = "col-12 col-lg-6",
-                Description = "Was ist nicht abgedeckt.",
-                OnDisplay = new FieldDisplay(true, false, false, false),
-                LabelCSS = "text-danger",
-            });
+                fields.Add(new Field()
+                {
+                    Column = "-s-",
+                    Title = "Scope",
+                    Typ = FieldTyp.HR,
+                    CSS = "col-12"
+                });
+                fields.Add(new Field()
+                {
+                    Column = "In-Scope",
+                    Title = "In-Scope",
+                    Typ = FieldTyp.TextArea,
+                    CSS = "col-12 col-lg-6",
+                    Description = "Was ist abgedeckt.",
+                    OnDisplay = new FieldDisplay(true, false, false, false),
+                    LabelCSS = "text-success",
+                });
 
-            fields.Add(new Field()
-            {
-                Column = "-z-",
-                Title = "Zuordnung",
-                Typ = FieldTyp.HR,
-                CSS = "col-12"
-            });
+                fields.Add(new Field()
+                {
+                    Column = "Out-of-Scope",
+                    Title = "Out-of-Scope",
+                    Typ = FieldTyp.TextArea,
+                    CSS = "col-12 col-lg-6",
+                    Description = "Was ist nicht abgedeckt.",
+                    OnDisplay = new FieldDisplay(true, false, false, false),
+                    LabelCSS = "text-danger",
+                });
 
-            fields.Add(new Field()
-            {
-                Column = "Datum",
-                Title = "Veröffentlichung",
-                Typ = FieldTyp.Date,
-                CSS = "col-12 col-lg-4",
-                Description = "Wann war die Veröffentlichung?",
-            });
+                fields.Add(new Field()
+                {
+                    Column = "-z-",
+                    Title = "Zuordnung",
+                    Typ = FieldTyp.HR,
+                    CSS = "col-12"
+                });
 
-            fields.Add(new Field()
-            {
-                Column = "-",
-                Title = "Owner",
-                Typ = FieldTyp.Select,
-                ItemType = "User",
-                CSS = "col-12 col-lg-4",
-                Description = "Wer ist der Owner?",
-            });
+                fields.Add(new Field()
+                {
+                    Column = "Datum",
+                    Title = "Veröffentlichung",
+                    Typ = FieldTyp.Date,
+                    CSS = "col-12 col-lg-4",
+                    Description = "Wann war die Veröffentlichung?",
+                });
 
-            fields.Add(new Field()
-            {
-                Column = "Typ",
-                Title = "Typ",
-                Typ = FieldTyp.DropDown,
-                CSS = "col-12 col-lg-4",
-                Description = "Typ",
-                DefaultValue = "Cloud",
-                Items = new List<string>() { "Cloud", "Local", "Service" },
-            });
+                fields.Add(new Field()
+                {
+                    Column = "-",
+                    Title = "Owner",
+                    Typ = FieldTyp.Select,
+                    ItemType = "User",
+                    CSS = "col-12 col-lg-4",
+                    Description = "Wer ist der Owner?",
+                });
 
+                fields.Add(new Field()
+                {
+                    Column = "Typ",
+                    Title = "Typ",
+                    Typ = FieldTyp.DropDown,
+                    CSS = "col-12 col-lg-4",
+                    Description = "Typ",
+                    DefaultValue = "Cloud",
+                    Items = new List<string>() { "Cloud", "Local", "Service" },
+                });
+            }
 
             return fields;
         }

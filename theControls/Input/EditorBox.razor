@@ -8,61 +8,25 @@
 <div class="my-1">
     @if (items.Any())
     {
-        @foreach (var item in items)
+        <SortableContainer Zone="@( "def-Editor")" MinStyleHeight=""
+                           Items="@items" DragEnd="@( async e => { UpdatePosition(e); await SaveAsync(); })">
+            <ItemTemplate Context="item">
+               
+                  <EditorBoxItem @key="@( "" + item.GUID + "" + item["Type"] + "" )" 
+                    Item="@item" OnValueChanged="@( e => { UpdateItem(item, e); } )" 
+                           OnRemoveItem="@( async e => { await RemoveItem(e); } )" 
+                                OnSaved="@( async e => { await SaveAsync(); } )" />
+
+            </ItemTemplate>
+        </SortableContainer>
+
+    @*     @foreach (IDTO item in items)
         {
-            <div class="d-flex row g-0 align-items-center my-1" title="@item.Type">
-                <div class="col">
-                    @switch (item.Type)
-                    {
-                        case ContentType.H1:
-                            {
-                                <input class="editbox h1"
-                                       value="@item.Value"
-                                       @oninput="e => UpdateItem(item, e.Value?.ToString() ?? string.Empty)"
-                                       @onblur="SaveAsync" />
-                                break;
-                            }
-                        case ContentType.H2:
-                            {
-                                <input class="editbox h2"
-                                       value="@item.Value"
-                                       @oninput="e => UpdateItem(item, e.Value?.ToString() ?? string.Empty)"
-                                       @onblur="SaveAsync" />
-                                break;
-                            }
-                        case ContentType.H3:
-                            {
-                                <input class="editbox h3"
-                                       value="@item.Value"
-                                       @oninput="e => UpdateItem(item, e.Value?.ToString() ?? string.Empty)"
-                                       @onblur="SaveAsync" />
-                                break;
-                            }
-                        case ContentType.TextBox:
-                            {
-                                <input class="editbox"
-                                       value="@item.Value"
-                                       @oninput="e => UpdateItem(item, e.Value?.ToString() ?? string.Empty)"
-                                       @onblur="SaveAsync" />
-                                break;
-                            }
-                        case ContentType.TextArea:
-                            {
-                                <textarea class="editbox" rows="6"
-                                          @oninput="e => UpdateItem(item, e.Value?.ToString() ?? string.Empty)"
-                                          @onblur="SaveAsync">@item.Value</textarea>
-                                break;
-                            }
-                    }
-                </div>
-                <div class="col-auto px-2">
-                    <div class="hover pointer rounded-1 p-05 px-1 text-muted"
-                         @onclick="() => RemoveItem(item)">
-                        x
-                    </div>
-                </div>
-            </div>
-        }
+            <EditorBoxItem @key="@( "" + item.GUID + "" + item["Type"] + "" )" 
+                    Item="@item" OnValueChanged="@( e => { UpdateItem(item, e); } )" 
+                           OnRemoveItem="@( async e => { await RemoveItem(e); } )" 
+                                OnSaved="@( async e => { await SaveAsync(); } )" />
+        } *@
     }
     else
     {
@@ -82,20 +46,26 @@
         <div class="dropdown-item" @onclick="() => AddItem(ContentType.H3)">H3</div>
         <div class="dropdown-item" @onclick="() => AddItem(ContentType.TextBox)">Text</div>
         <div class="dropdown-item" @onclick="() => AddItem(ContentType.TextArea)">Absatz</div>
+        <div class="dropdown-item" @onclick="() => AddItem(ContentType.Link)">Link</div>
     </div>
 </div>
 @code {
     [Parameter]
     public string Id { get; set; } = Guid.NewGuid().ToString();
+
     [Parameter]
     public string Label { get; set; } = string.Empty;
     [Parameter]
     public string LabelCSS { get; set; } = string.Empty;
+
     [Parameter]
     public string Value { get; set; } = string.Empty;
+
     [Parameter]
     public EventCallback<string> ValueChanged { get; set; }
-    private List<ContentItem> items = new();
+
+    private List<IDTO> items = new();
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -109,9 +79,19 @@
             items = new();
             return;
         }
+        // try
+        // {
+        //     items = JsonSerializer.Deserialize<List<IDTO>>(Value, JsonOptions) ?? new();
+        // }
+        // catch
+        // {
+        //     items = new();
+        // }
+
         try
         {
-            items = JsonSerializer.Deserialize<List<ContentItem>>(Value, JsonOptions) ?? new();
+            var dtos = JsonSerializer.Deserialize<List<DTO>>(Value, JsonOptions) ?? new();
+            items = dtos.Cast<IDTO>().ToList();
         }
         catch
         {
@@ -120,38 +100,49 @@
     }
     private async Task AddItem(ContentType type)
     {
-        items.Add(new ContentItem
+        items.Add(new DTO
         {
-            Type = type,
-            Value = string.Empty
+            GUID = Guid.NewGuid(),
+            Title = string.Empty,
+            ["Type"] = type.ToString(),
+            ["Zone"] = "def-Editor",
+            ["Sort"] = "1"
         });
         await SaveAsync();
+
     }
-    private async Task RemoveItem(ContentItem item)
+    private async Task RemoveItem(IDTO item)
     {
         items.Remove(item);
         await SaveAsync();
     }
-    private void UpdateItem(ContentItem item, string value)
+    private void UpdateItem(IDTO item, string value)
     {
-        item.Value = value;
+        item.Title = value;
+    }
+    private void UpdatePosition(List<IDTO> theItems)
+    {
+        foreach (IDTO item in theItems)
+        {
+            items.ReplaceByItem(item);
+        }
+
+        
     }
     private async Task SaveAsync()
     {
         Value = JsonSerializer.Serialize(items, JsonOptions);
         await ValueChanged.InvokeAsync(Value);
     }
-    public class ContentItem
-    {
-        public ContentType Type { get; set; }
-        public string Value { get; set; } = string.Empty;
-    }
+
     public enum ContentType
     {
         H1,
         H2,
         H3,
         TextBox,
-        TextArea
+        TextArea,
+        Link,
+
     }
 }

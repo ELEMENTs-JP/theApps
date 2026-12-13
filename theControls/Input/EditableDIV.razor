@@ -6,8 +6,9 @@
 
 <div @ref="_editorElement"
      contenteditable="true"
-     class="@CSS rounded p-1 text-dark text-muted editableDiv"
-     @oninput="HandleInputAsync">
+     class="@CSS rounded p-1 editableDiv"
+     @oninput="HandleInputAsync"
+     @onblur="HandleBlurAsync">
 </div>
 
 @code {
@@ -19,6 +20,9 @@
 
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter]
+    public EventCallback LostFocus { get; set; }
 
     private ElementReference _editorElement;
     private IJSObjectReference? _jsModule;
@@ -63,6 +67,38 @@
         }
     }
 
+    private async Task HandleBlurAsync(FocusEventArgs _)
+    {
+        if (LostFocus.HasDelegate)
+        {
+            await LostFocus.InvokeAsync();
+        }
+    }
+
+    // private async Task HandleBlurAsync(FocusEventArgs _)
+    // {
+    //     if (_isDisposed || !_isModuleLoaded || _jsModule is null)
+    //     {
+    //         return;
+    //     }
+
+    //     string currentText = await _jsModule.InvokeAsync<string>("getContent", _editorElement);
+
+    //     if (!string.Equals(currentText, _lastRenderedValue, StringComparison.Ordinal))
+    //     {
+    //         _lastRenderedValue = currentText;
+
+    //         if (ValueChanged.HasDelegate)
+    //         {
+    //             await ValueChanged.InvokeAsync(currentText);
+    //         }
+    //     }
+
+    //     if (LostFocus.HasDelegate)
+    //     {
+    //         await LostFocus.InvokeAsync();
+    //     }
+    // }
     private async Task HandleInputAsync(ChangeEventArgs _)
     {
         if (_isDisposed || !_isModuleLoaded || _jsModule is null)
