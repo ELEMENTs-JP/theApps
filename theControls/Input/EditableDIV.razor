@@ -4,19 +4,25 @@
 @using Microsoft.JSInterop
 @using Microsoft.AspNetCore.Components.Web
 
-<div @ref="_editorElement"
+<div id="@ID" @ref="_editorElement"
      contenteditable="true"
-     class="@CSS rounded p-1 editableDiv"
+     class="@( CSS + " " + DefaultCSS )"
      @oninput="HandleInputAsync"
      @onblur="HandleBlurAsync">
 </div>
 
 @code {
+
+    private string ID => $"editable_DIV_{Guid.NewGuid().ToString("N")}";
+
     [Parameter]
     public string? Value { get; set; }
 
     [Parameter]
     public string CSS { get; set; } = "";
+
+    [Parameter]
+    public string DefaultCSS { get; set; } = " rounded p-1 editableDiv ";
 
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
@@ -75,30 +81,7 @@
         }
     }
 
-    // private async Task HandleBlurAsync(FocusEventArgs _)
-    // {
-    //     if (_isDisposed || !_isModuleLoaded || _jsModule is null)
-    //     {
-    //         return;
-    //     }
-
-    //     string currentText = await _jsModule.InvokeAsync<string>("getContent", _editorElement);
-
-    //     if (!string.Equals(currentText, _lastRenderedValue, StringComparison.Ordinal))
-    //     {
-    //         _lastRenderedValue = currentText;
-
-    //         if (ValueChanged.HasDelegate)
-    //         {
-    //             await ValueChanged.InvokeAsync(currentText);
-    //         }
-    //     }
-
-    //     if (LostFocus.HasDelegate)
-    //     {
-    //         await LostFocus.InvokeAsync();
-    //     }
-    // }
+  
     private async Task HandleInputAsync(ChangeEventArgs _)
     {
         if (_isDisposed || !_isModuleLoaded || _jsModule is null)

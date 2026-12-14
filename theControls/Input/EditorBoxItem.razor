@@ -1,6 +1,6 @@
 ﻿
-<div id="@( Item.GUID.ToSecureString() )" class="d-flex row g-0 align-items-center my-1 hover-enter  drag " title="@Item["Type"]">
-    <div class="col-auto grab">
+<div id="@( Item.GUID.ToSecureString() )" class="d-flex row g-0 align-items-center my-1 hover-enter  drag ">
+    <div class="col-1 grab">
         <SymbolIcon Symbol="Icon.Grib" CSS="" Style="cursor:move; margin-top:-3px;" Color="#999" />
     </div>
     <div class="col">
@@ -8,7 +8,7 @@
         {
             case "H1":
                 {
-                    <input class="editorLine h1"
+                    <input class="editorLine h1" title="Überschrift"
                            value="@Item.Title"
                            @oninput="e => UpdateItem(Item, e.Value?.ToString() ?? string.Empty)"
                            @onblur="SaveAsync" />
@@ -33,7 +33,7 @@
                 }
             case "TextBox":
                 {
-                    <input class="editorLine"
+                    <input class="editorLine" title="Textzeile"
                            value="@Item.Title"
                            @oninput="e => UpdateItem(Item, e.Value?.ToString() ?? string.Empty)"
                            @onblur="SaveAsync" />
@@ -41,8 +41,6 @@
                 }
             case "TextArea":
                 {
-
-
                     <EditableDIV Value="@Item.Title" CSS="editorLine"
                                  ValueChanged="v => UpdateItem(Item, v ?? string.Empty)"
                                  LostFocus="SaveAsync" />
@@ -64,7 +62,7 @@
                 }
         }
     </div>
-    <div class="col-auto px-2 ">
+    <div class="col-1 px-2 d-flex justify-items-center align-items-center ">
         <div class="hover pointer rounded-1 p-05 px-1 hover-content "
              @onclick="() => RemoveItem(Item)">
             <i class="bi bi-x text-muted"></i>

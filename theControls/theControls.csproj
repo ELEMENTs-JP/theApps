@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="AngleSharp" Version="1.11.1" />
     <PackageReference Include="FFMpegCore" Version="6.0.0" />
     <PackageReference Include="MetadataExtractor" Version="2.10.0" />
     <PackageReference Include="NAudio" Version="3.3.0" />

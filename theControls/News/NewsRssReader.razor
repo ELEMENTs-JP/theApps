@@ -1,0 +1,293 @@
+﻿@using System.Xml.Linq
+@using System.Globalization
+@using theControls.Masonry
+@inherits BaseCtl
+@inject IHttpClientFactory HttpClientFactory
+@implements IWidget
+
+<div class="container bg-surface rounded-2 p-3">
+    <div class="d-flex justify-content-end align-items-center border-bottom py-1">
+        <div class="hover pointer rounded p-1 px-2"
+             @onclick="LoadAllFeeds" disabled="@isLoading">
+            <i class="bi bi-arrow-clockwise px-1"></i> aktualisieren...
+        </div>
+
+        <ModalForm Title="Konfigurieren" 
+            Mode="ModalRenderMode.Modal" 
+            ButtonText="Konfigurieren" ShowTitleInButton="false">
+        <ChildContent>
+            <EditFields Fields="@Fields" Context="@Context" />
+        </ChildContent>
+    </ModalForm>
+    </div>
+    @if (isLoading)
+    {
+        <div class="text-center my-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Lade Nachrichten aus @currentSourcesCount Quellen...</p>
+        </div>
+    }
+
+    <div class="border-bottom py-2 my-3">
+        <h1 class="h1">Wichtige Nachrichten</h1>
+    </div>
+
+    <Masonry Columns="3" Gap="0.75rem 0.15rem"
+             CSS="my-3 overflow-y-auto mb-5"
+             Style="max-height:16.35rem !important;">
+
+        @foreach (RssItem item in topArticle.OrderByDescending(i => i.PublishDate))
+        {
+            <MasonryItem CssClass="">
+                <NewsItem @key="@item.Link" Item="@item" />
+            </MasonryItem>
+        }
+    </Masonry>
+
+
+    @foreach (var theme in Helper.Themes)
+    {
+        <div class="border-bottom py-2 my-3">
+            <h1 class="h1">@theme.Name</h1>
+        </div>
+
+        <Masonry Columns="3" Gap="0.75rem 0.15rem"
+                 CSS="my-3 overflow-y-auto mb-5"
+                 Style="max-height:16.35rem !important;">
+
+            @foreach (RssItem item in allDownloadedItems
+                  .Where(se => se.Theme == theme.Name)
+                  .Where(se => FilterItems.Count == 0 || FilterItems.Any(f =>
+                      !string.IsNullOrWhiteSpace(f.Text) &&
+                      ((se.Title?.Contains(f.Text, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                       (se.Description?.Contains(f.Text, StringComparison.OrdinalIgnoreCase) ?? false))))
+                  .Where(se => !ExcludedItems.Any(ex =>
+                      !string.IsNullOrWhiteSpace(ex.Text) &&
+                      ((se.Title?.Contains(ex.Text, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                       (se.Description?.Contains(ex.Text, StringComparison.OrdinalIgnoreCase) ?? false))))
+                  .OrderByDescending(i => i.PublishDate))
+            {
+                <MasonryItem CssClass="">
+                    <NewsItem @key="@item.Link" Item="@item" />
+                </MasonryItem>
+            }
+        </Masonry>
+    }
+
+
+
+</div>
+
+<div class="my-5"></div>
+
+@code {
+    [Parameter]
+    public IDTO Item { get; set; }
+
+    [Parameter] public string FilterTerm { get; set; } = "";
+
+    IItemType ItemType { get; set; } = new ItemType_User();
+    IQueryContext Context { get; set; }
+    List<IField> Fields { get; set; } = new();
+    private List<ItemModel> FilterItems = new();
+    private List<ItemModel> ExcludedItems = new();
+    private List<ItemModel> ImportantNewsPhrases = new();
+    private List<RssItem>? topArticle = new();
+
+    private bool isLoading = false;
+    private int currentSourcesCount = 0;
+    private List<RssItem> allDownloadedItems = new();
+    private List<RssItem>? filteredArticles;
+    private ThemeOption? selectedTheme;
+
+    private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
+    {
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true,
+        IncludeFields = true
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        selectedTheme = Helper.Themes.First();
+
+        // Fields 
+        Fields = await ItemType.GetFields("NewConfig");
+
+        // Context 
+        Context = new QueryContext(sql, sec);
+        Context.ItemType = ItemType;
+        await Context.Load(sec.User.GUID.ToString());
+
+
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        if (Context.Item != null)
+        {
+            // Include Items
+            string val = Context.Item["News-Search-Topics-include"].ToSecureString();
+            if (!string.IsNullOrEmpty(val))
+            {
+                FilterItems.Clear();
+                FilterItems = JsonSerializer.Deserialize<List<ItemModel>>(val, JsonOptions) ?? new();
+            }
+
+            string exclude = Context.Item["News-Search-Topics_exclude"].ToSecureString();
+            if (!string.IsNullOrEmpty(exclude))
+            {
+                ExcludedItems.Clear();
+                ExcludedItems = JsonSerializer.Deserialize<List<ItemModel>>(exclude, JsonOptions) ?? new();
+            }
+
+            string important = Context.Item["Top-News-Search-Topics"].ToSecureString();
+            if (!string.IsNullOrEmpty(important))
+            {
+                ImportantNewsPhrases.Clear();
+                ImportantNewsPhrases = JsonSerializer.Deserialize<List<ItemModel>>(important, JsonOptions) ?? new();
+            }
+        }
+    }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (firstRender)
+        {
+            await LoadAllFeeds();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task OnThemeChanged(ChangeEventArgs e)
+    {
+        var themeName = e.Value?.ToString();
+        selectedTheme = Helper.Themes.FirstOrDefault(t => t.Name == themeName);
+        await LoadAllFeeds();
+    }
+
+    private async Task LoadAllFeeds()
+    {
+        if (selectedTheme == null)
+            return;
+
+        isLoading = true;
+        allDownloadedItems.Clear();
+
+        var allSources = Helper.Themes
+            .SelectMany(theme => theme.Sources.Select(source => (theme.Name, source)))
+            .ToList();
+
+        currentSourcesCount = allSources.Count;
+
+        using var httpClient = HttpClientFactory.CreateClient();
+
+        var tasks = allSources.Select(entry =>
+            Helper.FetchRssFeedAsync(entry.source.Url, entry.source.ProviderName, entry.Name, httpClient));
+
+        List<RssItem>[] feedResults = await Task.WhenAll(tasks);
+
+        var seenLinks = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var feedItems in feedResults)
+        {
+            foreach (var item in feedItems)
+            {
+                if (!string.IsNullOrEmpty(item.Link) && seenLinks.Add(item.Link))
+                {
+                    allDownloadedItems.Add(item);
+                }
+            }
+        }
+
+        // Filter 
+        ApplyFilter();
+
+        // Wichtige 
+        topArticle = FilterTopNews(allDownloadedItems, ImportantNewsPhrases);
+
+        // Loading End 
+        isLoading = false;
+    }
+  
+    public List<RssItem> FilterTopNews(List<RssItem> allDownloadedItems, List<ItemModel> importantNewsPhrases)
+    {
+        var phrases = importantNewsPhrases
+            .Select(p => p.Text?.Trim())
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (allDownloadedItems.Count == 0 || phrases.Count == 0)
+            return [];
+
+        var now = DateTime.UtcNow;
+
+        return allDownloadedItems
+            .Select(item =>
+            {
+                var title = item.Title ?? "";
+                var desc = item.Description ?? "";
+                var combined = $"{title} {desc}";
+
+                // Stufe 1: Anzahl der Treffer (Titel zählt doppelt)
+                int titleHits = phrases.Sum(p => CountHits(title, p));
+                int descHits = phrases.Sum(p => CountHits(desc, p));
+                int hitScore = (titleHits * 2) + descHits;
+
+                if (hitScore == 0)
+                    return (Item: item, Score: -1);
+
+                // Stufe 2: Anzahl unterschiedlicher Phrasen im Artikel (Breite der Abdeckung)
+                int distinctPhraseHits = phrases.Count(p => combined.Contains(p, StringComparison.OrdinalIgnoreCase));
+
+                // Stufe 3: Aktualität (je neuer, desto mehr Punkte, max. 30)
+                var pubUtc = item.PublishDate.Kind == DateTimeKind.Utc
+                    ? item.PublishDate
+                    : item.PublishDate.ToUniversalTime();
+                double hoursOld = Math.Max(0, (now - pubUtc).TotalHours);
+                int freshnessScore = Math.Max(0, 30 - (int)(hoursOld / 2));
+
+                int score = (hitScore * 100) + (distinctPhraseHits * 25) + freshnessScore;
+                return (Item: item, Score: score);
+
+                static int CountHits(string text, string phrase)
+                {
+                    int count = 0, index = 0;
+                    while ((index = text.IndexOf(phrase, index, StringComparison.OrdinalIgnoreCase)) != -1)
+                    {
+                        count++;
+                        index += phrase.Length;
+                    }
+                    return count;
+                }
+            })
+            .Where(x => x.Score >= 0)
+            .OrderByDescending(x => x.Score)
+            .ThenByDescending(x => x.Item.PublishDate)
+            .Take(9)
+            .Select(x => x.Item)
+            .ToList();
+    }
+
+    private void ApplyFilter()
+    {
+        var query = allDownloadedItems.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(FilterTerm))
+        {
+            query = query.Where(i => i.Title.Contains(FilterTerm, StringComparison.OrdinalIgnoreCase) ||
+                                     i.Description.Contains(FilterTerm, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Zentrales Sortieren: Neueste zuerst
+        filteredArticles = query.OrderByDescending(i => i.PublishDate).ToList();
+    }
+
+
+}

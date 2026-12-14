@@ -17,6 +17,7 @@
   <ItemGroup>
     <Folder Include="Configuration\" />
     <Folder Include="FILES\" />
+    <Folder Include="logs\" />
   </ItemGroup>
 
   <ItemGroup>

@@ -14,6 +14,7 @@ namespace theInfrastructure
         string Description { get; set; }
         string Placeholder { get; set; }
         string CSS { get; set; }
+        Orientation Orientation { get; set; }
         string LabelCSS { get; set; }
         string Extension { get; set; }
         bool IsNecessary { get; set; }
@@ -54,6 +55,7 @@ namespace theInfrastructure
         public bool IsDescription { get; set; } = false;
 
         public string CSS { get; set; } = "col";
+        public Orientation Orientation { get; set; } = Orientation.Vertical;
         public string LabelCSS { get; set; } = "";
         public string Extension { get; set; } = string.Empty;
         public DeviceDisplay OnDevice { get; set; } = DeviceDisplay.NULL;

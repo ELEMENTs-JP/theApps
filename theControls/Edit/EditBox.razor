@@ -192,7 +192,7 @@
         else if(Field.Typ == FieldTyp.ListBox || Field.Typ == FieldTyp.CheckListBox)
         {
             <ListBox @key="@( "CheckListBox-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)" 
-                        Label="@Title" Typ="@Field.Typ" LabelCSS="@Field.LabelCSS"
+                        Label="@Title" Typ="@Field.Typ" LabelCSS="@Field.LabelCSS" Orientation="@Field.Orientation"
                      Value="@Value" ValueChanged="@( async e => { onValueChanged(e); await Change(); await Save(); })" />
         }
         else if (Field.Typ == FieldTyp.ContentBox)

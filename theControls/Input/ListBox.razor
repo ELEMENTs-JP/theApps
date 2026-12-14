@@ -12,14 +12,14 @@
     {
         @foreach (var item in items)
         {
-            <div class="d-flex justify-content-between align-items-center gap-2 mb-1 border-bottom pb-1 px-1">
-                <div class="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden">
+            <div class="@GetContainerCssClass()">
+                <div class="d-flex align-items-center gap-2 @(Orientation == Orientation.Floating ? "" : "flex-grow-1 overflow-hidden")">
                     @if (Typ == FieldTyp.CheckListBox)
                     {
-                        <input type="checkbox" class="form-check-input m-0 flex-shrink-0" 
-                            @bind="item.IsChecked" @bind:after="UpdateValueAsync" />
+                        <input type="checkbox" class="form-check-input m-0 flex-shrink-0"
+                               @bind="item.IsChecked" @bind:after="UpdateValueAsync" />
                     }
-                    <span class="text-truncate">@item.Text</span>
+                    <span class="@(Orientation == Orientation.Floating ? "" : "text-truncate")">@item.Text</span>
                 </div>
                 <div class="hover pointer rounded p-05 px-2 text-muted flex-shrink-0"
                      @onclick="() => RemoveItem(item)">
@@ -58,6 +58,9 @@
 
     [Parameter]
     public FieldTyp Typ { get; set; } = FieldTyp.ListBox;
+
+    [Parameter]
+    public Orientation Orientation { get; set; } = Orientation.Floating;
 
     [Parameter]
     public EventCallback<string> ValueChanged { get; set; }
@@ -120,11 +123,14 @@
         var json = JsonSerializer.Serialize(items, JsonOptions);
         Value = json;
         await ValueChanged.InvokeAsync(json);
+
+        
     }
 
-    public class ItemModel
+    private string GetContainerCssClass()
     {
-        public string Text { get; set; } = "";
-        public bool IsChecked { get; set; }
+        return Orientation == Orientation.Floating
+            ? "d-inline-flex align-items-center gap-2 mb-1 me-1 border rounded-1 p-1 ps-2"
+            : "d-flex justify-content-between align-items-center gap-2 mb-1 border-bottom pb-1 px-1";
     }
 }

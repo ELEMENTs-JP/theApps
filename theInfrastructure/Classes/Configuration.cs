@@ -58,6 +58,7 @@ namespace theInfrastructure
         public bool GlobalSearch { get; set; } = true; // legt fest ob die übergeordnete Suche angezeigt wird 
         public bool PDFView { get; set; } = true; // aktiviert / deaktiviert die Anzeige des PDF Viewer auf der Detail Page 
         public bool Hilfe { get; set; } = true; // aktiviert / deaktiviert die Anzeige der Hilfe auf der Detail Page 
+        public bool FINDits { get; set; } = true; // aktiviert / deaktiviert die Anzeige der Hilfe auf der Detail Page 
         
         // Dateien 
         public bool AllowFileUploads { get; set; } = true;
@@ -72,6 +73,8 @@ namespace theInfrastructure
         public string RegisterOrRequest { get; set; } = "Register";
         public bool AllowDauerhafteAnmeldung { get; set; } = true;
         public bool FocusOnRegister { get; set; } = false;
+        public bool Chat { get; set; } = true;
+
         public void Save()
         {
             SystemConfiguration config = this as SystemConfiguration;

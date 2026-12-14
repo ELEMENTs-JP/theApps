@@ -1,0 +1,132 @@
+﻿@using System.Net
+@using AngleSharp
+@using AngleSharp.Dom
+@inject IHttpClientFactory HttpClientFactory
+
+@if (_isLoading)
+{
+    <div class="spinner-border spinner-border-sm" role="status"></div>
+    <span>Lade Artikel...</span>
+}
+else if (!string.IsNullOrWhiteSpace(_error))
+{
+    <div class="alert alert-warning">@_error</div>
+}
+else if (!string.IsNullOrWhiteSpace(_articleHtml))
+{
+    <div class="article-host rounded p-3">
+        @((MarkupString)_articleHtml)
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Url { get; set; } = string.Empty;
+
+    [Parameter]
+    public string CssSelector { get; set; } = "article";
+
+    private bool _isLoading;
+    private string? _error;
+    private string? _articleHtml;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Url))
+        {
+            _error = "Keine URL angegeben.";
+            return;
+        }
+
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (firstRender)
+        {
+            if (string.IsNullOrWhiteSpace(Url))
+            {
+                _error = "Keine URL angegeben.";
+                return;
+            }
+            await LoadArticleAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task LoadArticleAsync()
+    {
+        _isLoading = true;
+        _error = null;
+        _articleHtml = null;
+
+        try
+        {
+            if (!Uri.TryCreate(Url, UriKind.Absolute, out var uri) ||
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            {
+                _error = "Ungültige URL.";
+                return;
+            }
+
+            var client = HttpClientFactory.CreateClient();
+            using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+            request.Headers.TryAddWithoutValidation("User-Agent", "Mozilla/5.0");
+            request.Headers.TryAddWithoutValidation("Accept", "text/html,application/xhtml+xml");
+
+            using var response = await client.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                _error = $"HTTP-Fehler {(int)response.StatusCode} ({response.ReasonPhrase}).";
+                return;
+            }
+
+            var html = await response.Content.ReadAsStringAsync();
+            var context = BrowsingContext.New(Configuration.Default);
+            using var document = await context.OpenAsync(req => req.Content(html));
+
+            var article = document.QuerySelector(CssSelector);
+            if (article is null)
+            {
+                _error = $"Kein Element für Selektor '{CssSelector}' gefunden.";
+                return;
+            }
+
+            foreach (var unwanted in article.QuerySelectorAll("script, style, iframe, noscript").ToArray())
+            {
+                unwanted.Remove();
+            }
+
+            foreach (var anchor in article.QuerySelectorAll("a[href]"))
+            {
+                var href = anchor.GetAttribute("href");
+                if (!string.IsNullOrWhiteSpace(href) && Uri.TryCreate(uri, href, out var absHref))
+                {
+                    anchor.SetAttribute("href", absHref.ToString());
+                    anchor.SetAttribute("target", "_blank");
+                    anchor.SetAttribute("rel", "noopener noreferrer");
+                }
+            }
+
+            foreach (var img in article.QuerySelectorAll("img[src]"))
+            {
+                var src = img.GetAttribute("src");
+                if (!string.IsNullOrWhiteSpace(src) && Uri.TryCreate(uri, src, out var absSrc))
+                {
+                    img.SetAttribute("src", absSrc.ToString());
+                }
+            }
+
+            _articleHtml = article.InnerHtml;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Fehler beim Laden/Parsen: {ex.Message}";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}

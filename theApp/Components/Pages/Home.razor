@@ -1,5 +1,4 @@
 ﻿@page "/"
-@using theComponents.Apps._99_RUNer
 @using theControls.Image
 
 @inject ISecurityService sec
@@ -22,39 +21,14 @@
 
     <div class="row g-0">
         <div class="col-12 p-2">
-
-            <MinimumItemComp />
-
-            <TabsFrame Orientation="Orientation.Center" FrameCSS="w-100" BackgroundCSS="">
-                <HeaderContent>
-                    <TabsItem ID="@( ID + "1")" Title="Business" IsActive="true" Layout="TabsLayout.Buttons" />
-                    <TabsItem ID="@( ID + "2")" Title="Personal" Layout="TabsLayout.Buttons" />
-                </HeaderContent>
-
-                <ChildContent>
-                    <TabsPanel ID="@( ID + "1")" IsActive="true">
-                            <CompanyDashboard/> 
-                            <MissionControl CSS="bg-surface rounded-2 p-2" />
-
-                    </TabsPanel>
-                    <TabsPanel ID="@( ID + "2")">
-
-                        @*        <PersonalDashboard /> *@
-
-                    </TabsPanel>
-                </ChildContent>
-            </TabsFrame>
-
+            <HomeComp />
         </div>
-
     </div>
-
-
 </div>
 
 @code {
 
-    private string ID = "" + Guid.NewGuid();
+
 
     string user = string.Empty;
     string post = string.Empty;

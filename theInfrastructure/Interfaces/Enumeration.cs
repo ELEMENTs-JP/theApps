@@ -112,6 +112,7 @@ namespace theInfrastructure
         Right = 5,
         Top = 6,
         Bottom = 7,
+        Floating = 8,
     }
     public enum TabsLayout
     {

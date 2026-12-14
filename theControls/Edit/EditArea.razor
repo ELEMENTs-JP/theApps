@@ -1,5 +1,8 @@
-﻿@using theControls.Chart
+﻿@using theControls.Audio
+@using theControls.Chart
+@using theControls.Detail
 @using theControls.List
+@using theControls.Video
 @inject ISqlDatabaseService sql
 @inject ISecurityService sec
 @inject IAppService appService
@@ -69,6 +72,20 @@
                 <Content>
                     <ProgressRangeKPI Item="@Context.Item" ItemType="@ItemType" />
 
+                    @if (this.ItemType.ShowViewerInEditArea == true)
+                    {
+                        <PdfViewer File="@Context.Item" />
+                        <ImagePreview Image="@Context.Item" />
+                        <VideoPlayer Item="@Context.Item" FrameCSS="my-2" />
+
+                        @if (Context.Item.ItemType == "Link")
+                        {
+                            <MediaPlayer CSS="my-2" Url="@Context.Item["Link"]" />
+                        }
+
+                        <MediaItemMetadata Item="@Context.Item" ItemType="@this.ItemType" />
+                        <AudioPlayer Item="@Context.Item" FrameCSS="my-2" />
+                    }
 
                     <div class="row g-0">
                         <div class="@(this.ItemType.IsPathElement ? "col-12 col-md-9 p-1" : "col-12 p-1")">
@@ -120,8 +137,8 @@
     public string ID { get; set; } // Injectiopn
 
     IQueryContext Context { get; set; }
-    IField TitleField { get; set; }
     List<IField> Fields { get; set; } = new();
+    IField TitleField { get; set; }
 
     private List<IDTO> RelatedItems { get; set; } = new();
     bool hasUpdatePermission { get; set; } = true;

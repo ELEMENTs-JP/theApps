@@ -1,83 +1,87 @@
 ﻿@inherits BaseCtl
+@implements IDisposable
 
+@if (sec.Configuration.Chat == true)
+{
 
-<div class="btn btn-sm btn-action" type="button"
-     data-bs-toggle="offcanvas"
-     data-bs-target="@( "#" + ID )">
-    <i class="bi bi-chat"></i>
-</div>
-
-<div id="@(ID)" class="offcanvas offcanvas-end m-2 border rounded-2" data-bs-scroll="true"
-     tabindex="-1" style="width: 600px !important;">
-    <div class="offcanvas-header">
-        <h5 class="offcanvas-title">Chat</h5>
-        <div class="btn-close" data-bs-dismiss="offcanvas"></div>
+    <div class="btn btn-sm btn-action" type="button"
+         data-bs-toggle="offcanvas"
+         data-bs-target="@( "#" + ID )">
+        <i class="bi bi-chat"></i>
     </div>
-    <div class="offcanvas-body">
-        @if (SelectedUser != null)
-        {
-            <div class="row g-0 p-2 border-bottom d-flex align-items-center gap-2">
-                <div class="col-auto me-auto">
-                    <div class="btn btn-action" @onclick="@( e => { SelectedUser = null; })">
-                        <i class="bi bi-chevron-left"></i>
-                    </div>
-                </div>
-                <div class="col-auto ms-auto">
-                    <div class="d-flex">
-                        <MinUserProfileImg User="@SelectedUser"  />
-                        <span class="p-1 ps-2 fw-bold">@SelectedUser.Title</span>
-                    </div>
-                </div>
-            </div>
-        }
 
-        @if (SelectedUser == null)
-        {
-            <div class="p-1 py-2 border-bottom">
-                <h2 class="h2">Gesprächspartner</h2>
-            </div>
-            <div class="row g-0 py-1">
-                @foreach (IDTO user in User.Where(se => se.GUID != sec.User.GUID))
-                {
-                    <div class="col-12 p-1" @onclick="@( async e => { SelectedUser = user; await LoadMessages(); })">
-                        <div class="d-flex hover pointer rounded-1 p-1 align-items-center">
-                            <MinUserProfileImg User="@user" />
-                            <span class="p-1 ps-2 fw-bold">@user.Title</span>
-                        </div>
-                    </div>
-                }
-            </div>
-        }
-
-        @if (SelectedUser != null)
-        {
-            <div class="border-bottom">
-                <div class="row g-0 p-1">
-                    <div class="col p-1">
-                        <TextBox @ref="messageInput" Placeholder="neue Nachricht hier eingeben..."
-                                 Value="@theMessage" OnEnter="@( async e => { await CreateMessage(); } )"
-                                 ValueChanged="@( e => { theMessage = e; })" />
-                    </div>
-                    <div class="col-auto p-1">
-                        <div class="btn btn-sm btn-action" @onclick="CreateMessage">
-                            <i class="bi bi-send"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            @foreach (IDTO msg in Messages.OrderByDescending(se => se.Metadata.CreatedAt))
+    <div id="@(ID)" class="offcanvas offcanvas-end m-2 border rounded-2" data-bs-scroll="true"
+         tabindex="-1" style="width: 600px !important;">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Chat</h5>
+            <div class="btn-close" data-bs-dismiss="offcanvas"></div>
+        </div>
+        <div class="offcanvas-body">
+            @if (SelectedUser != null)
             {
-                <ChatMessageEntry @key="@( "chat_msg_id_" + msg.GUID.ToSecureString())" 
-                                  OnDelete="@( async e => {  await DeleteMessage(msg); await LoadMessages(); })"
-                                Item="@msg" Users="@User" />
+                <div class="row g-0 p-2 border-bottom d-flex align-items-center gap-2">
+                    <div class="col-auto me-auto">
+                        <div class="btn btn-action" @onclick="@( e => { SelectedUser = null; })">
+                            <i class="bi bi-chevron-left"></i>
+                        </div>
+                    </div>
+                    <div class="col-auto ms-auto">
+                        <div class="d-flex">
+                            <MinUserProfileImg User="@SelectedUser" />
+                            <span class="p-1 ps-2 fw-bold">@SelectedUser.Title</span>
+                        </div>
+                    </div>
+                </div>
             }
-        }
-    </div>
-    @*     <div class="offcanvas-footer-fixed border-top">
-    </div> *@
-</div>
 
+            @if (SelectedUser == null)
+            {
+                <div class="p-1 py-2 border-bottom">
+                    <h2 class="h2">Gesprächspartner</h2>
+                </div>
+                <div class="row g-0 py-1">
+                    @foreach (IDTO user in User.Where(se => se.GUID != sec.User.GUID))
+                    {
+                        <div class="col-12 p-1" @onclick="@( async e => { SelectedUser = user; await LoadMessages(); })">
+                            <div class="d-flex hover pointer rounded-1 p-1 align-items-center">
+                                <MinUserProfileImg User="@user" />
+                                <span class="p-1 ps-2 fw-bold">@user.Title</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (SelectedUser != null)
+            {
+                <div class="border-bottom">
+                    <div class="row g-0 p-1">
+                        <div class="col p-1">
+                            <TextBox @ref="messageInput" Placeholder="neue Nachricht hier eingeben..."
+                                     Value="@theMessage" OnEnter="@( async e => { await CreateMessage(); } )"
+                                     ValueChanged="@( e => { theMessage = e; })" />
+                        </div>
+                        <div class="col-auto p-1">
+                            <div class="btn btn-sm btn-action" @onclick="CreateMessage">
+                                <i class="bi bi-send"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @foreach (IDTO msg in Messages.OrderByDescending(se => se.Metadata.CreatedAt))
+                {
+                    <ChatMessageEntry @key="@( "chat_msg_id_" + msg.GUID.ToSecureString())"
+                                      OnDelete="@( async e => {  await DeleteMessage(msg); await LoadMessages(); })"
+                                      Item="@msg" Users="@User" />
+                }
+            }
+        </div>
+        @*     <div class="offcanvas-footer-fixed border-top">
+    </div> *@
+    </div>
+
+}
 
 @code {
 
@@ -99,6 +103,8 @@
         qp.ItemType = "User";
         IQueryResult result = await sql.GetItems(qp);
         User = result.Items;
+
+        msg.OnMessage += OnMessageIncome;
     }
     protected override async Task OnParametersSetAsync()
     {
@@ -191,16 +197,36 @@
     private async Task DeleteMessage(IDTO message)
     {
         // check it!
-        if(message == null)
+        if (message == null)
             return;
 
-        // delet it baby 
+        // delet it baby
         await sql.Delete(message);
 
-        // Tell me more 
+        // Tell me more
         msg.Publish("Nachricht gelöscht", BusAction.Info);
 
-        // set focus 
+        // set focus
         await messageInput.SetFocusAsync();
+    }
+
+    private async void OnMessageIncome(AppMessage message)
+    {
+        if (message.Id == "Feature" && message.Action == BusAction.Refresh)
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            msg.OnMessage -= OnMessageIncome;
+        }
+        catch (Exception ex)
+        {
+
+        }
     }
 }

@@ -97,7 +97,16 @@ namespace theInfrastructure
                 Column = "InSubNavigation",
                 CSS = " col-12 col-lg-3 "
             });
-        
+
+            Fields.Add(new Field()
+            {
+                Title = "Show Viewer in Edit Area",
+                Description = "Legt fest ob der Viewer im Bearbeitungsbereich angezeigt wird.",
+                Typ = FieldTyp.CheckBox,
+                Column = "ShowViewerInEditArea",
+                CSS = " col-12 col-lg-3 "
+            });
+
 
 
             Fields.Add(new Field() { Title = "Beschreibung", Typ = FieldTyp.HR });

@@ -1,0 +1,51 @@
+﻿@using theControls.Viewer
+@inject IJSRuntime JS
+
+<div class="row g-0 p-2 border-bottom align-items-center hover pointer"  style="min-height:5.2rem;"
+          >
+    @if (!string.IsNullOrWhiteSpace(Item.ImageUrl))
+    {
+        <div class="col-auto me-3" style="width: 90px;" 
+            onclick="window.open('@Item.Link', '_blank', 'noopener,noreferrer'); return false;">
+            <div class="ratio ratio-4x3">
+                <img src="@Item.ImageUrl"
+                     class="rounded object-fit-cover"
+                     alt="@Item.Title"
+                     loading="lazy" />
+            </div>
+        </div>
+    }
+
+    <div class="col" onclick="window.open('@Item.Link', '_blank', 'noopener,noreferrer'); return false;">
+        <div class="d-flex align-items-center mb-1">
+            <span class="badge @GetSourceBadgeClass(Item.Source) me-2">@Item.Source</span>
+            <span class="text-muted small">@Item.PublishDate.ToString("dd.MM. HH:mm") Uhr</span>
+@*             <span class="text-muted small">@Item.Theme</span> *@
+        </div>
+        <h4 class="mb-1 fw-bold text-primary text-truncate">@Item.Title</h4>
+        <p class="mb-0 small text-muted text-truncate">@Item.Description</p>
+    </div>
+    <div class="col-auto px-2">
+        <ModalForm ButtonText="" ButtonIcon="<i class='bi bi-filetype-html'></i>">
+            <HtmlArticleViewer Url="@Item.Link" />
+        </ModalForm>
+
+    </div>
+</div>
+
+@code {
+
+    [Parameter]
+    public RssItem Item { get; set; }
+
+    private string GetSourceBadgeClass(string provider) => provider.ToLower() switch
+    {
+        "tagesschau" => "bg-dark text-white",
+        "n-tv" => "bg-danger text-white",
+        "welt" => "bg-info text-white",
+        "Euronews" => "bg-blue text-white",
+        "ZDF" => "bg-warning text-dark",
+        "Phoenix" => "bg-warning text-white",
+        _ => "bg-secondary text-white"
+    };
+}

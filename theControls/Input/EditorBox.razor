@@ -12,43 +12,46 @@
                            Items="@items" DragEnd="@( async e => { UpdatePosition(e); await SaveAsync(); })">
             <ItemTemplate Context="item">
                
-                  <EditorBoxItem @key="@( "" + item.GUID + "" + item["Type"] + "" )" 
-                    Item="@item" OnValueChanged="@( e => { UpdateItem(item, e); } )" 
-                           OnRemoveItem="@( async e => { await RemoveItem(e); } )" 
-                                OnSaved="@( async e => { await SaveAsync(); } )" />
+                <EditorBoxItem @key="@( "" + item.GUID + "" + item["Type"] + "")"
+                               Item="@item" OnValueChanged="@( e => { UpdateItem(item, e); } )"
+                               OnRemoveItem="@( async e => { await RemoveItem(e); } )"
+                               OnSaved="@( async e => { await SaveAsync(); } )" />
 
             </ItemTemplate>
         </SortableContainer>
 
-    @*     @foreach (IDTO item in items)
-        {
-            <EditorBoxItem @key="@( "" + item.GUID + "" + item["Type"] + "" )" 
-                    Item="@item" OnValueChanged="@( e => { UpdateItem(item, e); } )" 
-                           OnRemoveItem="@( async e => { await RemoveItem(e); } )" 
-                                OnSaved="@( async e => { await SaveAsync(); } )" />
-        } *@
     }
     else
     {
-        <div class="text-muted">
+        <div class="text-muted text-center my-2">
             Keine Elemente vorhanden.
         </div>
     }
 </div>
-<div class="dropdown mx-1">
-    <div class="btn btn-sm dropdown-toggle"
-         data-bs-toggle="dropdown">
-        Hinzufügen
+<div class="d-flex justify-content-center align-items-center my-2 px-5">
+
+  
+    <div class="input-group input-group-sm mx-5">
+  
+        <input type="text" class="form-control" placeholder="Eingabe..."
+                @bind-Value="Text" @bind-Value:event="oninput" />
+
+        <div class="btn btn-sm dropdown-toggle px-2"
+             data-bs-toggle="dropdown">
+            hinzufügen...
+        </div>
+        <div class="dropdown-menu dropdown-center">
+            <div class="dropdown-item" @onclick="() => AddItem(ContentType.H1)">H1</div>
+            <div class="dropdown-item" @onclick="() => AddItem(ContentType.H2)">H2</div>
+            <div class="dropdown-item" @onclick="() => AddItem(ContentType.H3)">H3</div>
+            <div class="dropdown-item" @onclick="() => AddItem(ContentType.TextBox)">Text</div>
+            <div class="dropdown-item" @onclick="() => AddItem(ContentType.TextArea)">Absatz</div>
+            <div class="dropdown-item" @onclick="() => AddItem(ContentType.Link)">Link</div>
+        </div>
     </div>
-    <div class="dropdown-menu">
-        <div class="dropdown-item" @onclick="() => AddItem(ContentType.H1)">H1</div>
-        <div class="dropdown-item" @onclick="() => AddItem(ContentType.H2)">H2</div>
-        <div class="dropdown-item" @onclick="() => AddItem(ContentType.H3)">H3</div>
-        <div class="dropdown-item" @onclick="() => AddItem(ContentType.TextBox)">Text</div>
-        <div class="dropdown-item" @onclick="() => AddItem(ContentType.TextArea)">Absatz</div>
-        <div class="dropdown-item" @onclick="() => AddItem(ContentType.Link)">Link</div>
-    </div>
+
 </div>
+
 @code {
     [Parameter]
     public string Id { get; set; } = Guid.NewGuid().ToString();
@@ -60,6 +63,9 @@
 
     [Parameter]
     public string Value { get; set; } = string.Empty;
+
+    private string Text { get; set; } = string.Empty;
+
 
     [Parameter]
     public EventCallback<string> ValueChanged { get; set; }
@@ -103,11 +109,13 @@
         items.Add(new DTO
         {
             GUID = Guid.NewGuid(),
-            Title = string.Empty,
+            Title = this.Text,
             ["Type"] = type.ToString(),
             ["Zone"] = "def-Editor",
-            ["Sort"] = "1"
+            ["Sort"] = "99999"
         });
+
+        this.Text = string.Empty;
         await SaveAsync();
 
     }
@@ -126,8 +134,6 @@
         {
             items.ReplaceByItem(item);
         }
-
-        
     }
     private async Task SaveAsync()
     {

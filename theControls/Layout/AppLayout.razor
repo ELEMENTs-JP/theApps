@@ -79,7 +79,7 @@
 
             <div class="d-inline-flex flex-column my-5">
                 <div class="fw-bold border hover pointer rounded-2 p-3 my-2 pe-5"
-                     @onclick="@( e => { nm.NavigateTo("/Security/Login", false); })">
+                     @onclick="@( e => { nm.NavigateTo("/Secure/Login", false); })">
                     zum Login...
                 </div>
 
@@ -87,14 +87,14 @@
                     @if (sec.Configuration.RegisterOrRequest == "Register")
                     {
                         <div class="fw-bold border hover pointer rounded-2 p-3 my-2 pe-5"
-                             @onclick="@( e => { nm.NavigateTo("/Security/Register", false); })">
+                             @onclick="@( e => { nm.NavigateTo("/Secure/Register", false); })">
                             zur Registration...
                         </div>
                     }
                     else if (sec.Configuration.RegisterOrRequest == "Request")
                     {
                         <div class="fw-bold border hover pointer rounded-2 p-3 my-2 pe-5"
-                             @onclick="@( e => { nm.NavigateTo("/Security/RequestAccess", false); })">
+                             @onclick="@( e => { nm.NavigateTo("/Secure/RequestAccess", false); })">
                             Zugang beantragen...
                         </div>
                     }

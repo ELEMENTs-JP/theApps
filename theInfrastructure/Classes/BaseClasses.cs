@@ -9,6 +9,9 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace theInfrastructure
 {
+
+  
+
     public class DTO : IDTO
     {
         public Guid GUID { get; set; } = Guid.Empty;
@@ -32,7 +35,9 @@ namespace theInfrastructure
             get
             {
                 string searchPattern = propertyName ?? string.Empty;
-                ItemProperty prop = Properties.Find(p => p?.Property != null && p.Property.Contains(searchPattern, StringComparison.OrdinalIgnoreCase)) ?? ItemProperty.Empty(searchPattern);
+
+                // TODO: INFO: Equals anstatt Contains bzgl. exakter Suche 
+                ItemProperty prop = Properties.Find(p => p?.Property != null && p.Property.Equals(searchPattern, StringComparison.OrdinalIgnoreCase)) ?? ItemProperty.Empty(searchPattern);
                 return prop.Value;
             }
             set

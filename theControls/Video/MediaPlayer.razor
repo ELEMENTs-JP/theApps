@@ -2,7 +2,7 @@
 
 @if (!string.IsNullOrWhiteSpace(_embedUrl))
 {
-    <div class="ratio ratio-16x9 rounded overflow-hidden bg-surface-secondary @CSS" @ref="_containerRef">
+    <div class="ratio ratio-16x9 overflow-hidden bg-surface-secondary @CSS" @ref="_containerRef">
         <iframe src="@_embedUrl"
                 title="@Title"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

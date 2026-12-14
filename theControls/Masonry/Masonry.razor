@@ -1,8 +1,8 @@
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Web
 
-<div class="masonry-grid @CssClass"
-     style="--masonry-columns: @Columns; --masonry-col-gap: @HorizontalGap; --masonry-row-gap: @VerticalGap;"
+<div class="masonry-grid @CSS"
+     style="--masonry-columns: @Columns; --masonry-col-gap: @HorizontalGap; --masonry-row-gap: @VerticalGap; @Style"
      data-component="@ComponentName"
      data-namespace="@ComponentNamespace">
     @ChildContent
@@ -25,7 +25,10 @@
     public string? RowGap { get; set; }
 
     [Parameter]
-    public string? CssClass { get; set; }
+    public string? CSS { get; set; }
+
+    [Parameter]
+    public string? Style { get; set; }
 
     private string HorizontalGap => !string.IsNullOrWhiteSpace(ColumnGap)
         ? ColumnGap

@@ -16,8 +16,8 @@ namespace theApp
         {
             // nLog 
             var logger = LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
-            logger.Debug("Anwendung wird gestartet");
-            logger.Error("Testweiser Fehler produziert");
+            //logger.Debug("Anwendung wird gestartet");
+            //logger.Error("Testweiser Fehler produziert");
 
             try
             {
@@ -38,11 +38,16 @@ namespace theApp
                 // Registrierung des eigenen Passwort-/Geheimdienstes 
                 builder.Services.AddScoped<MasterKeyService>();
 
+                var isDetailedErrorEnvironment =
+                        builder.Environment.IsDevelopment() ||
+                        builder.Environment.IsEnvironment("LocalIIS");
+
                 // Add services to the container.
                 builder.Services.AddRazorComponents()
                           .AddInteractiveServerComponents(options =>
                           {
-                              options.DetailedErrors = true;
+                                options.DetailedErrors = isDetailedErrorEnvironment;
+                             
                           });
 
                 builder.Services.AddServerSideBlazor()
@@ -54,10 +59,8 @@ namespace theApp
                     .AddCircuitOptions(options =>
                     {
                             // Detail Informatiopnen bei rekursiven Fehlern 
-                        if (builder.Environment.IsDevelopment()) //Only add details when debugging.
-                        {
-                            options.DetailedErrors = true;
-                        }
+                            options.DetailedErrors = isDetailedErrorEnvironment;
+                        
                     });
 
                 // Controllers für Security API 

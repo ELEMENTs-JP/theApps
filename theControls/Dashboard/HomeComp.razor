@@ -1,0 +1,30 @@
+﻿@using theControls.News
+
+<TabsFrame Orientation="Orientation.Center" FrameCSS="w-100" BackgroundCSS="">
+    <HeaderContent>
+        <TabsItem ID="@( ID + "1")" Title="Business" IsActive="true" Layout="TabsLayout.Buttons" />
+        <TabsItem ID="@( ID + "2")" Title="News" Layout="TabsLayout.Buttons" />
+        <TabsItem ID="@( ID + "3")" Title="Personal" Layout="TabsLayout.Buttons" />
+    </HeaderContent>
+
+    <ChildContent>
+        <TabsPanel ID="@( ID + "1")" IsActive="true">
+            <CompanyDashboard />
+            <MissionControl CSS="bg-surface rounded-2 p-2" />
+
+        </TabsPanel>
+        <TabsPanel ID="@( ID + "2")">
+
+            <NewsRssReader />
+
+        </TabsPanel>
+        <TabsPanel ID="@( ID + "3")">
+
+            @*        <PersonalDashboard /> *@
+
+        </TabsPanel>
+    </ChildContent>
+</TabsFrame>
+@code {
+    private string ID = "" + Guid.NewGuid();
+}

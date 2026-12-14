@@ -13,7 +13,11 @@ namespace theInfrastructure
 
 
 
-
+    public class ItemModel
+    {
+        public string Text { get; set; } = "";
+        public bool IsChecked { get; set; }
+    }
 
     // Link 
     public record LinkMetadata(string Title, string Description, Uri ResolvedUri);
