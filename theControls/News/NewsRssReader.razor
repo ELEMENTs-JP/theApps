@@ -1,24 +1,31 @@
 ﻿@using System.Xml.Linq
 @using System.Globalization
+@using System.Text.RegularExpressions;
 @using theControls.Masonry
+
 @inherits BaseCtl
 @inject IHttpClientFactory HttpClientFactory
 @implements IWidget
 
 <div class="container bg-surface rounded-2 p-3">
     <div class="d-flex justify-content-end align-items-center border-bottom py-1">
+        
+        <div class="me-auto">
+        <h1 class="h1">Nachrichten</h1>
+        </div>
+        
         <div class="hover pointer rounded p-1 px-2"
              @onclick="LoadAllFeeds" disabled="@isLoading">
             <i class="bi bi-arrow-clockwise px-1"></i> aktualisieren...
         </div>
 
-        <ModalForm Title="Konfigurieren" 
-            Mode="ModalRenderMode.Modal" 
-            ButtonText="Konfigurieren" ShowTitleInButton="false">
-        <ChildContent>
-            <EditFields Fields="@Fields" Context="@Context" />
-        </ChildContent>
-    </ModalForm>
+        <ModalForm Title="Konfigurieren"
+                   Mode="ModalRenderMode.Modal"
+                   ButtonText="Konfigurieren" ShowTitleInButton="false">
+            <ChildContent>
+                <EditFields Fields="@Fields" Context="@Context" />
+            </ChildContent>
+        </ModalForm>
     </div>
     @if (isLoading)
     {
@@ -28,10 +35,7 @@
         </div>
     }
 
-    <div class="border-bottom py-2 my-3">
-        <h1 class="h1">Wichtige Nachrichten</h1>
-    </div>
-
+    
     <Masonry Columns="3" Gap="0.75rem 0.15rem"
              CSS="my-3 overflow-y-auto mb-5"
              Style="max-height:16.35rem !important;">
@@ -111,15 +115,13 @@
     {
         selectedTheme = Helper.Themes.First();
 
-        // Fields 
+        // Fields
         Fields = await ItemType.GetFields("NewConfig");
 
-        // Context 
+        // Context
         Context = new QueryContext(sql, sec);
         Context.ItemType = ItemType;
         await Context.Load(sec.User.GUID.ToString());
-
-
     }
 
     protected override async Task OnParametersSetAsync()
@@ -205,75 +207,92 @@
             }
         }
 
-        // Filter 
+        // Filter
         ApplyFilter();
 
-        // Wichtige 
+        // Wichtige
         topArticle = FilterTopNews(allDownloadedItems, ImportantNewsPhrases);
 
-        // Loading End 
+        // Loading End
         isLoading = false;
     }
   
-    public List<RssItem> FilterTopNews(List<RssItem> allDownloadedItems, List<ItemModel> importantNewsPhrases)
-    {
-        var phrases = importantNewsPhrases
-            .Select(p => p.Text?.Trim())
-            .Where(t => !string.IsNullOrWhiteSpace(t))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
+ 
 
-        if (allDownloadedItems.Count == 0 || phrases.Count == 0)
-            return [];
+ 
 
-        var now = DateTime.UtcNow;
 
-        return allDownloadedItems
-            .Select(item =>
+
+public List<RssItem> FilterTopNews(List<RssItem> allDownloadedItems, List<ItemModel> importantNewsPhrases)
+{
+    var phrases = importantNewsPhrases
+        .Select(p => p.Text?.Trim())
+        .Where(t => !string.IsNullOrWhiteSpace(t))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Select(p => new
+        {
+            Text = p!,
+            Regex = BuildWholePhraseRegex(p!)
+        })
+        .ToList();
+
+    if (allDownloadedItems.Count == 0 || phrases.Count == 0)
+        return [];
+
+    var now = DateTime.UtcNow;
+
+    return allDownloadedItems
+        .Select(item =>
+        {
+            var title = item.Title ?? "";
+            var desc = item.Description ?? "";
+
+            int titleHits = 0;
+            int descHits = 0;
+            int distinctPhraseHits = 0;
+
+            foreach (var phrase in phrases)
             {
-                var title = item.Title ?? "";
-                var desc = item.Description ?? "";
-                var combined = $"{title} {desc}";
+                int tHits = phrase.Regex.Matches(title).Count;
+                int dHits = phrase.Regex.Matches(desc).Count;
 
-                // Stufe 1: Anzahl der Treffer (Titel zählt doppelt)
-                int titleHits = phrases.Sum(p => CountHits(title, p));
-                int descHits = phrases.Sum(p => CountHits(desc, p));
-                int hitScore = (titleHits * 2) + descHits;
-
-                if (hitScore == 0)
-                    return (Item: item, Score: -1);
-
-                // Stufe 2: Anzahl unterschiedlicher Phrasen im Artikel (Breite der Abdeckung)
-                int distinctPhraseHits = phrases.Count(p => combined.Contains(p, StringComparison.OrdinalIgnoreCase));
-
-                // Stufe 3: Aktualität (je neuer, desto mehr Punkte, max. 30)
-                var pubUtc = item.PublishDate.Kind == DateTimeKind.Utc
-                    ? item.PublishDate
-                    : item.PublishDate.ToUniversalTime();
-                double hoursOld = Math.Max(0, (now - pubUtc).TotalHours);
-                int freshnessScore = Math.Max(0, 30 - (int)(hoursOld / 2));
-
-                int score = (hitScore * 100) + (distinctPhraseHits * 25) + freshnessScore;
-                return (Item: item, Score: score);
-
-                static int CountHits(string text, string phrase)
+                if (tHits > 0 || dHits > 0)
                 {
-                    int count = 0, index = 0;
-                    while ((index = text.IndexOf(phrase, index, StringComparison.OrdinalIgnoreCase)) != -1)
-                    {
-                        count++;
-                        index += phrase.Length;
-                    }
-                    return count;
+                    titleHits += tHits;
+                    descHits += dHits;
+                    distinctPhraseHits++;
                 }
-            })
-            .Where(x => x.Score >= 0)
-            .OrderByDescending(x => x.Score)
-            .ThenByDescending(x => x.Item.PublishDate)
-            .Take(9)
-            .Select(x => x.Item)
-            .ToList();
+            }
+
+            int hitScore = (titleHits * 2) + descHits;
+            if (hitScore == 0)
+                return (Item: item, Score: -1);
+
+            var pubUtc = item.PublishDate.Kind == DateTimeKind.Utc
+                ? item.PublishDate
+                : item.PublishDate.ToUniversalTime();
+            double hoursOld = Math.Max(0, (now - pubUtc).TotalHours);
+            int freshnessScore = Math.Max(0, 30 - (int)(hoursOld / 2));
+
+            int score = (hitScore * 100) + (distinctPhraseHits * 25) + freshnessScore;
+            return (Item: item, Score: score);
+        })
+        .Where(x => x.Score >= 0)
+        .OrderByDescending(x => x.Score)
+        .ThenByDescending(x => x.Item.PublishDate)
+        .Take(9)
+        .Select(x => x.Item)
+        .ToList();
+
+    static Regex BuildWholePhraseRegex(string phrase)
+    {
+        var escaped = Regex.Escape(phrase);
+        var pattern = $@"(?<![\p{{L}}\p{{M}}\p{{N}}_]){escaped}(?![\p{{L}}\p{{M}}\p{{N}}_])";
+        return new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled);
     }
+}
+
+
 
     private void ApplyFilter()
     {
