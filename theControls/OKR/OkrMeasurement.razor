@@ -14,7 +14,7 @@
 
     </div>
 
-    @if (Messart == "Start / Ziel")
+ @*    @if (Messart == "Start / Ziel")
     {
         <div class="col-3 p-1">
             <TextBox @key="@( "txtInit-" + Id)" Label="Start (von)" 
@@ -35,8 +35,8 @@
                      ValueChanged="@(async e =>{ SaveValue("Einheit", e, e);  })">
             </TextBox>
         </div>
-    }
-    else if (Messart == "Grenzwert")
+    } *@
+    @if (Messart == "Grenzwert")
     {
         <div class="col-3 p-1">
             <DropDown @key="@( "ddlGwTyp-" + Id)" Label="Typ"
@@ -59,7 +59,7 @@
         </div>
     
     }
-    else if (Messart == "Offen / Erledigt")
+    @if (Messart == "Offen / Erledigt")
     {
         <div class="col-9 p-1">
             <CheckBox @key="@( "chkOpenDone-" + Id)"
@@ -70,7 +70,7 @@
         </div>
        
     }
-    else if (Messart == "Ergebnis")
+    @if (Messart == "Ergebnis")
     {
         <div class="col-9 p-1">
             <TextArea @key="@( "txtResult-" + Id)" Label="Ergebnis" Placeholder="ein beschriebenes Ergbnis"
@@ -78,7 +78,7 @@
             </TextArea>
         </div>
     }
-    else if(Messart == "Wert")
+    @if(Messart == "Wert")
     {
         <div class="col-9 p-1">
             <TextBox @key="@( "txtWert-" + Id)" Label="Wert" Placeholder="ein spezifischwer Wert"
@@ -169,7 +169,7 @@
     private string Messart { get; set; } = string.Empty;
     private List<IDTO> Items { get; set; } = new List<IDTO>()
     {
-        new DTO() { ID = "StartZiel", Title = "Start / Ziel", Content = "Wertebereich (von / bis)" },
+        // new DTO() { ID = "StartZiel", Title = "Start / Ziel", Content = "Wertebereich (von / bis)" },
         new DTO() { ID = "Grenzwert", Title = "Grenzwert", Content = "" },
         new DTO() { ID = "TrueFalse", Title = "Offen / Erledigt", Content = "Offen oder erledigt" },
         new DTO() { ID = "Ergebnis", Title = "Ergebnis", Content = "Ein umschriebenes Ergebnis" },

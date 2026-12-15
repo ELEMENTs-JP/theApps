@@ -64,44 +64,7 @@ namespace theInfrastructure
                 CSS = "col-12"
             });
 
-            fields.Add(new Field()
-            {
-                Column = "Typ",
-                Title = "Typ",
-                Typ = FieldTyp.DropDown,
-                CSS = "col-12 col-lg-4",
-                Items = new List<string>() { "Prozentual", "Numerisch", "Binär", "Ergebnis" },
-                OnDisplay = new FieldDisplay(true, false, false, false),
-                Description = "Definiert die Art des Key Result.",
-            });
-
-            fields.Add(new Field()
-            {
-                Column = "Kennzahl",
-                Title = "Kennzahl",
-                Typ = FieldTyp.Text,
-                CSS = "col-12 col-lg-4",
-                Description = "Allg. Bezeichnung der Kennzahl",
-                OnDisplay = new FieldDisplay(true, false, false, false),
-            });
-
-            fields.Add(new Field()
-            {
-                Column = "Value",
-                Title = "Wert",
-                Typ = FieldTyp.Text,
-                CSS = "col-12 col-lg-4",
-                Description = "Festlegung des Zielwertes.",
-                OnDisplay = new FieldDisplay(true, false, false, false),
-            });
-
-            fields.Add(new Field()
-            {
-                Column = "-",
-                Title = "Key Result",
-                Typ = FieldTyp.HR,
-                CSS = "col-12"
-            });
+          
 
             fields.Add(new Field()
             {

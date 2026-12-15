@@ -1,24 +1,7 @@
 ﻿@if (Item != null)
 {
 
-    @if (Messart == "Start / Ziel")
-    {
-        <div class="d-flex border rounded-1 p-05 bg-surface-secondary overflow-hidden">
-            <div class="flex-fill p-05">
-                <i class="bi bi-calendar-week ms-1"></i>
-            </div>
-            <div class="flex-fill p-05">
-                @Item["Init"].ToSecureString()
-            </div>
-            <div class="flex-fill p-05">
-                @Item["Final"].ToSecureString()
-            </div>
-            <div class="flex-fill p-05">
-                @Item["Einheit"].ToSecureString()
-            </div>
-        </div>
-    }
-    else if (Messart == "Grenzwert")
+    @if (Messart == "Grenzwert")
     {
         <div class="d-flex border rounded-1 p-05 bg-surface-secondary overflow-hidden">
             <div class="flex-fill p-05">
