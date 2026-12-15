@@ -1,0 +1,43 @@
+﻿@if (Item != null)
+{
+    <span class="text-center border rounded-1 p-05 px-2 @GetBackgroundClass()">
+        @Weight
+    </span>
+}
+
+@code {
+
+    [Parameter]
+    public IDTO Item { get; set; }
+
+    [Parameter]
+    public IField Field { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        Weight = Item[Field.Column].ToSecureString();
+    }
+
+    private string Weight { get; set; } = string.Empty;
+
+    private string GetBackgroundClass()
+    {
+        if (!int.TryParse(Weight, out int value))
+        {
+            return "bg-surface-secondary";
+        }
+
+        return value switch
+        {
+            1 => "bg-secondary",
+            2 => "bg-info",
+            3 => "bg-success",
+            4 => "bg-warning",
+            5 => "bg-danger",
+            _ => "bg-surface-secondary"
+        };
+    }
+
+}

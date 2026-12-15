@@ -28,6 +28,10 @@
     {
         <KeyResultBox Item="@Item" />
     }
+    else if (Field.Typ == FieldTyp.Gewichtung)
+    {
+        <GewichtungBox Item="@Item" Field="@Field"  />
+    }
     else if (Field.Typ == FieldTyp.Color)
     {
         <div class="rounded-2" style="@( "border: 2px solid #fff; width:15px; height:15px; background-color:" + Item["Farbe"] + " !important;" )"></div>
