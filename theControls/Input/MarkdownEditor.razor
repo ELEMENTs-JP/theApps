@@ -8,8 +8,8 @@
 @if (IsEditing)
 {
     @* @onblur= "StopEdit" *@
-    <div class="position-relative overlay-container">
-        <textarea @ref="_textarea" rows="12"
+    <div class="position-relative overlay-container" >
+        <textarea @ref="_textarea" rows="9" 
                   class="@( (IsEditable ? " editbox inputBox " : " viewbox no-select ")) @CssClass @(Overlay != null ? "pe-6" : "")"
                   value="@Value"
                   @oninput="HandleInput"></textarea>
@@ -25,7 +25,7 @@
 }
 else
 {
-    <div class="hover rounded-1 viewbox no-select"
+    <div class="hover rounded-1 viewbox no-select" style="min-height:3.5rem;"
          @onclick="StartEdit">
         @((MarkupString)Markdown.ToHtml(Value ?? string.Empty))
     </div>

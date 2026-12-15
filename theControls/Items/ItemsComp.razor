@@ -41,6 +41,7 @@
             </Related>
             <Content>
                 <DataTable ItemType="@this.ItemType" Matchcode="@Context.Filter.Matchcode" Items="@Context.Items"
+                           CSS="content-height"
                             OnDelete="@( async e => { await ItemDelete(e); })"
                             OnDisconnect="@( async e => { await Context.Search(); })"
                            OnSort="@( async e => { await Context.Search(); } )">

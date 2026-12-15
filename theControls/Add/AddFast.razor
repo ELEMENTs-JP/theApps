@@ -58,7 +58,7 @@
                    ValueChanged="@(e => { Title = e.Value?.ToString() ?? string.Empty; })"
                    KeyPressed="HandleKeyDown" /> *@
 
-            <input id="@ID" class="@( ControlCSS + " " )" type="text" value="@Title"
+            <input id="@ID" class="@( ControlCSS + " " )" style="min-width:15rem;" type="text" value="@Title"
                    placeholder="@loc.GetLabel("hinzufügen...", "add...")"
                    @oninput="@(  e => { Title = e.Value?.ToString() ?? string.Empty; })"
                    @onkeydown="HandleKeyDown" />

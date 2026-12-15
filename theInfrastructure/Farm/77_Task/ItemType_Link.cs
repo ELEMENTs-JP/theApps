@@ -29,9 +29,19 @@ namespace theInfrastructure
                 Title = "Information", 
                 Typ = FieldTyp.TextArea, 
                 Column = "Information", 
-                CSS = " col-12 col-md-6 col-lg-12 ", 
+                CSS = " col-12 col-md-6 col-lg-8 ", 
                 OnDisplay = new FieldDisplay(true, true, false, false),
                 OnDevice = DeviceDisplay.Desktop 
+            });
+
+            Fields.Add(new Field()
+            {
+                Title = "Datum",
+                Typ = FieldTyp.Date,
+                Column = "Datum",
+                CSS = " col-12 col-md-6 col-lg-4 ",
+                OnDisplay = new FieldDisplay(true, true, false, false),
+                OnDevice = DeviceDisplay.Desktop
             });
 
             return Fields;

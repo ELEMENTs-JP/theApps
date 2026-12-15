@@ -123,14 +123,50 @@ namespace theInfrastructure
                 });
             }
 
+            if (typ == DefaultFieldTypes.Video)
+            {
+                Fields.Add(new Field() { Title = "Zuordnung", Typ = FieldTyp.HR });
+                Fields.Add(new Field()
+                {
+                    Title = "Typ",
+                    Typ = FieldTyp.DropDown,
+                    Column = "Typ",
+                    Items = new List<string>() { "Film", "Serie", "Dokumentation",
+                                "Reportage", "Tutorial", "Podcast", "Livestream",
+                                "Kurzfilm", "Musikvideo",  },
+                    CSS = " col-12 col-md-6 col-lg-6 ",
+                    OnDevice = DeviceDisplay.Desktop
+                });
+                Fields.Add(new Field()
+                {
+                    Title = "Kategorie",
+                    Typ = FieldTyp.DropDown,
+                    Column = "Kategorie",
+                    Items = new List<string>() { "Action", "Comedy", "Drama", "Horror",
+                            "Sci-Fi", "Thriller", "Fantasy", "Abenteuer", "Krimi", "Mystery",
+                            "Animation", "Familie", "Romantik", "Western", "Kriegsfilm",
+                            "Historie", "Biografie" },
+                    CSS = " col-12 col-md-6 col-lg-6 ",
+                    OnDevice = DeviceDisplay.Desktop
+                });
+            }
+
             if (typ == DefaultFieldTypes.File)
             {
                 
                 Fields.Add(new Field() { Title = "Datei", Typ = FieldTyp.HR });
-                Fields.Add(new Field() { Title = "Pfad", Typ = FieldTyp.TextBlock, 
-                    Column = "FullFilePath",  CSS = " col-12 col-md-8 col-lg-9 ", 
+
+                Fields.Add(new Field() 
+                { 
+                    Title = "Datei / Pfad", 
+                    Typ = FieldTyp.TextBlock, 
+                    Formatierung = TextFormat.FileName,
+                    Column = "FullFilePath",  
+                    CSS = " col-12 col-md-8 col-lg-9 ", 
                     OnDisplay = new FieldDisplay(true, true, false,false),
-                    OnDevice = DeviceDisplay.Desktop });
+                    OnDevice = DeviceDisplay.Desktop 
+                });
+                
                 Fields.Add(new Field() { Title = "Erweiterung", Typ = FieldTyp.TextBlock, 
                     Column = "FileExtension",  CSS = " col-12 col-md-4 col-lg-3 ", OnDevice = DeviceDisplay.Desktop });
 

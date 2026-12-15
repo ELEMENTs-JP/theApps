@@ -40,6 +40,7 @@ namespace theInfrastructure
                 Title = "Erwartete Ergebnis",
                 Typ = FieldTyp.TextArea,
                 CSS = "col-12 col-lg-8",
+                OnDisplay = new FieldDisplay(true, true, false, false),
                 Description = "Wie sieht das erwartete Ergebnis dieses Ziels aus?",
             });
 
@@ -70,6 +71,7 @@ namespace theInfrastructure
                 Typ = FieldTyp.DropDown,
                 CSS = "col-12 col-lg-4",
                 Items = new List<string>() { "Prozentual", "Numerisch", "Binär", "Ergebnis" },
+                OnDisplay = new FieldDisplay(true, false, false, false),
                 Description = "Definiert die Art des Key Result.",
             });
 
@@ -80,7 +82,7 @@ namespace theInfrastructure
                 Typ = FieldTyp.Text,
                 CSS = "col-12 col-lg-4",
                 Description = "Allg. Bezeichnung der Kennzahl",
-                OnDisplay = new FieldDisplay(true, false, true, false),
+                OnDisplay = new FieldDisplay(true, false, false, false),
             });
 
             fields.Add(new Field()
@@ -90,7 +92,7 @@ namespace theInfrastructure
                 Typ = FieldTyp.Text,
                 CSS = "col-12 col-lg-4",
                 Description = "Festlegung des Zielwertes.",
-                OnDisplay = new FieldDisplay(true, false, true, false),
+                OnDisplay = new FieldDisplay(true, false, false, false),
             });
 
             fields.Add(new Field()
@@ -103,12 +105,12 @@ namespace theInfrastructure
 
             fields.Add(new Field()
             {
-                Column = "KR",
-                Title = "KR",
+                Column = "-KR-",
+                Title = "Key Result",
                 Typ = FieldTyp.KeyResult,
                 CSS = "col-12",
                 Description = "Key Result",
-                OnDisplay = new FieldDisplay(true, false, false, false),
+                OnDisplay = new FieldDisplay(true, false, true, false),
             });
 
             fields.Add(new Field()
@@ -125,6 +127,7 @@ namespace theInfrastructure
                 Title = "Start",
                 Typ = FieldTyp.Date,
                 CSS = "col-12 col-lg-4",
+                OnDisplay = new FieldDisplay(true, true, false, false),
                 Description = "Beginn der Umsetzung",
             });
 
@@ -134,6 +137,7 @@ namespace theInfrastructure
                 Title = "Ziel",
                 Typ = FieldTyp.Date,
                 CSS = "col-12 col-lg-4",
+                OnDisplay = new FieldDisplay(true, true, false, false),
                 Description = "Ende der Umsetzung",
             });
 

@@ -67,6 +67,8 @@ namespace theInfrastructure
         Integer = 22,
         Decimal = 23,
         Datum = 24,
+
+        FileName = 31,
     }
     public enum RelevantPropertyType
     {
@@ -253,6 +255,7 @@ namespace theInfrastructure
         Checklist = 5,
         Reminder = 6,
             Music = 7,
+            Video = 8,
     }
     public enum DeviceDisplay
     { 

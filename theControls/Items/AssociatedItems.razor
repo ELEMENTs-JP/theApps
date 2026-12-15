@@ -52,13 +52,13 @@
 
         </Content>
         <Bottom>
-            <div class="d-flex align-items-center gap-1">
-
-                @if (ItemType != null && ItemType.RelatedItemTypes.Count() >= 1)
+            <div class="d-flex align-items-center justify-content-between gap-2">
+                @if (ItemType != null && ItemType.RelatedItemTypes.Any())
                 {
-                    <div class="flex-grow-1 pe-2">
-                        <AddFast RelatedItem="@this.Item" Association="@this.Association" 
-                                    ItemTypes="@this.ItemType.RelatedItemTypes.ToItemTypes(appService)" />
+                    <div>
+                        <AddFast RelatedItem="@this.Item"
+                                 Association="@this.Association"
+                                 ItemTypes="@this.ItemType.RelatedItemTypes.ToItemTypes(appService)" />
                     </div>
                 }
 

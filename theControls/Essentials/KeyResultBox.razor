@@ -1,0 +1,83 @@
+﻿@if (Item != null)
+{
+
+    @if (Messart == "Start / Ziel")
+    {
+        <div class="d-flex border rounded-1 p-05 bg-surface-secondary overflow-hidden">
+            <div class="flex-fill p-05">
+                <i class="bi bi-calendar-week ms-1"></i>
+            </div>
+            <div class="flex-fill p-05">
+                @Item["Init"].ToSecureString()
+            </div>
+            <div class="flex-fill p-05">
+                @Item["Final"].ToSecureString()
+            </div>
+            <div class="flex-fill p-05">
+                @Item["Einheit"].ToSecureString()
+            </div>
+        </div>
+    }
+    else if (Messart == "Grenzwert")
+    {
+        <div class="d-flex border rounded-1 p-05 bg-surface-secondary overflow-hidden">
+            <div class="flex-fill p-05">
+                <i class="bi bi-arrow-bar-left ms-1"></i>
+            </div>
+            <div class="flex-fill p-05">
+                @Item["GrenzWertTyp"].ToSecureString()
+            </div>
+            <div class="flex-fill p-05">
+                @Item["Grenzwert"].ToSecureString()
+            </div>
+            <div class="flex-fill p-05">
+                @Item["Einheit"].ToSecureString()
+            </div>
+        </div>
+         
+    }
+    else if (Messart == "Offen / Erledigt")
+    {
+        <div class="d-flex border rounded-1 p-05 bg-surface-secondary overflow-hidden">
+
+            <div class="flex-fill p-05">
+                <i class="bi bi-check-square ms-1"></i>
+            </div>
+            <div class="flex-fill p-05">
+                @Item["OpenDone"].ToSecureString()
+            </div>
+        </div>
+       
+    }
+    else if (Messart == "Ergebnis")
+    {
+        <div class="row g-0 border rounded-1 p-05 bg-surface-secondary">
+            <div class="col-auto p-05">
+                <i class="bi bi-text-left ms-1"></i>
+            </div>
+            <div class="col-auto p-05">
+                @Item["Result"].ToSecureString()
+            </div>
+        </div>
+    }
+    else if (Messart == "Wert")
+    {
+        <div class="row g-0 border rounded-1 p-05 bg-surface-secondary">
+            <div class="col-auto p-05">
+                <i class="bi bi-123 ms-1"></i>
+            </div>
+            <div class="col-auto p-05">
+                @Item["Wert"].ToSecureString()
+            </div>
+        </div>
+    }
+}
+
+@code {
+
+    [Parameter]
+    public IDTO Item { get; set; }
+
+    private string Messart => Item["Messart"].ToSecureString();
+
+}

@@ -50,7 +50,8 @@
 
                 @if (this.ItemType.Typ == ItemTypeTyp.Audio)
                 {
-                    <DataTable ItemType="@this.ItemType" Matchcode="@Context.Filter.Matchcode" Items="@Context.Items"
+                    <DataTable ItemType="@this.ItemType" CSS="content-height" 
+                                Matchcode="@Context.Filter.Matchcode" Items="@Context.Items"
                                OnSort="@( async e => { await Context.Search(); } )">
                     </DataTable>
                 }

@@ -78,7 +78,6 @@ namespace theDatabase
         }
 
         // CTR 
-
         public SqlDbService()
         {
           

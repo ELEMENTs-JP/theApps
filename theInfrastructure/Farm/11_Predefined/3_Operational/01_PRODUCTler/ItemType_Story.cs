@@ -21,22 +21,30 @@ namespace theInfrastructure
                 this.Order = 11;
                 this.InSubNavigation = false;
                 this.Line = true;
+
+                // Related ItemTypes for Search 
+                RelatedItemTypes = new() { new() { ItemType = "Product" }, new() { ItemType = "Feature" } };
             }
             else if (Typ == StoryTyp.UserStory)
             {
                 this.Order = 12;
                 this.Title = "User Story";
+
+                // Related ItemTypes for Search 
+                RelatedItemTypes = new() { new() { ItemType = "Feature" }, new() { ItemType = "Epic" } };
             }
             else if (Typ == StoryTyp.Bug)
             {
                 this.Order = 13;
+
+                // Related ItemTypes for Search 
+                RelatedItemTypes = new() { new() { ItemType = "Product" }, new() { ItemType = "Feature" }, new() { ItemType = "UserStory" } };
             }
 
             Description = "";
             this.HtmlIcon = "";
 
-            // Related ItemTypes for Search 
-            RelatedItemTypes = new() { new() { ItemType = "Product" }, new() { ItemType = "Feature" } };
+
         }
 
         // Views 

@@ -984,6 +984,13 @@ namespace theInfrastructure
                     {
                         return input.ToDecimalFormat() + " MB";
                     }
+                    case TextFormat.FileName:
+                    {
+                        if (string.IsNullOrEmpty(input))
+                            return string.Empty;
+
+                        return Path.GetFileName(input);
+                    }
                 default:
                     {
                         break;

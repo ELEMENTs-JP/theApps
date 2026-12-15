@@ -6,6 +6,8 @@
     --tsp-menu-height: 2.5rem;
     --tsp-user-profile-height: 12.5rem;
     --tsp-hierarchiy-content-spacer-height: 9.0rem;
+    --tsp-content-height-spacer: 16.85rem;
+    --content-max-height: calc(100vh - var(--tsp-header-height) - var(--tsp-footer-height) - var(--tsp-menu-height) - var(--tsp-content-height-spacer));
     --tsp-scrollbar-size: 4px;
     --tsp-scrollbar-radius: 4px;
     --tsp-hover-light: #33333311;
@@ -105,7 +107,11 @@ textarea:disabled {
 }
 
 
-
+.content-height {
+    max-height: var(--content-max-height);
+    min-height:21rem;
+    overflow-y:auto;
+}
 
 .pastday {
     border-left: 3px solid #eeeeee33 !important;

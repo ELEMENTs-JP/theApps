@@ -20,12 +20,16 @@ namespace theInfrastructure
         {
             // Fields 
             List<IField> Fields = new List<IField>();
-     // Description 
+
+            // Description 
             Fields.AddRange(Field.DefaultFields(DefaultFieldTypes.Description));
+
+
+            // Video 
+            Fields.AddRange(Field.DefaultFields(DefaultFieldTypes.Video));
+
             // Files 
             Fields.AddRange(Field.DefaultFields(DefaultFieldTypes.File));
-
-       
 
             return Fields;
         }

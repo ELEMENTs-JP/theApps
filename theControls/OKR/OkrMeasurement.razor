@@ -39,6 +39,12 @@
     else if (Messart == "Grenzwert")
     {
         <div class="col-3 p-1">
+            <DropDown @key="@( "ddlGwTyp-" + Id)" Label="Typ"
+                      Items="@GrenzWertTypen"
+                      Value="@Context.Item["GrenzWertTyp"].ToSecureString()"
+                      ValueChanged="@(async e =>{ SaveValue("GrenzWertTyp", e, e);  })" />
+        </div>
+        <div class="col-3 p-1">
             <TextBox @key="@( "txtGrenzwert-" + Id)" Label="Grenzwert"
                      Value="@Context.Item["Grenzwert"]"
                      ValueChanged="@(async e =>{ SaveValue("Grenzwert", e, e);  })">
@@ -51,12 +57,7 @@
                      ValueChanged="@(async e =>{ SaveValue("Einheit", e, e);  })">
             </TextBox>
         </div>
-        <div class="col-3 p-1">
-            <DropDown @key="@( "ddlGwTyp-" + Id)" Label="Typ" 
-                        Items="@GrenzWertTypen" 
-                        Value="@Context.Item["GrenzWertTyp"].ToSecureString()"
-                        ValueChanged="@(async e =>{ SaveValue("GrenzWertTyp", e, e);  })"  />
-        </div>
+    
     }
     else if (Messart == "Offen / Erledigt")
     {
