@@ -1,12 +1,12 @@
-﻿@using theControls.Viewer
+﻿@using theControls.KI
+@using theControls.Viewer
 @inject IJSRuntime JS
 
-<div class="row g-0 p-2 border-bottom align-items-center hover pointer"  style="min-height:5.2rem;"
-          >
+<div class="row g-0 p-2 border-bottom align-items-center hover pointer" style="min-height:5.2rem;">
     @if (!string.IsNullOrWhiteSpace(Item.ImageUrl))
     {
-        <div class="col-auto me-3" style="width: 90px;" 
-            onclick="window.open('@Item.Link', '_blank', 'noopener,noreferrer'); return false;">
+        <div class="col-auto me-3" style="width: 90px;"
+             onclick="window.open('@Item.Link', '_blank', 'noopener,noreferrer'); return false;">
             <div class="ratio ratio-4x3">
                 <img src="@Item.ImageUrl"
                      class="rounded object-fit-cover"
@@ -24,12 +24,16 @@
         <h4 class="mb-1 fw-bold text-primary text-truncate">@Item.Title</h4>
         <p class="mb-0 small text-muted text-truncate">@Item.Description</p>
     </div>
-    <div class="col-auto px-2">
-        <ModalForm ButtonText="" ButtonIcon="<i class='bi bi-filetype-html'></i>">
-            <HtmlArticleViewer Url="@Item.Link" />
-        </ModalForm>
+    @if (ShowKI)
+    {
+        <div class="col-auto px-2">
+            <ModalForm Title="Zusammenfassung" ShowTitleInButton="false"
+                       ButtonText="" ButtonIcon="<i class='bi bi-stars'></i>">
+                <WebsiteSummary Url="@Item.Link" NewsItem="@Item" />
+            </ModalForm>
 
-    </div>
+        </div>
+    }
 </div>
 
 @code {
@@ -37,5 +41,6 @@
     [Parameter]
     public RssItem Item { get; set; }
 
- 
+    [Parameter]
+    public bool ShowKI { get; set; } = true;
 }

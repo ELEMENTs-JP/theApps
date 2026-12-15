@@ -131,10 +131,16 @@
                 // IQueryResult result = await sql.GetRelatedItems(Item, Field.ItemType, Field.Association);
                 // Items = result.Items;
 
-                Relations = Item[Field.Column].FromJson();
+                Relations.Clear();
+                string json = Item[Field.Column].ToSecureString();
+                if (!string.IsNullOrEmpty(json))
+                {
+                    Relations = json.FromJson();
+                }
+                isLoading = false;
             }
 
-            isLoading = false;
+        
         }
         catch (Exception ex)
         {

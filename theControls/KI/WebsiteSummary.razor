@@ -1,0 +1,237 @@
+﻿@using System.Net.Http
+@using System.Net.Http.Headers
+@using System.Text
+@using System.Text.Json
+@using System.Text.Json.Serialization
+@using System.Text.RegularExpressions
+@using theControls.News
+@inherits BaseCtl
+
+@if (appService.KIConfiguration.IsGeminiActive == true)
+{
+    @if (!string.IsNullOrWhiteSpace(Url))
+{
+    @if (NewsItem != null)
+    {
+        <NewsItem Item="@NewsItem" ShowKI="false" />
+    }
+
+    @if (string.IsNullOrEmpty(_summary))
+    {
+        <div class="btn w-100" @onclick="LoadSummaryAsync">
+            Zusammenfassung erstellen
+        </div>
+    }
+    <div class="p-2 my-2">
+        @if (_isLoading)
+        {
+            <div class="text-secondary">Zusammenfassung wird erstellt...</div>
+        }
+        else if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <div class="text-danger">@_errorMessage</div>
+        }
+        else if (!string.IsNullOrEmpty(_summary))
+        {
+            <div class="row g-0 d-flex align-items-center border-bottom py-1" title="@Url">
+                <div class="col-auto p-1">
+                    Url:
+                </div>
+                <div class="col p-1 min-w-0">
+                    <div class="small text-muted text-truncate">@Url</div>
+                </div>
+            </div>
+
+            <div class="mt-2">
+                @((MarkupString)Markdown.ToHtml(_summary ?? string.Empty))
+            </div>
+        }
+    </div>
+}
+}
+
+@code {
+    [Parameter]
+    public string Url { get; set; } = string.Empty;
+
+    [Parameter]
+    public RssItem NewsItem { get; set; }
+
+    private const string ModelId = "gemini-3.5-flash-lite";
+    private const string BaseUrl = $"https://generativelanguage.googleapis.com/v1/models/{ModelId}:generateContent";
+
+    private string ApiKey { get; set; } = string.Empty;
+
+    private string _lastUrl = string.Empty;
+    private string _lastApiKey = string.Empty;
+    private string _summary = string.Empty;
+    private string _errorMessage = string.Empty;
+    private bool _isLoading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        ApiKey = appService.KIConfiguration.GeminiApiKey.ToSecureString();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        if (string.IsNullOrWhiteSpace(Url) || string.IsNullOrWhiteSpace(ApiKey))
+        {
+            _summary = string.Empty;
+            _errorMessage = string.Empty;
+            return;
+        }
+
+        if (Url == _lastUrl && ApiKey == _lastApiKey)
+        {
+            return;
+        }
+
+        _lastUrl = Url;
+        _lastApiKey = ApiKey;
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (firstRender)
+        {
+     
+        }
+    }
+
+    private async Task LoadSummaryAsync()
+    {
+        _isLoading = true;
+        _errorMessage = string.Empty;
+        _summary = string.Empty;
+
+        try
+        {
+            using var httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Mozilla", "5.0"));
+
+            var html = await httpClient.GetStringAsync(Url);
+            var plainText = ExtractPlainTextFromHtml(html);
+
+            if (string.IsNullOrWhiteSpace(plainText))
+            {
+                _errorMessage = "Auf der Website konnte kein auswertbarer Text extrahiert werden.";
+                return;
+            }
+
+            if (plainText.Length > 30000)
+            {
+                plainText = plainText[..30000];
+            }
+
+            _summary = await RequestGeminiSummaryAsync(httpClient, Url, plainText);
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Fehler beim Laden oder Zusammenfassen: {ex.Message}";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private static string ExtractPlainTextFromHtml(string html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return string.Empty;
+        }
+
+        var withoutScripts = Regex.Replace(html, @"<script\b[^>]*>[\s\S]*?</script>", " ", RegexOptions.IgnoreCase);
+        var withoutStyles = Regex.Replace(withoutScripts, @"<style\b[^>]*>[\s\S]*?</style>", " ", RegexOptions.IgnoreCase);
+        var withoutTags = Regex.Replace(withoutStyles, @"<[^>]+>", " ");
+        var decoded = System.Net.WebUtility.HtmlDecode(withoutTags);
+        return Regex.Replace(decoded, @"\s+", " ").Trim();
+    }
+
+    private async Task<string> RequestGeminiSummaryAsync(HttpClient httpClient, string sourceUrl, string pageText)
+    {
+        var endpoint = $"{BaseUrl}?key={ApiKey}";
+        var prompt = $"Fasse den Inhalt der Website ({sourceUrl}) sachlich und präzise in einer inhaltlich faktischen Stichpunkteliste und einer beschreibenden Fassung zusammen. Gib ausschließlich die Stichpunkteliste und die Zusammenfassung aus — ohne Einleitung, ohne Vorwort, ohne Begleittext und ohne abschließende Bemerkungen.\n\nInhalt:\n{pageText}";
+
+        var requestBody = new
+        {
+            contents = new[]
+            {
+                new
+                {
+                    role = "user",
+                    parts = new[] { new { text = prompt } }
+                }
+            },
+            generationConfig = new
+            {
+                maxOutputTokens = 400,
+                temperature = 0.2
+            }
+        };
+
+        var json = JsonSerializer.Serialize(requestBody);
+        var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+        var response = await httpClient.PostAsync(endpoint, content);
+        var responseBody = await response.Content.ReadAsStringAsync();
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return $"API Fehler ({response.StatusCode}): {responseBody}";
+        }
+
+        var result = JsonSerializer.Deserialize<GeminiSummaryResponse>(responseBody);
+        var rawText = result?.Candidates?.FirstOrDefault()?.Content?.Parts?.FirstOrDefault()?.Text?.Trim();
+
+        if (string.IsNullOrWhiteSpace(rawText))
+        {
+            return "Fehler: Antwort-Struktur ungültig.";
+        }
+
+        return StripIntroLine(rawText);
+    }
+
+    private static string StripIntroLine(string text)
+    {
+        var lines = text.Split('\n');
+        if (lines.Length > 1 && lines[0].TrimEnd().EndsWith(":"))
+        {
+            return string.Join('\n', lines.Skip(1)).TrimStart();
+        }
+
+        return text;
+    }
+
+    private sealed class GeminiSummaryResponse
+    {
+        [JsonPropertyName("candidates")]
+        public List<SummaryCandidate>? Candidates { get; set; }
+    }
+
+    private sealed class SummaryCandidate
+    {
+        [JsonPropertyName("content")]
+        public SummaryContent? Content { get; set; }
+    }
+
+    private sealed class SummaryContent
+    {
+        [JsonPropertyName("parts")]
+        public List<SummaryPart>? Parts { get; set; }
+    }
+
+    private sealed class SummaryPart
+    {
+        [JsonPropertyName("text")]
+        public string? Text { get; set; }
+    }
+}
