@@ -108,9 +108,29 @@ namespace theInfrastructure
             AllApps.Add(new App_RUNer());
 
             // PreDefined Apps 
+            AllApps.Add(new App_BusinessMODELer());
+            AllApps.Add(new App_STRATEGYzer());
+            AllApps.Add(new App_BusinessDEVELOPer());
+
+            // Tactic 
             AllApps.Add(new App_OKR());
+            AllApps.Add(new App_RISKler());
+            AllApps.Add(new App_BUDGETer());
+
+            // Operation 
             AllApps.Add(new App_PRODUCT());
+            AllApps.Add(new App_MARKETING());
+            AllApps.Add(new App_CRM());
+            
+            // Support 
+            AllApps.Add(new App_WORKER());
+            AllApps.Add(new App_TESTer());
+            AllApps.Add(new App_SUPPORTer());
+            
+            // CROSS 
             AllApps.Add(new App_PEOPLE());
+            
+            AllApps.Add(new App_DOCster());
             AllApps.Add(new App_WIKI());
 
             // Individuall Apps 

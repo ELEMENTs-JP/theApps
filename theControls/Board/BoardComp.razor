@@ -20,13 +20,21 @@
             {
                 <KanbanComp Item="@Item" />
             }
-            else if (Typ == "Business Model Canvas")
+            else if (Typ == "Business Model Canvas" || Typ == "BMC")
             {
                 <BmcComp Item="@Item" />
             }
-            else if (Typ == "Balanced Scorecard")
+            else if (Typ == "Balanced Scorecard" || Typ == "BSC")
             {
                 <BscComp Item="@Item" />
+            }
+            else if (Typ == "Ansoff Matrix" || Typ == "Ansoff")
+            {
+                <AnsoffComp Item="@Item" />
+            }
+            else if (Typ == "Risiko Matrix" || Typ == "RISK")
+            {
+                <RisikoComp Item="@Item" />
             }
             else if (Typ == "Moscow Priorisierung")
             {
@@ -52,19 +60,11 @@
             {
                 <TaskStatusComp Item="@Item" />
             }
-            else if (Typ == "Ansoff Matrix")
-            {
-                <AnsoffComp Item="@Item" />
-            }
-            else if (Typ == "Risiko Matrix")
-            {
-                <RisikoComp Item="@Item" />
-            }
             else if (Typ == "Change Management")
             {
                 <ChangeMngtComp Item="@Item" />
             }
-            else if (Typ == "Brand Positioning")
+            else if (Typ == "Brand Positioning" || Typ == "Brand")
             {
                 <BrandComp Item="@Item" />
             }
@@ -81,7 +81,6 @@
                 <PestelComp Item="@Item" />
             }
         }
-
         else
         {
             <h1>Bitte wählen Sie ein Element aus.</h1>

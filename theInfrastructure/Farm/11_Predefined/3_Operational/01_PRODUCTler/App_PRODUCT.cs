@@ -26,11 +26,33 @@ namespace theInfrastructure
             Boards.Add(new DTO() {
                 GUID = new Guid("A07B06F7-B74E-4DD7-9CE8-4043BCA0CCD7"),
                 MasterGUID = Guid.Empty,
-                Title = "Priorization Board",
-                ["Description"] = "Board zur Priorisierung von Produkten",
+                Title = "Priorization",
+                ["Description"] = "Priorisierung von Produkten",
                 ["IsActive"] = "true",
                 ["Typ"] = "Priorization",
                 ["ItemType"] = "Product",
+            });
+
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("90C5DFE6-4262-4320-8F52-7FA6E4D13630"),
+                MasterGUID = Guid.Empty,
+                Title = "Backlog",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "Backlog",
+                ["ItemType"] = "UserStory",
+            });
+
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("A021A31D-C6FD-40F5-8949-73F594BA9504"),
+                MasterGUID = Guid.Empty,
+                Title = "Kanban",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "Kanban",
+                ["ItemType"] = "UserStory",
             });
 
             return Boards;

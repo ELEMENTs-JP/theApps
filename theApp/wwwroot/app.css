@@ -109,7 +109,7 @@ textarea:disabled {
 
 .content-height {
     max-height: var(--content-max-height);
-    min-height:21rem;
+    min-height:33rem;
     overflow-y:auto;
 }
 

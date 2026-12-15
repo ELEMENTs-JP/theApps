@@ -11,12 +11,12 @@ namespace theInfrastructure
         { 
             Name = "OKR";
             Title = "the OKRler";
-            Group = "Strategy";
+            Group = "Tactic";
             IsActive = true;
             IsNavigation = true;
             Typ = AppTyp.Predefined;
             this.HasReporting = true;
-            Sortierung = 3;
+            Sortierung = 1;
         }
 
         public override async Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association)
