@@ -45,16 +45,7 @@ namespace theInfrastructure
                 ["ParentItemType"] = "Product",
             });
 
-            Boards.Add(new DTO()
-            {
-                GUID = new Guid("A021A31D-C6FD-40F5-8949-73F594BA9504"),
-                MasterGUID = Guid.Empty,
-                Title = "Kanban",
-                ["Description"] = "",
-                ["IsActive"] = "true",
-                ["Typ"] = "Kanban",
-                ["ItemType"] = "UserStory",
-            });
+          
 
             return Boards;
         }

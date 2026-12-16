@@ -22,7 +22,7 @@
             }
             else if (Typ == "Kanban")
             {
-                <KanbanComp Item="@Item" />
+                <KanbanComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
             }
             else if (Typ == "Business Model Canvas" || Typ == "BMC")
             {

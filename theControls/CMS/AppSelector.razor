@@ -89,14 +89,11 @@
             }
         </div>
 
-
         <MainAppItemSelector App="@appService.App" />
-
 
         @* --- Reporting --- *@
         @if (appService.App.HasReporting)
         {
-
             <ReportNavigation App="@appService.App" />
         }
 
@@ -260,7 +257,7 @@
         string boardTyp = board["Typ"].ToSecureString();
         string itemType = board["ItemType"].ToSecureString();
 
-        IApp? app = await appService.AppByItemType(itemType);
+        IApp? app = await appService.AppByBoard(board);
         if (app != null)
         {
             await appService.SetBoard(board);

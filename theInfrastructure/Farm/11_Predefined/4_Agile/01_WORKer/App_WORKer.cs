@@ -15,7 +15,7 @@ namespace theInfrastructure
             IsActive = true;
             IsNavigation = true;
             Typ = AppTyp.Predefined;
-            this.HasReporting = true;
+            this.HasReporting = false;
             Sortierung = 3;
         }
 
@@ -23,15 +23,17 @@ namespace theInfrastructure
         {
             List<IDTO> Boards = new();
 
-            //Boards.Add(new DTO() {
-            //    GUID = new Guid("A07B06F7-B74E-4DD7-9CE8-4043BCA0CCD7"),
-            //    MasterGUID = Guid.Empty,
-            //    Title = "Priorization Board",
-            //    ["Description"] = "Board zur Priorisierung von Produkten",
-            //    ["IsActive"] = "true",
-            //    ["Typ"] = "Priorization",
-            //    ["ItemType"] = "Product",
-            //});
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("A021A31D-C6FD-40F5-8949-73F594BA9504"),
+                MasterGUID = Guid.Empty,
+                Title = "Kanban",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "Kanban",
+                ["ItemType"] = "Task",
+                ["ParentItemType"] = "Project",
+            });
 
             return Boards;
         }

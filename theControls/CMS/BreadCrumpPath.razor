@@ -169,7 +169,7 @@
                 msg.Publish("App", BusAction.Refresh);
             }
 
-            // App 
+            // App
             if (segments.Count() >= 1)
             {
                 string app = segments[0];
@@ -183,14 +183,14 @@
                 }
             }
 
-            // Typ 
+            // Typ
             if (segments.Count() >= 2)
             {
                 this.Typ = segments[1];
                 await InvokeAsync(StateHasChanged);
             }
 
-            // ItemType 
+            // ItemType
             if (segments.Count() >= 3)
             {
                 string itemType = segments[2];
@@ -207,12 +207,12 @@
                 }
             }
 
-            // Typen 
+            // Typen
             switch (Typ)
             {
                 case "FINDits":
                     {
-                        break;    
+                        break;
                     }
                 case "Analytics":
                     {
@@ -255,21 +255,20 @@
                     }
                 case "Board":
                     {
-                        foreach (string seg in segments)
+                        string guidCandidate = segments[4];
+                        Guid boardGUID = guidCandidate.ToSecureGUID();
+                        if (boardGUID != Guid.Empty)
                         {
-                            Guid boardGUID = seg.ToSecureGUID();
-                            if (boardGUID != Guid.Empty)
+                            IDTO? Board = appService.AllBoards.Find(se => se.GUID == boardGUID);
+                            if (Board != null)
                             {
-                                IDTO? Board = appService.AllBoards.Find(se => se.GUID == boardGUID);
-                                if (Board != null)
-                                {
-                                    await appService.SetBoard(Board);
-                                    msg.Publish("Board", BusAction.Refresh);
-                                    return;
-                                }
+                                await appService.SetBoard(Board);
+                                msg.Publish("Board", BusAction.Refresh);
+                                return;
                             }
                         }
-                        break;    
+                       
+                        break;
                     }
                 default:
                     {
