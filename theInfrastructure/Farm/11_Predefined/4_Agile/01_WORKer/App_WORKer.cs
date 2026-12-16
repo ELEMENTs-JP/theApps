@@ -44,6 +44,7 @@ namespace theInfrastructure
 
             // ItemTypes 
             ItemTypes.Add(new ItemType_Project());
+            ItemTypes.Add(new ItemType_Milestone());
 
             return ItemTypes;
         }

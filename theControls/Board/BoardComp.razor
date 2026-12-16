@@ -30,7 +30,7 @@
             }
             else if (Typ == "Balanced Scorecard" || Typ == "BSC")
             {
-                <BscComp Item="@Item" />
+                <BscComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
             }
             else if (Typ == "Ansoff Matrix" || Typ == "Ansoff")
             {

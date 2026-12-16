@@ -19,7 +19,7 @@ namespace theInfrastructure
             this.HtmlIcon = "";
 
             // Related ItemTypes for Search 
-            RelatedItemTypes = new() { new() { ItemType = "Task" } };
+            RelatedItemTypes = new() { new() { ItemType = "Milestone" }, new() { ItemType = "Task" } };
         }
 
         // Views 
@@ -59,20 +59,11 @@ namespace theInfrastructure
             {
                 fields.Add(new Field()
                 {
-                    Column = "Value",
-                    Title = "Nutzen",
+                    Column = "Inhalt",
+                    Title = "Inhalt",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Der Nutzen des Produktes",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
-                });
-                fields.Add(new Field()
-                {
-                    Column = "USP",
-                    Title = "USP",
-                    Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Das Einzigartigkeitsargument",
+                    CSS = "col-12",
+                    Description = "Inhalt des Meilensteins",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
 
@@ -115,19 +106,11 @@ namespace theInfrastructure
 
                 fields.Add(new Field()
                 {
-                    Column = "Start",
-                    Title = "Start",
+                    Column = "Datum",
+                    Title = "Datum",
                     Typ = FieldTyp.Date,
                     CSS = "col-12 col-lg-6",
-                    Description = "Beginn des Projektes",
-                });
-                fields.Add(new Field()
-                {
-                    Column = "Ende",
-                    Title = "Ende",
-                    Typ = FieldTyp.Date,
-                    CSS = "col-12 col-lg-6",
-                    Description = "Ende des Projektes (geplant)",
+                    Description = "Termin des Meilensteins (geplant)",
                 });
 
                 fields.Add(new Field()
@@ -139,24 +122,7 @@ namespace theInfrastructure
                     CSS = "col-12 col-lg-4",
                     Description = "Wer ist der Owner dieses Produktes?",
                 });
-
-                fields.Add(new Field()
-                {
-                    Column = "Typ",
-                    Title = "Typ",
-                    Typ = FieldTyp.DropDown,
-                    CSS = "col-12 col-lg-4",
-                    Description = "Typ des Projekts?",
-                    DefaultValue = "Entwicklung",
-                    Items = new List<string>() {
-                        "Entwicklung", "Infrastruktur & Betrieb",
-                        "Prozess & Organisation",
-                        "Produkt- & Angebotsentwicklung",
-                        "Analyse- u. Forschung" },
-                });
             }
-            
-
 
             return fields;
         }

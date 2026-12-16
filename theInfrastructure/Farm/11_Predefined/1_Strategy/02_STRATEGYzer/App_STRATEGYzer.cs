@@ -42,7 +42,8 @@ namespace theInfrastructure
                 ["Description"] = "",
                 ["IsActive"] = "true",
                 ["Typ"] = "BSC",
-                ["ItemType"] = "Strategy",
+                ["ItemType"] = "Perspective",
+                ["ParentItemType"] = "Strategy",
             });
 
             return Boards;
@@ -54,6 +55,7 @@ namespace theInfrastructure
 
             // ItemTypes 
             ItemTypes.Add(new ItemType_Strategy());
+            ItemTypes.Add(new ItemType_Perspective());
 
             return ItemTypes;
         }
