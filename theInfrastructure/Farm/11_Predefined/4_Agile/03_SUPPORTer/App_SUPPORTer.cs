@@ -22,16 +22,17 @@ namespace theInfrastructure
         public override async Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association)
         {
             List<IDTO> Boards = new();
-
-            //Boards.Add(new DTO() {
-            //    GUID = new Guid("A07B06F7-B74E-4DD7-9CE8-4043BCA0CCD7"),
-            //    MasterGUID = Guid.Empty,
-            //    Title = "Priorization Board",
-            //    ["Description"] = "Board zur Priorisierung von Produkten",
-            //    ["IsActive"] = "true",
-            //    ["Typ"] = "Priorization",
-            //    ["ItemType"] = "Product",
-            //});
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("3762020B-105B-47B6-8EB0-D72D431A73E5"),
+                MasterGUID = Guid.Empty,
+                Title = "Issue Tracking",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "Issue",
+                ["ItemType"] = "Issue",
+                //["ParentItemType"] = "Project",
+            });
 
             return Boards;
         }

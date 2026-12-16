@@ -152,10 +152,19 @@ namespace theInfrastructure
             result = await SqlService.GetItems(qp);
             AllPages = result.Items;
 
-            // Boards 
+            // CMS Boards 
             qp.ItemType = "Board";
             result = await SqlService.GetItems(qp);
             AllBoards = result.Items;
+
+            // App-Boards 
+            foreach (IApp _app in AllApps)
+            {
+                foreach (var _b in _app.GetBoards().Result)
+                {
+                    AllBoards.Add(_b);
+                }
+            }
         }
         public async Task SetApp(IApp? _app)
         {

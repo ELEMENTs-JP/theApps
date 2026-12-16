@@ -28,6 +28,23 @@ namespace theInfrastructure
 
         public List<IDTO> Items { get; set; } = new();
 
+        public string ZoneParameter { get; set; } = string.Empty;
+        public string SortParameter { get; set; } = string.Empty;
+
+        public async Task Init()
+        {
+            // Related Search
+            if (Mode == BoardMode.byRelated && RelatedItem != null)
+            {
+                await LoadByRelated();
+            }
+
+            // Query Full Search
+            if (Mode == BoardMode.all)
+            {
+                await LoadAllItems();
+            }
+        }
         public async Task LoadByRelated()
         {
             // Items 

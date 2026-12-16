@@ -59,6 +59,27 @@ namespace theInfrastructure
             {
                 fields.Add(new Field()
                 {
+                    Column = "Typ",
+                    Title = "Typ",
+                    Typ = FieldTyp.DropDown,
+                    CSS = "col-12 col-lg-12",
+                    Description = "Typ des Issue?",
+                    DefaultValue = "Event",
+                    Items = new List<string>() {
+                        "Event",  "Incident", 
+                        "Service Request", 
+                        "Problem", "Known Error", 
+                        "Workaround",  "Change", 
+                    },
+                });
+
+
+
+
+
+
+                fields.Add(new Field()
+                {
                     Column = "Value",
                     Title = "Nutzen",
                     Typ = FieldTyp.Markdown,
@@ -140,20 +161,7 @@ namespace theInfrastructure
                     Description = "Wer ist der Owner dieses Produktes?",
                 });
 
-                fields.Add(new Field()
-                {
-                    Column = "Typ",
-                    Title = "Typ",
-                    Typ = FieldTyp.DropDown,
-                    CSS = "col-12 col-lg-4",
-                    Description = "Typ des Projekts?",
-                    DefaultValue = "Entwicklung",
-                    Items = new List<string>() {
-                        "Entwicklung", "Infrastruktur & Betrieb",
-                        "Prozess & Organisation",
-                        "Produkt- & Angebotsentwicklung",
-                        "Analyse- u. Forschung" },
-                });
+              
             }
             
 

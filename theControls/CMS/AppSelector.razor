@@ -305,7 +305,7 @@
         if (appService.Board == null)
             return string.Empty;
 
-        if (appService.Board.Title == dto.Title)
+        if (appService.Board.GUID == dto.GUID)
             return " selected ";
 
         return string.Empty;

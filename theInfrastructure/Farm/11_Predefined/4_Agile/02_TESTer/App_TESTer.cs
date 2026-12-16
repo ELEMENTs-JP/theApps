@@ -23,14 +23,16 @@ namespace theInfrastructure
         {
             List<IDTO> Boards = new();
 
-            //Boards.Add(new DTO() {
-            //    GUID = new Guid("A07B06F7-B74E-4DD7-9CE8-4043BCA0CCD7"),
+            //Boards.Add(new DTO()
+            //{
+            //    GUID = new Guid("3762020B-105B-47B6-8EB0-D72D431A73E5"),
             //    MasterGUID = Guid.Empty,
-            //    Title = "Priorization Board",
-            //    ["Description"] = "Board zur Priorisierung von Produkten",
+            //    Title = "Kanban",
+            //    ["Description"] = "",
             //    ["IsActive"] = "true",
-            //    ["Typ"] = "Priorization",
-            //    ["ItemType"] = "Product",
+            //    ["Typ"] = "Kanban",
+            //    ["ItemType"] = "Task",
+            //    ["ParentItemType"] = "Project",
             //});
 
             return Boards;

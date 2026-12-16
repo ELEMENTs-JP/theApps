@@ -26,9 +26,6 @@
 @code {
 
 
-    private string ZoneParameter { get; set; } = string.Empty;
-    private string SortParameter { get; set; } = string.Empty;
-
     // CTR
     protected override async Task OnInitializedAsync()
     {
@@ -49,20 +46,7 @@
         await Init();
     }
 
-    private async Task Init()
-    {
-        // Related Search
-        if (Mode == BoardMode.byRelated && RelatedItem != null)
-        {
-            await LoadByRelated();
-        }
 
-        // Query Full Search
-        if (Mode == BoardMode.all)
-        {
-            await LoadAllItems();
-        }
-    }
 
     public async void OnMessageDone(AppMessage msg)
     {

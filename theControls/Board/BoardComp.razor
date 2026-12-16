@@ -44,17 +44,17 @@
             {
                 <MoscowComp Item="@Item" />
             }
-            else if (Typ == "Idea Funnel")
+            else if (Typ == "Idea Funnel" || Typ == "Idea")
             {
                 <IdeaFunnelComp Item="@Item" />
             }
-            else if (Typ == "Bug Tracking")
+            else if (Typ == "Bug Tracking" || Typ == "Bug")
             {
                 <BugTrackingComp Item="@Item" />
             }
-            else if (Typ == "Incident Tracking")
+            else if (Typ == "Issue Tracking" || Typ == "Issue")
             {
-                <IncidentComp Item="@Item" />
+                <IssueComp Item="@Item" />
             }
             else if (Typ == "Task Priorities")
             {
