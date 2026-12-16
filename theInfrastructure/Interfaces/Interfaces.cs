@@ -8,8 +8,11 @@ namespace theInfrastructure
 {
     public interface IBoard
     {
-        IDTO Item { get; set; }
+        IDTO Item { get; set; } // Config 
+        IDTO RelatedItem { get; set; }
+        BoardMode Mode { get; set; } 
     }
+    public enum BoardMode { all, byRelated }
     public interface IWidget
     {
         IDTO Item { get; set; }

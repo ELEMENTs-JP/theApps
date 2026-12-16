@@ -112,6 +112,12 @@
     [Parameter]
     public IDTO Item { get; set; } // Board
 
+    [Parameter]
+    public BoardMode Mode { get; set; } = BoardMode.all;
+
+    [Parameter]
+    public IDTO RelatedItem { get; set; } // Related
+
     private List<IDTO> Items { get; set; } = new();
 
     private string ZoneParameter { get; set; } = string.Empty;

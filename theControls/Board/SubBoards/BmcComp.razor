@@ -5,11 +5,10 @@
 @inject IAppService appService
 @implements IAsyncDisposable
 @implements IBoard
+@inherits BaseBoardCtl
 
 @if (Item != null)
 {
-
-
     <div class="p-2 d-grid gap-3" style="
             grid-template-columns: repeat(10, 1fr);
             grid-template-rows: repeat(3, auto);
@@ -173,10 +172,7 @@
 
 @code {
 
-    [Parameter]
-    public IDTO Item { get; set; } // Board
-
-    private List<IDTO> Items { get; set; } = new();
+ 
     private string ZoneParameter { get; set; } = string.Empty;
     private string SortParameter { get; set; } = string.Empty;
 
@@ -197,33 +193,25 @@
             SortParameter = "Sort-Board-BMC-" + Item.GUID;
         }
 
-
         await Init();
     }
 
     private async Task Init()
     {
-        // Items
-        Items.Clear();
+        // Related Search 
+        if(Mode == BoardMode.byRelated && RelatedItem != null)
+        {
+            await LoadByRelated();
+        }
 
-        // Item
-        if (Item == null)
-            return;
+        // Query Full Search
+        if (Mode == BoardMode.all)
+        {
+            await LoadAllItems(); 
+        }
 
-        // ItemType
-        string ItemType = Item["ItemType"].ToSecureString();
-        if (string.IsNullOrEmpty(ItemType))
-            return;
-
-        // Query
-        IQueryParameter qp = QueryParameter.Default(".");
-        qp.MasterGUID = sql.MasterGUID;
-        qp.ItemType = ItemType;
-
-        // Run
-        IQueryResult result = await sql.GetItems(qp);
-        Items = result.Items;
     }
+
     private async Task<IDTO> UpdateMetadata(string value, IDTO entry)
     {
         if(entry == null)

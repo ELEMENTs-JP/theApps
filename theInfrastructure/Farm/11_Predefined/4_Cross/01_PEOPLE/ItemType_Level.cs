@@ -27,17 +27,14 @@ namespace theInfrastructure
             {
                 this.Order = 2;
                 this.InSubNavigation = true;
-                RelatedItemTypes = new() { new() { ItemType = "Unternehmen" } };
-                RelatedItemTypes = new() { new() { ItemType = "Team" } };
+                RelatedItemTypes = new() { new() { ItemType = "Unternehmen" }, new() { ItemType = "Team" } };
             }
             else if (level == HRLevel.Team)
             {
                 this.Order = 3;
                 this.InSubNavigation = true;
-                RelatedItemTypes = new() { new() { ItemType = "Abteilung" } };
-                RelatedItemTypes = new() { new() { ItemType = "Employee" } };
+                RelatedItemTypes = new() { new() { ItemType = "Abteilung" }, new() { ItemType = "Employee" } };
             }
-
         }
 
         // Views 

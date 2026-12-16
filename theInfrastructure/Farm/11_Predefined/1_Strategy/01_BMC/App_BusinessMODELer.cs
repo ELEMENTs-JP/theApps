@@ -32,6 +32,7 @@ namespace theInfrastructure
                 ["IsActive"] = "true",
                 ["Typ"] = "BMC",
                 ["ItemType"] = "Element",
+                ["ParentItemType"] = "BusinessModel",
             });
 
             return Boards;

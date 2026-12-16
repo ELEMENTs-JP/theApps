@@ -41,7 +41,9 @@ namespace theInfrastructure
             List<IItemType> ItemTypes = new();
 
             // ItemTypes 
-            ItemTypes.Add(new ItemType_Budget());
+            ItemTypes.Add(new ItemType_Budget(BudgetLevel.GlobalBudget));
+            ItemTypes.Add(new ItemType_Budget(BudgetLevel.FixedBudget));
+            ItemTypes.Add(new ItemType_Budget(BudgetLevel.VirtualBudget));
 
             return ItemTypes;
         }

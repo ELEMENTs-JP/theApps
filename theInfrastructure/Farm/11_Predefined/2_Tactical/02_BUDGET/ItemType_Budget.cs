@@ -5,18 +5,58 @@ using System.Text;
 
 namespace theInfrastructure
 {
+    public enum BudgetLevel { GlobalBudget, FixedBudget, VirtualBudget }
     public class ItemType_Budget : BaseItemType, IItemType
     {
-        public ItemType_Budget()
+        private BudgetLevel level = default;
+        public ItemType_Budget(BudgetLevel Level)
         {
+            // Original 
             Name = "Budget";
             Title = "Budget";
-            this.InSubNavigation = false;
-            this.Order = 1;
+
+            this.level = Level;
+            Name = Level.ToString();
+            Title = Level.ToString();
+            
             Description = "";
-            this.IsPathElement = true;
-            this.AppItemType = true;
             this.HtmlIcon = "";
+
+            switch (level)
+            {
+                case BudgetLevel.GlobalBudget:
+                    {
+                        this.Title = "Globales Budget";
+                        this.Order = 1;
+                        this.InSubNavigation = false;
+
+                        this.IsPathElement = true;
+                        this.AppItemType = true;
+                        break;
+                    }
+                case BudgetLevel.FixedBudget:
+                    {
+                        this.Title = "Fixiertes Budget";
+                        this.Order = 2;
+                        this.InSubNavigation = true;
+                        this.IsPathElement = false;
+                        this.AppItemType = false;
+                        break;
+                    }
+                case BudgetLevel.VirtualBudget:
+                    {
+                        this.Title = "Virtuelles Budget";
+                        this.Order = 3;
+                        this.InSubNavigation = true;
+                        this.IsPathElement = false;
+                        this.AppItemType = false;
+                        break;
+                    }
+                default:
+                    {
+                        break;
+                    }
+            }
 
             // Related ItemTypes for Search 
             //RelatedItemTypes = new() { new() { ItemType = "Feature" }, new() { ItemType = "Epic" } };

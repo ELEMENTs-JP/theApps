@@ -11,15 +11,15 @@ namespace theInfrastructure
         {
             Name = "Risiko";
             Title = "Risiko";
-            this.InSubNavigation = false;
-            this.Order = 1;
             Description = "";
-            this.IsPathElement = true;
-            this.AppItemType = true;
+            this.Order = 2;
+            this.InSubNavigation = true;
+            this.IsPathElement = false;
+            this.AppItemType = false;
             this.HtmlIcon = "";
 
             // Related ItemTypes for Search 
-            //RelatedItemTypes = new() { new() { ItemType = "Feature" }, new() { ItemType = "Epic" } };
+            RelatedItemTypes = new() { new() { ItemType = "Scenario" } };
         }
 
         // Views 

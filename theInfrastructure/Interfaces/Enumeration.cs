@@ -69,6 +69,8 @@ namespace theInfrastructure
         Datum = 24,
 
         FileName = 31,
+
+        CamelCaseWithSpace = 41,
     }
     public enum RelevantPropertyType
     {

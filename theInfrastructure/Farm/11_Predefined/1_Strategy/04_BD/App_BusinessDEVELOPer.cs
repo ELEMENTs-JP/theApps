@@ -15,7 +15,7 @@ namespace theInfrastructure
             IsActive = true;
             IsNavigation = true;
             Typ = AppTyp.Predefined;
-            this.HasReporting = true;
+            this.HasReporting = false;
             Sortierung = 3;
         }
 
@@ -23,15 +23,16 @@ namespace theInfrastructure
         {
             List<IDTO> Boards = new();
 
-            //Boards.Add(new DTO() {
-            //    GUID = new Guid("A07B06F7-B74E-4DD7-9CE8-4043BCA0CCD7"),
-            //    MasterGUID = Guid.Empty,
-            //    Title = "Priorization Board",
-            //    ["Description"] = "Board zur Priorisierung von Produkten",
-            //    ["IsActive"] = "true",
-            //    ["Typ"] = "Priorization",
-            //    ["ItemType"] = "Product",
-            //});
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("D1CE0701-8E13-4003-8EEE-2030462EA74C"),
+                MasterGUID = Guid.Empty,
+                Title = "Business Case Priorisierung",
+                ["Description"] = "Board zur Priorisierung von Business Cases",
+                ["IsActive"] = "true",
+                ["Typ"] = "Moscow",
+                ["ItemType"] = "BusinessCase",
+            });
 
             return Boards;
         }

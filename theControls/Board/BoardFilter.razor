@@ -1,0 +1,55 @@
+﻿@inherits BaseCtl
+
+@if (Config != null)
+{
+    @if (Items.Count() >= 1)
+    {
+        <div class="d-flex align-items-center gap-2 hover p-1 ps-2 rounded-1">
+            <label class="label fw-bold me-1">@Config["ParentItemType"].ToSecureString().ToFormat(TextFormat.CamelCaseWithSpace)</label>
+            <DropDown Value="@(Item?.Title ?? string.Empty)" Items="@Items"
+                      ItemChanged="@( async e =>{ Item = e; await OnItemChanged.InvokeAsync(e); })"
+                      Placeholder="@( "bitte wählen..." )">
+            </DropDown>
+        </div>
+    }
+}
+
+
+@code {
+
+    [Parameter]
+    public IDTO Item { get; set; }
+
+    [Parameter]
+    public IDTO Config { get; set; }
+
+    [Parameter]
+    public List<IDTO> Items { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<IDTO> OnItemChanged { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        // clean
+        Items.Clear();
+
+        // Filter Load
+        if (Config != null)
+        {
+            string fItemType = Config["ParentItemType"].ToSecureString();
+            if (!string.IsNullOrEmpty(fItemType))
+            {
+                IQueryParameter fQuery = new QueryParameter();
+                fQuery.Matchcode = string.Empty;
+                fQuery.MasterGUID = sql.MasterGUID;
+                fQuery.ItemType = fItemType;
+                IQueryResult fResult = await sql.GetItems(fQuery);
+                Items = fResult.Items;
+            }
+        }
+    }
+
+}

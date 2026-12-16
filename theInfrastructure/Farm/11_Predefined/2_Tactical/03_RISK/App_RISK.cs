@@ -27,11 +27,13 @@ namespace theInfrastructure
             {
                 GUID = new Guid("3F7180BE-BBEE-488F-85A0-7401F2E6D9E6"),
                 MasterGUID = Guid.Empty,
-                Title = "Risiko Matrix",
+                Title = "Scenario Risiken",
                 ["Description"] = "",
                 ["IsActive"] = "true",
                 ["Typ"] = "RISK",
                 ["ItemType"] = "Risiko",
+                ["ParentItemType"] = "Scenario",
+                
             });
 
             return Boards;
@@ -43,6 +45,7 @@ namespace theInfrastructure
 
             // ItemTypes 
             ItemTypes.Add(new ItemType_Risiko());
+            ItemTypes.Add(new ItemType_Scenario());
 
             return ItemTypes;
         }

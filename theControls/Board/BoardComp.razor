@@ -3,11 +3,15 @@
 
 <Frame Border="true" ContentCSS=" p-2 ">
     <Header>
-        <Header PreTitle="@( (Item != null) ? Item.ItemType : "" )" 
+        <Header PreTitle="@( (Item != null) ? Item.ItemType : "" )"
                 Title="@( (Item != null) ? Item.Title : "Keine Auswahl" )"
-                PostTitle="@Typ" 
+                PostTitle="@Typ"
                 Description="@( (Item != null) ? Item.Description() : "" )" />
     </Header>
+    <Related>
+        <BoardFilter Item="@RelatedItem" Config="@Item" 
+                OnItemChanged="@( e => { RelatedItem = e;  } )" />
+    </Related>
     <Content>
 
         @if (Item != null)
@@ -22,7 +26,7 @@
             }
             else if (Typ == "Business Model Canvas" || Typ == "BMC")
             {
-                <BmcComp Item="@Item" />
+                <BmcComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
             }
             else if (Typ == "Balanced Scorecard" || Typ == "BSC")
             {
@@ -34,9 +38,9 @@
             }
             else if (Typ == "Risiko Matrix" || Typ == "RISK")
             {
-                <RisikoComp Item="@Item" />
+                <RisikoComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
             }
-            else if (Typ == "Moscow Priorisierung")
+            else if (Typ == "Moscow Priorisierung" || Typ == "Moscow")
             {
                 <MoscowComp Item="@Item" />
             }
@@ -94,7 +98,11 @@
 @code {
 
 
-    IDTO Item { get; set; } // Board
+    IDTO Item { get; set; } // Board Config 
+    IDTO RelatedItem { get; set; } // Related Filter 
+    
+    // List<IDTO> Items { get; set; } = new();
+    // string Value { get; set; } = string.Empty;
 
     [Parameter]
     public string App { get; set; } = string.Empty;
@@ -108,7 +116,7 @@
     [Parameter]
     public string ItemType { get; set; } = string.Empty;
 
-    // CTR 
+    // CTR
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
@@ -119,9 +127,10 @@
     {
         await base.OnParametersSetAsync();
 
-        // Injected Item (CMS) 
+        // Injected Item (CMS)
         if (!string.IsNullOrEmpty(ID) && !string.IsNullOrEmpty(Typ))
         {
+            // Config Item
             IQueryParameter query = new QueryParameter();
             query.Matchcode = string.Empty;
             query.MasterGUID = sql.MasterGUID;
@@ -131,7 +140,7 @@
             Item = result.Items.FirstOrDefault();
         }
 
-        // App Board 
+        // App Board
         if (this.Item == null && !string.IsNullOrEmpty(this.App))
         {
             IApp? app = await appService.AppByName(this.App);
@@ -142,12 +151,10 @@
             }
         }
 
-        if (Item == null)
+        // Main App Service Item
+        if (Item == null && appService.Item != null)
         {
-            if (appService.Item != null)
-            {
-                Item = appService.Item;
-            }
+            Item = appService.Item;
         }
     }
 

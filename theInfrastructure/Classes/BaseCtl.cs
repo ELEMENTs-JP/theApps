@@ -12,6 +12,83 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace theInfrastructure
 {
+    public class BaseBoardCtl : ComponentBase, IAsyncDisposable
+    {
+        [Inject]
+        public ISqlDatabaseService sql { get; set; } = default!;
+
+        [Parameter]
+        public IDTO Item { get; set; } // Board Konfiguration 
+
+        [Parameter]
+        public BoardMode Mode { get; set; } = BoardMode.all;
+
+        [Parameter]
+        public IDTO RelatedItem { get; set; } // Related
+
+        public List<IDTO> Items { get; set; } = new();
+
+        public async Task LoadByRelated()
+        {
+            // Items 
+            Items.Clear();
+
+            // Item
+            if (Item == null)
+                return;
+
+            // ItemType 
+            string ItemType = Item["ItemType"].ToSecureString();
+            if (string.IsNullOrEmpty(ItemType))
+                return;
+
+            // Related Search
+            if (Mode == BoardMode.byRelated && RelatedItem != null)
+            {
+                Items = await RelatedItem.GetRelatedItems(sql, ItemType, AssociationTyp.NULL);
+            }
+        }
+        public async Task LoadAllItems()
+        {
+            // Items 
+            Items.Clear();
+
+            // Item
+            if (Item == null)
+                return;
+
+            // ItemType 
+            string ItemType = Item["ItemType"].ToSecureString();
+            if (string.IsNullOrEmpty(ItemType))
+                return;
+
+            // Query Full Search
+            if (Mode == BoardMode.all)
+            {
+                IQueryParameter qp = QueryParameter.Default(".");
+                qp.MasterGUID = sql.MasterGUID;
+                qp.ItemType = ItemType;
+
+                // Run
+                IQueryResult result = await sql.GetItems(qp);
+                Items = result.Items;
+            }
+        }
+
+
+        public async ValueTask DisposeAsync()
+        {
+            try
+            {
+                
+
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BoardComp : " + ex.Message);
+            }
+        }
+    }
     public class BaseCtl : ComponentBase, IAsyncDisposable
     {
         [Inject]

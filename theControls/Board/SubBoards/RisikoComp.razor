@@ -5,6 +5,7 @@
 @inject IMessagingBusService msg
 @implements IAsyncDisposable
 @implements IBoard
+@inherits BaseBoardCtl
 
 @if (Item != null)
 {
@@ -202,11 +203,6 @@
 
 @code {
 
-    [Parameter]
-    public IDTO Item { get; set; } // Board
-
-    private List<IDTO> Items { get; set; } = new();
-
     private string ZoneParameter { get; set; } = string.Empty;
     private string SortParameter { get; set; } = string.Empty;
 
@@ -232,26 +228,18 @@
 
     private async Task Init()
     {
-        // Items
-        Items.Clear();
+        // Related Search
+        if (Mode == BoardMode.byRelated && RelatedItem != null)
+        {
+            await LoadByRelated();
+        }
 
-        // Item
-        if (Item == null)
-            return;
+        // Query Full Search
+        if (Mode == BoardMode.all)
+        {
+            await LoadAllItems();
+        }
 
-        // ItemType
-        string ItemType = Item["ItemType"].ToSecureString();
-        if (string.IsNullOrEmpty(ItemType))
-            return;
-
-        // Query
-        IQueryParameter qp = QueryParameter.Default(".");
-        qp.MasterGUID = sql.MasterGUID;
-        qp.ItemType = ItemType;
-
-        // Run
-        IQueryResult result = await sql.GetItems(qp);
-        Items = result.Items;
     }
 
     public async void OnMessageDone(AppMessage msg)

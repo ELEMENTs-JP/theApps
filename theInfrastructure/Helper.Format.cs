@@ -984,7 +984,11 @@ namespace theInfrastructure
                     {
                         return input.ToDecimalFormat() + " MB";
                     }
-                    case TextFormat.FileName:
+                case TextFormat.CamelCaseWithSpace:
+                    {
+                        return input.SplitCamelCase();
+                    }
+                case TextFormat.FileName:
                     {
                         if (string.IsNullOrEmpty(input))
                             return string.Empty;
@@ -998,6 +1002,35 @@ namespace theInfrastructure
             }
 
             return input;
+        }
+        public static string SplitCamelCase(this string? input)
+        {
+            if (string.IsNullOrEmpty(input))
+            {
+                return input ?? string.Empty;
+            }
+
+            var sb = new StringBuilder(input.Length + 8);
+
+            for (int i = 0; i < input.Length; i++)
+            {
+                char current = input[i];
+
+                if (i > 0 && char.IsUpper(current))
+                {
+                    bool prevIsLowerOrDigit = char.IsLower(input[i - 1]) || char.IsDigit(input[i - 1]);
+                    bool nextIsLower = (i + 1 < input.Length) && char.IsLower(input[i + 1]);
+
+                    if (prevIsLowerOrDigit || nextIsLower)
+                    {
+                        sb.Append(' ');
+                    }
+                }
+
+                sb.Append(current);
+            }
+
+            return sb.ToString();
         }
         public static string ToDecimalFormat(this string input, int maxDecimals = 2)
         {
