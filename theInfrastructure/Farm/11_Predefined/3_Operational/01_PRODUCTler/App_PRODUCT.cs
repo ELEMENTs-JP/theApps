@@ -42,6 +42,7 @@ namespace theInfrastructure
                 ["IsActive"] = "true",
                 ["Typ"] = "Backlog",
                 ["ItemType"] = "UserStory",
+                ["ParentItemType"] = "Product",
             });
 
             Boards.Add(new DTO()

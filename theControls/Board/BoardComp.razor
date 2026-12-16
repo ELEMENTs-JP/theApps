@@ -18,7 +18,7 @@
         {
             @if (Typ == "Backlog")
             {
-                <BacklogComp Item="@Item" />
+                <BacklogComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
             }
             else if (Typ == "Kanban")
             {

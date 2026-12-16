@@ -239,7 +239,6 @@
         {
             await LoadAllItems();
         }
-
     }
 
     public async void OnMessageDone(AppMessage msg)
@@ -251,7 +250,7 @@
         }
     }
 
-    public async ValueTask DisposeAsync()
+    public async new ValueTask DisposeAsync()
     {
         try
         {
