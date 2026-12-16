@@ -434,7 +434,7 @@ namespace theInfrastructure
             // return 
             if (type == null)
             {
-                return null;
+                return new ItemType_Pseudo_Fail(name);
             }
 
             return (IItemType)Activator.CreateInstance(type)!;

@@ -23,6 +23,20 @@ namespace theInfrastructure
         {
             List<IDTO> Boards = new();
 
+
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("49FA2110-3245-4884-8367-2E11FFDDBDC9"),
+                MasterGUID = Guid.Empty,
+                Title = "Change",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "Change",
+                ["ItemType"] = "Task",
+                ["ParentItemType"] = "Project",
+            });
+
+
             Boards.Add(new DTO()
             {
                 GUID = new Guid("A021A31D-C6FD-40F5-8949-73F594BA9504"),
@@ -34,6 +48,8 @@ namespace theInfrastructure
                 ["ItemType"] = "Task",
                 ["ParentItemType"] = "Project",
             });
+
+         
 
             return Boards;
         }

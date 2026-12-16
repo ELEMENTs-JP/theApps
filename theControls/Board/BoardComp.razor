@@ -44,6 +44,18 @@
             {
                 <MoscowComp Item="@Item" />
             }
+            else if (Typ == "Change Management" || Typ == "Change")
+            {
+                <ChangeMngtComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
+            }
+            else if (Typ == "SWOT")
+            {
+                <SwotComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
+            }
+            else if (Typ == "PESTEL")
+            {
+                <PestelComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
+            }
             else if (Typ == "Idea Funnel" || Typ == "Idea")
             {
                 <IdeaFunnelComp Item="@Item" />
@@ -64,10 +76,7 @@
             {
                 <TaskStatusComp Item="@Item" />
             }
-            else if (Typ == "Change Management")
-            {
-                <ChangeMngtComp Item="@Item" />
-            }
+        
             else if (Typ == "Brand Positioning" || Typ == "Brand")
             {
                 <BrandComp Item="@Item" />
@@ -76,14 +85,7 @@
             {
                 <PriorizationComp Item="@Item" />
             }
-            else if (Typ == "SWOT")
-            {
-                <SwotComp Item="@Item" />
-            }
-            else if (Typ == "PESTEL")
-            {
-                <PestelComp Item="@Item" />
-            }
+         
         }
         else
         {

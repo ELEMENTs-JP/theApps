@@ -27,6 +27,7 @@
                                    TitleCSS=" fw-bold small text-white "
                                    ZoneProperty="@( $"{ZoneParameter}" )"
                                    SortProperty="@( $"{SortParameter}" )"
+                                   OnDrop="@( async e => { e = await UpdateMetadata("Strengths", e);  } )"
                                    ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                     <ItemTemplate Context="entry">
 
@@ -43,6 +44,7 @@
                                    TitleCSS=" fw-bold small text-white "
                                    ZoneProperty="@( $"{ZoneParameter}" )"
                                    SortProperty="@( $"{SortParameter}" )"
+                                   OnDrop="@( async e => { e = await UpdateMetadata("Weaknesses", e);  } )"
                                    ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                     <ItemTemplate Context="entry">
 
@@ -65,6 +67,7 @@
                                    TitleCSS=" fw-bold small text-white "
                                    ZoneProperty="@( $"{ZoneParameter}" )"
                                    SortProperty="@( $"{SortParameter}" )"
+                                   OnDrop="@( async e => { e = await UpdateMetadata("Opportunities", e);  } )"
                                    ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                     <ItemTemplate Context="entry">
 
@@ -81,6 +84,7 @@
                                    TitleCSS=" fw-bold small text-white "
                                    ZoneProperty="@( $"{ZoneParameter}" )"
                                    SortProperty="@( $"{SortParameter}" )"
+                                   OnDrop="@( async e => { e = await UpdateMetadata("Threats", e);  } )"
                                    ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                     <ItemTemplate Context="entry">
 

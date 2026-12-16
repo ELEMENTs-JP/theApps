@@ -5,12 +5,12 @@ using System.Text;
 
 namespace theInfrastructure
 {
-    public class ItemType_Perspective : BaseItemType, IItemType
+    public class ItemType_Dimension : BaseItemType, IItemType
     {
-        public ItemType_Perspective()
+        public ItemType_Dimension()
         {
-            Name = "Perspective";
-            Title = "Perspective";
+            Name = "Dimension";
+            Title = "Dimension";
             this.InSubNavigation = true;
             this.Order = 11;
             Description = "";

@@ -17,6 +17,7 @@
                                TitleCSS=" fw-bold small text-white "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Political", e);  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
@@ -34,6 +35,7 @@
                                TitleCSS=" fw-bold small text-white "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Economical", e);  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
@@ -51,6 +53,7 @@
                                TitleCSS=" fw-bold small text-white "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Social", e);  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
@@ -68,6 +71,7 @@
                                TitleCSS=" fw-bold small text-white "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Technological", e);  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
@@ -85,6 +89,7 @@
                                TitleCSS=" fw-bold small text-white "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Environment", e);  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
@@ -102,6 +107,7 @@
                                TitleCSS=" fw-bold small text-white "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Legal", e);  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
@@ -136,8 +142,6 @@
 }
 
 @code {
-
-  
 
     // CTR
     protected override async Task OnInitializedAsync()

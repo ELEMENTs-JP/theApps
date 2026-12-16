@@ -118,18 +118,7 @@
         await Init();
     }
 
-    private async Task<IDTO> UpdateMetadata(string value, IDTO entry)
-    {
-        if (entry == null)
-            return null;
 
-        entry["Typ"] = value;
-        await sql.Update(entry);
-
-        await InvokeAsync(StateHasChanged);
-
-        return entry;
-    }
 
     public async void OnMessageDone(AppMessage msg)
     {

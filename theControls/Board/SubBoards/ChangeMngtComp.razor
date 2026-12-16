@@ -19,8 +19,8 @@
             'kp kp kr kr vp vp ch ch cs cs'
             'cs-struct cs-struct cs-struct cs-struct cs-struct rev rev rev rev rev';
             ">
-            <div class="border rounded p-1" style="grid-area: kp;">
-                <DragDropContainer Zone="Urgency" Title="Urgency" Entries="@Items" CSS="p-1"
+        <div class="bg-surface-secondary rounded p-1" style="grid-area: kp;">
+            <DragDropContainer Zone="Urgency" Title="Urgency" Entries="@Items"  CSS="p-1"
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
                                    ItemDragEnd="@( async e => { Items.ReplaceByItem(e); })">
@@ -32,8 +32,8 @@
                 </DragDropContainer>
             </div>
 
-            <div class="border rounded p-1" style="grid-area: ka;">
-                <DragDropContainer Zone="TargetState" Title="Target State" Entries="@Items" CSS="p-1"
+        <div class="bg-surface-secondary rounded p-1" style="grid-area: ka;">
+            <DragDropContainer Zone="TargetState" Title="Target State" Entries="@Items"  CSS="p-1"
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
                                    ItemDragEnd="@( async e => { Items.ReplaceByItem(e); })">
@@ -45,8 +45,9 @@
                 </DragDropContainer>
             </div>
 
-            <div class="border rounded p-1" style="grid-area: kr;">
-                <DragDropContainer Zone="Action" Title="Actions" Entries="@Items" CSS="p-1"
+        <div class="bg-surface-secondary rounded p-1" style="grid-area: kr;">
+            <DragDropContainer Zone="Action" Title="Actions" Entries="@Items" 
+                    CSS="p-1"
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
                                    ItemDragEnd="@( async e => { Items.ReplaceByItem(e); })">
@@ -58,8 +59,8 @@
                 </DragDropContainer>
             </div>
 
-            <div class="border rounded p-1" style="grid-area: vp;">
-                <DragDropContainer Zone="Vision" Title="Vision" Entries="@Items" CSS="p-1"
+        <div class="bg-surface-secondary rounded p-1" style="grid-area: vp;">
+            <DragDropContainer Zone="Vision" Title="Vision" Entries="@Items" CSS="p-1"
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
                                    ItemDragEnd="@( async e => { Items.ReplaceByItem(e); })">
@@ -71,7 +72,7 @@
                 </DragDropContainer>
             </div>
 
-            <div class="border rounded p-1" style="grid-area: cr;">
+        <div class="bg-surface-secondary rounded p-1" style="grid-area: cr;">
                 <DragDropContainer Zone="Communication" Title="Communication" Entries="@Items" CSS="p-1"
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
@@ -84,7 +85,7 @@
                 </DragDropContainer>
             </div>
 
-            <div class="border rounded p-1" style="grid-area: ch;">
+        <div class="bg-surface-secondary rounded p-1" style="grid-area: ch;">
                 <DragDropContainer Zone="SuccessCriteria" Title="Success Criteria" Entries="@Items" CSS="p-1"
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
@@ -97,7 +98,7 @@
                 </DragDropContainer>
             </div>
 
-            <div class="border rounded p-1" style="grid-area: cs;">
+        <div class="bg-surface-secondary rounded p-1" style="grid-area: cs;">
                 <DragDropContainer Zone="ChangeRecipients" Title="Change Recipients" Entries="@Items" CSS="p-1"
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
@@ -110,7 +111,7 @@
                 </DragDropContainer>
             </div>
 
-            <div class="border rounded p-1" style="grid-area: cs-struct;">
+        <div class="bg-surface-secondary rounded p-1" style="grid-area: cs-struct;">
                 <DragDropContainer Zone="Investments" Title="Investments" Entries="@Items" CSS="p-1"
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
@@ -123,7 +124,7 @@
                 </DragDropContainer>
             </div>
 
-            <div class="border rounded p-1" style="grid-area: rev;">
+        <div class="bg-surface-secondary rounded p-1" style="grid-area: rev;">
                 <DragDropContainer Zone="Wins" Title="Wins" Entries="@Items" CSS="p-1"
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
