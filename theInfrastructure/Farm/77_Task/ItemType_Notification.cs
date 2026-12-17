@@ -11,7 +11,7 @@ namespace theInfrastructure
             Name = "Notification";
             Title = "Notification";
             Typ = ItemTypeTyp.Item;
-            this.Order = 14;
+            this.Order =22;
             this.InSubNavigation = false;
             this.IsNavigation = true;
             this.ShowInTaskBarNavigation = false;

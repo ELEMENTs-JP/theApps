@@ -5,15 +5,16 @@ using System.Text;
 
 namespace theInfrastructure
 {
-    public class ItemType_Label : BaseItemType, IItemType
+    public class ItemType_Tag : BaseItemType, IItemType
     {
-        public ItemType_Label()
+        public ItemType_Tag()
         {
-            Name = "Label";
-            Title = "Label";
+            Name = "Tag";
+            Title = "Tag";
+            this.Typ = ItemTypeTyp.Hierarchy;
             this.InSubNavigation = false;
-  
-            this.Order = 5;
+
+            this.Order = 12;
             this.ShowInTaskBarNavigation = false;
         }
 
@@ -21,6 +22,11 @@ namespace theInfrastructure
         public override async Task<List<IItemType>> GetItemTypes(AssociationTyp ast = AssociationTyp.Association)
         {
             List<IItemType> ItemTypes = new();
+
+            if (ast == AssociationTyp.Children)
+            {
+                ItemTypes.Add(new ItemType_Tag());
+            }
 
             return ItemTypes;
         }

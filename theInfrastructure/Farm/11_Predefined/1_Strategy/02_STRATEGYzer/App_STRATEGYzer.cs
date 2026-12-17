@@ -79,6 +79,7 @@ namespace theInfrastructure
 
             // ItemTypes 
             ItemTypes.Add(new ItemType_Strategy());
+            ItemTypes.Add(new ItemType_Initiative());
             ItemTypes.Add(new ItemType_Dimension());
 
             return ItemTypes;

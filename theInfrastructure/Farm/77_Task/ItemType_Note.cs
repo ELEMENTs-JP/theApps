@@ -12,7 +12,7 @@ namespace theInfrastructure
             Title = "Notizen";
             Typ = ItemTypeTyp.Note;
             Icon = Icon.Note;
-            this.Order = 10;
+            this.Order = 3;
             this.InSubNavigation = false;
         }
 

@@ -43,6 +43,9 @@ namespace theInfrastructure
 
             // ItemTypes 
             ItemTypes.Add(new ItemType_BusinessCase());
+            ItemTypes.Add(new ItemType_Trend());
+            ItemTypes.Add(new ItemType_Topic());
+            ItemTypes.Add(new ItemType_Market());
 
             return ItemTypes;
         }

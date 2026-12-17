@@ -13,7 +13,7 @@ namespace theInfrastructure
             Typ = ItemTypeTyp.Video;
             Icon = Icon.Video;
             Description = "Ermöglicht das speichern von Videos in einer Library";
-            this.Order = 9;
+            this.Order = 14;
         }
 
         public override async Task<List<IField>> GetFields(string view = "")

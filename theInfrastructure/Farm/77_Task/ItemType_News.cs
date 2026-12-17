@@ -13,7 +13,9 @@ namespace theInfrastructure
             Icon = Icon.News;
             Typ = ItemTypeTyp.Information;
             this.InSubNavigation = false;
-            this.Order = 3;
+            this.Order = 21;
+            this.Line = true;
+            this.Group = "Information";
         }
 
         public override async Task<List<IField>> GetFields(string view = "")

@@ -14,8 +14,9 @@ namespace theInfrastructure
             Typ = ItemTypeTyp.Folder;
             this.InSubNavigation = false;
 
-            this.Order = 7;
+            this.Order = 11;
             this.ShowInTaskBarNavigation = false;
+            this.Line = true;
         }
 
         // ItemTypes 

@@ -12,6 +12,7 @@ namespace theInfrastructure
             Title = "Erinnerung";
             Icon = Icon.Reminder;
             Typ = ItemTypeTyp.Appointment;
+            this.Order = 5;
         }
 
         public override async Task<List<IField>> GetFields(string view = "")

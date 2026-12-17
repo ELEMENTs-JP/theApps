@@ -13,7 +13,7 @@ namespace theInfrastructure
             Title = "Document-Set";
             this.InSubNavigation = false;
             this.Order = 1;
-            Description = "";
+            Description = "Ein Document Set ist eine strukturierte, vorgangsbezogene Sammlung aller relevanten Dokumente und Dateien, die einem spezifischen Geschäftsvorgang zugeordnet sind.";
             this.IsPathElement = true;
             this.AppItemType = true;
             this.HtmlIcon = "";

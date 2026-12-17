@@ -147,7 +147,17 @@
 
                         @if (it.Line == true)
                         {
-                            <div class="border-hover mx-2 my-1"></div>
+                            <div class="border-hover mx-2 my-1">
+                                @if (!string.IsNullOrEmpty(it.Group))
+                                {
+                                    <small class="text-secondary fw-bold">
+                                        @it.Group
+                                    </small>
+                                }
+
+                            </div>
+
+                          
                         }
 
                         <div class="rounded-2 hover pointer p-1 px-2 fw-bold

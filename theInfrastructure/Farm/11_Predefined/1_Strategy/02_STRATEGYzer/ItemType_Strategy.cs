@@ -19,7 +19,7 @@ namespace theInfrastructure
             this.HtmlIcon = "";
 
             // Related ItemTypes for Search 
-            RelatedItemTypes = new() { new() { ItemType = "Dimension" } };
+            RelatedItemTypes = new() { new() { ItemType = "Initiative" }, new() { ItemType = "Dimension" } };
         }
 
         // Views 

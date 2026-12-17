@@ -26,7 +26,7 @@ namespace theInfrastructure
             {
                 GUID = new Guid("8E4A9696-A9D5-453B-BBBC-F418CB03CA6D"),
                 MasterGUID = Guid.Empty,
-                Title = "Issue Qualification",
+                Title = "Qualification",
                 ["Description"] = "",
                 ["IsActive"] = "true",
                 ["Typ"] = "IQ",
@@ -38,7 +38,7 @@ namespace theInfrastructure
             {
                 GUID = new Guid("3762020B-105B-47B6-8EB0-D72D431A73E5"),
                 MasterGUID = Guid.Empty,
-                Title = "Issue Tracking",
+                Title = "Pipeline",
                 ["Description"] = "",
                 ["IsActive"] = "true",
                 ["Typ"] = "Issue",
@@ -55,6 +55,10 @@ namespace theInfrastructure
 
             // ItemTypes 
             ItemTypes.Add(new ItemType_Issue());
+
+            ItemTypes.Add(new ItemType_Piece());
+            ItemTypes.Add(new ItemType_CE());
+            ItemTypes.Add(new ItemType_Deployment());
 
             return ItemTypes;
         }

@@ -15,7 +15,7 @@ namespace theInfrastructure
             IsActive = true;
             IsNavigation = true;
             Typ = AppTyp.Predefined;
-            this.HasReporting = true;
+            this.HasReporting = false;
             Sortierung = 3;
         }
 
@@ -42,6 +42,10 @@ namespace theInfrastructure
 
             // ItemTypes 
             ItemTypes.Add(new ItemType_DocumentSet());
+
+            ItemTypes.Add(new ItemType_Folder());
+            ItemTypes.Add(new ItemType_Tag());
+            ItemTypes.Add(new ItemType_Label());
 
             return ItemTypes;
         }
