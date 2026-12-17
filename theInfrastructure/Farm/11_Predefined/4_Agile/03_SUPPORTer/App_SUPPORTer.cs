@@ -15,13 +15,25 @@ namespace theInfrastructure
             IsActive = true;
             IsNavigation = true;
             Typ = AppTyp.Predefined;
-            this.HasReporting = true;
+            this.HasReporting = false;
             Sortierung = 3;
         }
 
         public override async Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association)
         {
             List<IDTO> Boards = new();
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("8E4A9696-A9D5-453B-BBBC-F418CB03CA6D"),
+                MasterGUID = Guid.Empty,
+                Title = "Issue Qualification",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "IQ",
+                ["ItemType"] = "Issue",
+                //["ParentItemType"] = "Project",
+            });
+
             Boards.Add(new DTO()
             {
                 GUID = new Guid("3762020B-105B-47B6-8EB0-D72D431A73E5"),

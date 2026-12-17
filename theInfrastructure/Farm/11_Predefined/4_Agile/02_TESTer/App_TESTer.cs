@@ -15,7 +15,7 @@ namespace theInfrastructure
             IsActive = true;
             IsNavigation = true;
             Typ = AppTyp.Predefined;
-            this.HasReporting = true;
+            this.HasReporting = false;
             Sortierung = 3;
         }
 
@@ -43,7 +43,15 @@ namespace theInfrastructure
             List<IItemType> ItemTypes = new();
 
             // ItemTypes 
+            ItemTypes.Add(new ItemType_TestConcept());
+
+            ItemTypes.Add(new ItemType_TestEnvironment());
+            ItemTypes.Add(new ItemType_TestData());
+            
             ItemTypes.Add(new ItemType_TestCase());
+            ItemTypes.Add(new ItemType_TestRun());
+            ItemTypes.Add(new ItemType_TestStep());
+            ItemTypes.Add(new ItemType_TestResult());
 
             return ItemTypes;
         }

@@ -61,6 +61,8 @@ namespace theInfrastructure
             // ItemTypes 
             ItemTypes.Add(new ItemType_Project());
             ItemTypes.Add(new ItemType_Milestone());
+            ItemTypes.Add(new ItemType_Phase());
+            ItemTypes.Add(new ItemType_Package());
 
             return ItemTypes;
         }

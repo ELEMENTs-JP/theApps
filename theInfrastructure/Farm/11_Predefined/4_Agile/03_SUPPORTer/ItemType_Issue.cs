@@ -57,12 +57,25 @@ namespace theInfrastructure
 
             if (view == "" || view == "init")
             {
+
+                fields.Add(new Field()
+                {
+                    Column = "Inhalt",
+                    Title = "Inhalt",
+                    Typ = FieldTyp.Markdown,
+                    CSS = "col-12",
+                    Description = "Beschreibung des Sachverhalts",
+                    OnDisplay = new FieldDisplay(true, true, false, false),
+                });
+
+                
+
                 fields.Add(new Field()
                 {
                     Column = "Typ",
                     Title = "Typ",
                     Typ = FieldTyp.DropDown,
-                    CSS = "col-12 col-lg-12",
+                    CSS = "col-12 col-lg-4",
                     Description = "Typ des Issue?",
                     DefaultValue = "Event",
                     Items = new List<string>() {
@@ -73,83 +86,22 @@ namespace theInfrastructure
                     },
                 });
 
-
-
-
-
-
                 fields.Add(new Field()
                 {
-                    Column = "Value",
-                    Title = "Nutzen",
-                    Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Der Nutzen des Produktes",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
-                });
-                fields.Add(new Field()
-                {
-                    Column = "USP",
-                    Title = "USP",
-                    Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Das Einzigartigkeitsargument",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
+                    Column = "Phase",
+                    Title = "Phase",
+                    Typ = FieldTyp.TextBlock,
+                    CSS = "col-12 col-lg-4",
+                    Description = "Phase des Issue",
+                    DefaultValue = "Incomming",
+                    Items = new List<string>() {
+                        "in Analyse",  "in Bearbeitung",
+                        "blockiert / wartend",
+                        "Testen / Review",
+                        "abgeschlossen",
+                    },
                 });
 
-                fields.Add(new Field()
-                {
-                    Column = "-s-",
-                    Title = "Scope",
-                    Typ = FieldTyp.HR,
-                    CSS = "col-12"
-                });
-                fields.Add(new Field()
-                {
-                    Column = "In-Scope",
-                    Title = "In-Scope",
-                    Typ = FieldTyp.CheckListBox,
-                    CSS = "col-12 col-lg-6",
-                    Description = "Was ist abgedeckt.",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                    LabelCSS = "text-success",
-                });
-
-                fields.Add(new Field()
-                {
-                    Column = "Out-of-Scope",
-                    Title = "Out-of-Scope",
-                    Typ = FieldTyp.CheckListBox,
-                    CSS = "col-12 col-lg-6",
-                    Description = "Was ist nicht abgedeckt.",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                    LabelCSS = "text-danger",
-                });
-
-                   fields.Add(new Field()
-                {
-                    Column = "-z-",
-                    Title = "Zuordnung",
-                    Typ = FieldTyp.HR,
-                    CSS = "col-12"
-                });
-
-                fields.Add(new Field()
-                {
-                    Column = "Start",
-                    Title = "Start",
-                    Typ = FieldTyp.Date,
-                    CSS = "col-12 col-lg-6",
-                    Description = "Beginn des Projektes",
-                });
-                fields.Add(new Field()
-                {
-                    Column = "Ende",
-                    Title = "Ende",
-                    Typ = FieldTyp.Date,
-                    CSS = "col-12 col-lg-6",
-                    Description = "Ende des Projektes (geplant)",
-                });
 
                 fields.Add(new Field()
                 {
@@ -158,8 +110,42 @@ namespace theInfrastructure
                     Typ = FieldTyp.Select,
                     ItemType = "User",
                     CSS = "col-12 col-lg-4",
-                    Description = "Wer ist der Owner dieses Produktes?",
+                    Description = "Wer ist der Owner?",
                 });
+
+
+
+         
+
+
+
+
+                fields.Add(new Field()
+                {
+                    Column = "-z-",
+                    Title = "Terminierung",
+                    Typ = FieldTyp.HR,
+                    CSS = "col-12"
+                });
+
+                fields.Add(new Field()
+                {
+                    Column = "Start",
+                    Title = "Aufnahme",
+                    Typ = FieldTyp.Date,
+                    CSS = "col-12 col-lg-6",
+                    Description = "",
+                });
+                fields.Add(new Field()
+                {
+                    Column = "Ende",
+                    Title = "Abschluss",
+                    Typ = FieldTyp.Date,
+                    CSS = "col-12 col-lg-6",
+                    Description = "",
+                });
+
+              
 
               
             }

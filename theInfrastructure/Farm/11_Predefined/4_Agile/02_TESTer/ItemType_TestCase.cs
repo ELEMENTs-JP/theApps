@@ -12,14 +12,15 @@ namespace theInfrastructure
             Name = "TestCase";
             Title = "Test-Case";
             this.InSubNavigation = false;
-            this.Order = 1;
+            this.Order = 31;
             Description = "";
             this.IsPathElement = true;
-            this.AppItemType = true;
+            this.AppItemType = false;
             this.HtmlIcon = "";
+            this.Line = true;
 
             // Related ItemTypes for Search 
-            // RelatedItemTypes = new() { new() { ItemType = "Feature" }, new() { ItemType = "Epic" } };
+            RelatedItemTypes = new() { new() { ItemType = "TestConcept" }, new() { ItemType = "TestRun" }, new() { ItemType = "TestEnvironment" } };
         }
 
         // Views 

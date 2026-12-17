@@ -92,12 +92,12 @@ namespace theInfrastructure
             }
         }
 
-        public async Task<IDTO> UpdateMetadata(string value, IDTO entry)
+        public async Task<IDTO> UpdateMetadata(string value, IDTO entry, string column = "Typ")
         {
             if (entry == null)
                 return null;
 
-            entry["Typ"] = value;
+            entry[column] = value;
             await sql.Update(entry);
 
             await InvokeAsync(StateHasChanged);

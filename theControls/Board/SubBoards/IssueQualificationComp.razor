@@ -9,7 +9,7 @@
 
 @if (Item != null)
 {
-    <div class="p-2">
+       <div class="p-2">
         <DragDropContainer Zone="Default" Title="Incomming" Entries="@Items" CSS="bg-background border rounded-2 p-2 "
                            ZoneProperty="@( $"{ZoneParameter}" )"
                            SortProperty="@( $"{SortParameter}" )"
@@ -26,13 +26,14 @@
 
     <div class="row g-0">
         <div class="col-12 p-2">
-            <DragDropContainer Zone="InAnalysis" Title="in Analyse" Entries="@Items" CSS="border rounded-2 p-2" 
+            <DragDropContainer Zone="Event" Title="Event" Entries="@Items" CSS="bg-surface-secondary rounded-2 p-2"
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Event", e, "Typ");  } )"
                 ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })" >
                 <ItemTemplate Context="entry">
 
-                    <ListItem @key="@entry.GUID" Item="@entry" 
+                    <ListItem @key="@entry.GUID" Item="@entry" Properties="@( new List<string>() { "Typ" })"
                                 IsSortable="true" CSS="border rounded-2 p-1 m-2"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
@@ -40,53 +41,90 @@
             </DragDropContainer>
         </div>
         <div class="col-6 p-2">
-            <DragDropContainer Zone="InProgress" Title="in Bearbeitung" Entries="@Items" CSS="border rounded-2 p-2 "
+            <DragDropContainer Zone="Incident" Title="Incident" Entries="@Items" CSS="bg-surface-secondary rounded-2 p-2 "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Incident", e, "Typ");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
                     <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                              Properties="@( new List<string>() { "Typ" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>
             </DragDropContainer>
         </div>
         <div class="col-6 p-2">
-            <DragDropContainer Zone="OnHold" Title="blockiert / wartend" Entries="@Items" CSS="border rounded-2 p-2 "
+            <DragDropContainer Zone="ServiceRequest" Title="Service Request" Entries="@Items" CSS="bg-surface-secondary rounded-2 p-2 "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Service Request", e, "Typ");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
                     <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                              Properties="@( new List<string>() { "Typ" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>
             </DragDropContainer>
         </div>
         <div class="col-12 p-2">
-            <DragDropContainer Zone="InTest" Title="Testen / Review" Entries="@Items" CSS="border rounded-2 p-2 "
+            <DragDropContainer Zone="Problem" Title="Problem" Entries="@Items" CSS="bg-surface-secondary rounded-2 p-2 "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Problem", e, "Typ");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
                     <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                              Properties="@( new List<string>() { "Typ" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>
             </DragDropContainer>
         </div>
-
-        <div class="col-12 p-2">
-            <DragDropContainer Zone="Closed" Title="abgeschlossen" Entries="@Items" CSS="border rounded-2 p-2 "
+        <div class="col-6 p-2">
+            <DragDropContainer Zone="KnownError" Title="Known Error" Entries="@Items" CSS="bg-surface-secondary rounded-2 p-2 "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Known Error", e, "Typ");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
                     <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                              Properties="@( new List<string>() { "Typ" })"
+                              ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
+
+                </ItemTemplate>
+            </DragDropContainer>
+        </div>
+        <div class="col-6 p-2">
+            <DragDropContainer Zone="Workaround" Title="Workaround" Entries="@Items" CSS="bg-surface-secondary rounded-2 p-2 "
+                               ZoneProperty="@( $"{ZoneParameter}" )"
+                               SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Workaround", e, "Typ");  } )"
+                               ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
+                <ItemTemplate Context="entry">
+
+                    <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                              Properties="@( new List<string>() { "Typ" })"
+                              ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
+
+                </ItemTemplate>
+            </DragDropContainer>
+        </div>
+        <div class="col-12 p-2">
+            <DragDropContainer Zone="Change" Title="Change" Entries="@Items" CSS="bg-surface-secondary rounded-2 p-2 "
+                               ZoneProperty="@( $"{ZoneParameter}" )"
+                               SortProperty="@( $"{SortParameter}" )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Change", e, "Typ");  } )"
+                               ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
+                <ItemTemplate Context="entry">
+
+                    <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                              Properties="@( new List<string>() { "Typ" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>
@@ -94,8 +132,7 @@
         </div>
     </div>
 
-
-
+ 
 }
 
 @code {
@@ -120,8 +157,6 @@
 
         await Init();
     }
-
-
 
     public async void OnMessageDone(AppMessage msg)
     {
