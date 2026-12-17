@@ -3,77 +3,87 @@
 @inject TimerService timer
 @inherits BaseCtl
 
-<div class="position-relative rounded p-1 px-3">
 
+<div class="hover rounded pointer" data-bs-toggle="offcanvas"
+     data-bs-target="#bsOcReminder">
+    <i class="bi bi-calendar-check"></i>
+</div>
 
-@* 
-
-
-    <div class="dropup-center dropup">
-        <div class="" data-bs-toggle="dropdown" aria-expanded="false">
-            
-        </div>
-        <div class="dropdown-menu">
-
-        </div>
+<div class="offcanvas offcanvas-end m-2 rounded-2" 
+        data-bs-scroll="true" tabindex="-1" 
+        id="bsOcReminder" >
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title">Erinnerungen</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
- *@
+    <div class="offcanvas-body">
+      
+        <div class="btn my-2 mb-5 w-100" @onclick="CheckRemindersAsync">Aktualisieren</div>
 
-
-
-    <div id="@( "frame_popup_" + ID )" class="@(" w-100 dropup-center dropup")) ">
-
-        <div id="@( "link_popup_" + ID )" class="@(" row align-items-center ")" data-bs-toggle="dropdown">
-
-            @*  d-none d-xl-block   *@
-            <div id="@( "head_popup_" + ID )" class="col p-2 hover rounded pointer">
-                @* <ToolTip Title="@( "Letzte Überprüfung:" + (lastExecution == DateTime.MinValue ? "Noch keine" : lastExecution.ToString("HH:mm:ss")) )">
-                </ToolTip> *@
-                    <SymbolIcon Symbol="Icon.Reminder" Size="24" />
-            </div>
-@*             <div class="@( "col-auto pointer hover rounded-2 px-1 me-2  dropdown-toggle")"
-                 style="padding-right: 0.5rem !important;">
-            </div> *@
+        <div class="py-1">
+            <h3 class="h3 text-secondary">Heute</h3>
         </div>
 
-        <div id="@( "body_popup_" + ID )" class="@( "dropdown-menu w-100 ")" style="@MenuStyle">
-
-            <div class="row g-0">
-                <div class="col">
-                    <div class="dropdown-header">Erinnerungen</div>
+        @foreach (IDTO item in Reminder.Where(se => se["Date"].ToSecureDateTime().Date == DateTime.Now.Date))
+        {
+            <div class="d-flex m-1 mx-2 hover pointer rounded-2 p-1"
+                 @onclick="@( e => { nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID); })">
+                      
+                <div class="flex-fill p-1">
+                    @item.Title
+                </div>
+                <div class="p-1">
+                    @item["Date"].ToSecureDateTime().ToShortDateString()
+                </div>
+                <div class="p-1">
+                    @item["Time"].ToSecureDateTime().ToShortTimeString()
                 </div>
             </div>
-
-         
-
-
-            <div class="@( " overflow-y-auto " )" style="@( MaxHeightCSS )">
-
-                @foreach (IDTO item in Reminder)
-                {
-                    <div class="d-flex m-1 mx-2 hover pointer rounded-2 p-1"
-                        @onclick="@( e => { nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name,item.ItemType, item.GUID); } )" >
-                      
-                        <div class="flex-fill p-1">
-                            @item.Title
-                        </div>
-                        <div class="p-1">
-                            @item["Date"].ToSecureDateTime().ToShortDateString()
-                        </div>
-                        <div class="p-1">
-                            @item["Time"].ToSecureDateTime().ToShortTimeString()
-                        </div>
-                    </div>
-                }
-
-            </div>
-
-         
+        }
+        <div class="hr hr-sm"></div>
+        <div class="py-1">
+            <h3 class="h3 text-secondary">demnächst</h3>
         </div>
+
+        @foreach (IDTO item in Reminder.Where(se => se["Date"].ToSecureDateTime().Date > DateTime.Now.Date && se["Date"].ToSecureDateTime().Date.Year == DateTime.Now.Date.Year))
+        {
+            <div class="d-flex m-1 mx-2 hover pointer rounded-2 p-1"
+                 @onclick="@( e => { nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID); })">
+                      
+                <div class="flex-fill p-1">
+                    @item.Title
+                </div>
+                <div class="p-1">
+                    @item["Date"].ToSecureDateTime().ToShortDateString()
+                </div>
+                <div class="p-1">
+                    @item["Time"].ToSecureDateTime().ToShortTimeString()
+                </div>
+            </div>
+        }
+
+        <div class="hr hr-sm"></div>
+        <div class="py-1">
+            <h3 class="h3 text-secondary">nächstes Jahr</h3>
+        </div>
+
+        @foreach (IDTO item in Reminder.Where(se => se["Date"].ToSecureDateTime().Date.Year > DateTime.Now.Year))
+        {
+            <div class="d-flex m-1 mx-2 hover pointer rounded-2 p-1"
+                 @onclick="@( e => { nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID); })">
+                      
+                <div class="flex-fill p-1">
+                    @item.Title
+                </div>
+                <div class="p-1">
+                    @item["Date"].ToSecureDateTime().ToShortDateString()
+                </div>
+                <div class="p-1">
+                    @item["Time"].ToSecureDateTime().ToShortTimeString()
+                </div>
+            </div>
+        }
     </div>
-
-
-
 </div>
 
 @code {
@@ -118,13 +128,13 @@
         IQueryResult result = await sql.GetItems(qp);
         Items = result.Items;
 
-        // Aktiv 
+        // Aktiv
         Items = Items.Where(se => se["IsActive"].ToSecureBool() == true).ToList();
 
         // inkl. Heute (nicht beendet)
         Items = Items.Where(se => se["Stop"].ToSecureDateTime().Date >= DateTime.Now.Date).ToList();
 
-        // Reminder 
+        // Reminder
         Reminder = Items;
 
         // Tag (älter als Heute) nur heutige Reminder
@@ -153,6 +163,7 @@
         string Intervall = item["Intervall"].ToSecureString();
         DateTime date = item["Date"].ToSecureDateTime();
 
+        // Datum 
         if (Intervall == "Tag")
         {
             item["Date"] = date.AddDays(1).ToDateField();
@@ -164,6 +175,20 @@
         if (Intervall == "Monat")
         {
             item["Date"] = date.AddMonths(1).ToDateField();
+        }
+        if (Intervall == "Jahr")
+        {
+            item["Date"] = date.AddYears(1).ToDateField();
+        }
+
+        // Uhrzeit 
+        if (Intervall == "Stunde")
+        {
+            item["Time"] = DateTime.Now.AddHours(1).ToTimeField();
+        }
+        if (Intervall == "Minute")
+        {
+            item["Time"] = DateTime.Now.AddMinutes(1).ToTimeField();
         }
 
         await sql.Update(item);

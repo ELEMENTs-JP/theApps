@@ -114,6 +114,10 @@
     color: var(--tblr-primary);
 }
 
+.hr-sm {
+    margin: 1.1rem 0;
+}
+
 .progress-bar {
     background-color: var(--tsp-label) !important;
 }

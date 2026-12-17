@@ -291,7 +291,7 @@ namespace theInfrastructure
                     Title = "Intervall",
                     Typ = FieldTyp.DropDown,
                     Column = "Intervall",
-                    Items = new List<string>() { "Tag", "Woche", "Monat" },
+                    Items = new List<string>() { "Minute", "Stunde", "Tag", "Woche", "Monat", "Jahr" },
                     CSS = " col-12 col-md-7 col-lg-8 ",
                     OnDevice = DeviceDisplay.Desktop
                 });

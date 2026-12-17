@@ -26,24 +26,23 @@
                     </Navigation>
                 </Sidebar>
             </div>
-            <main class="d-flex flex-column" 
-                style="">
-                <div class="header hstack px-3 bg-surface">
+            <main class="d-flex flex-column" style="">
+                <div id="appLayout_header" class="header hstack px-3 bg-surface">
                     @Header
                 </div>
-                <div class="menu px-3">
+                <div id="appLayout_menu" class="menu px-3">
                     @Menu
                 </div>
-                <div class="p-3 px-4 scrollable flex-fill">
+                <div id="appLayout_content" class="p-3 px-4 scrollable flex-fill">
                     @Body
                 </div>
-                <div class="footer">
+                <div id="appLayout_footer" class="footer">
                     @Footer
                 </div>
 
                 @if (sec.Configuration.TaskBar)
                 {
-                    <div class="bar p-1 px-2 glass rounded-2 align-items-center">
+                    <div id="appLayout_taskbar" class="bar p-1 px-2 glass rounded-2 align-items-center">
                         @Bar
                     </div>
                 }

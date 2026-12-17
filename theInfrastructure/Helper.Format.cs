@@ -704,6 +704,69 @@ namespace theInfrastructure
 
             return val;
         }
+
+        public static string ToTimeField(this object? obj, bool includeSeconds = true)
+        {
+            string format = includeSeconds ? "HH:mm:ss" : "HH:mm";
+
+            if (obj == null)
+            {
+                return string.Empty;
+            }
+
+            // 1. DateTime-Typ
+            if (obj is DateTime dt)
+            {
+                return dt.ToString(format, CultureInfo.InvariantCulture);
+            }
+
+            // 2. DateOnly-Typ (.NET 6+)
+            if (obj is DateOnly)
+            {
+                return string.Empty;
+            }
+
+            // 3. TimeOnly-Typ (.NET 6+)
+            if (obj is TimeOnly to)
+            {
+                return to.ToString(format, CultureInfo.InvariantCulture);
+            }
+
+            // 4. TimeSpan-Typ
+            if (obj is TimeSpan ts)
+            {
+                return DateTime.MinValue.Add(ts).ToString(format, CultureInfo.InvariantCulture);
+            }
+
+            // 5. String-Eingaben (z. B. aus HTML <input type="time">)
+            string strInput = obj.ToString()?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(strInput))
+            {
+                return string.Empty;
+            }
+
+            string[] timeFormats = ["HH:mm:ss", "HH:mm", "H:mm:ss", "H:mm", "hh:mm:ss tt", "hh:mm tt"];
+
+            if (TimeOnly.TryParseExact(strInput, timeFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out TimeOnly parsedTimeExact) ||
+                TimeOnly.TryParseExact(strInput, timeFormats, CultureInfo.CurrentCulture, DateTimeStyles.None, out parsedTimeExact))
+            {
+                return parsedTimeExact.ToString(format, CultureInfo.InvariantCulture);
+            }
+
+            if (TimeOnly.TryParse(strInput, CultureInfo.InvariantCulture, DateTimeStyles.None, out TimeOnly parsedTime) ||
+                TimeOnly.TryParse(strInput, CultureInfo.CurrentCulture, DateTimeStyles.None, out parsedTime))
+            {
+                return parsedTime.ToString(format, CultureInfo.InvariantCulture);
+            }
+
+            if (DateTime.TryParse(strInput, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDateTime) ||
+                DateTime.TryParse(strInput, CultureInfo.CurrentCulture, DateTimeStyles.None, out parsedDateTime))
+            {
+                return parsedDateTime.ToString(format, CultureInfo.InvariantCulture);
+            }
+
+            return string.Empty;
+        }
         public static string ToDateField(this object? obj)
         {
             if (obj == null)
