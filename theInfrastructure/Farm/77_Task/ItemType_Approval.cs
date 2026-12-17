@@ -10,6 +10,7 @@ namespace theInfrastructure
         public ItemType_Approval()
         {
             Name = "Approval";
+            Title = "Genehmigung";
             Icon = Icon.Task;
             this.InSubNavigation = false;
             this.Order = 99;
@@ -57,7 +58,7 @@ namespace theInfrastructure
             Fields.Add(new Field() { Title = "Assignment", Typ = FieldTyp.HR });
             Fields.Add(new Field()
             {
-                Title = "Owner", Description= "Legt den Eigentümer der Aufgabe fest.",
+                Title = "Antragsteller", Description= "Legt den Eigentümer der Genehmigung fest.",
                 Typ = FieldTyp.Select,
                 Association = AssociationTyp.Parents,
                 ItemType = "User",
@@ -69,25 +70,49 @@ namespace theInfrastructure
 
             Fields.Add(new Field()
             {
-                Title = "Assign To",
+                Title = "Genehmiger",
                 Typ = FieldTyp.Select,
                 Association = AssociationTyp.Related,
                 ItemType = "User",
                 Column = "AssignTo",
-                Description = "Legt die fachliche und operative Verantwortung fest",
+                Description = "Person die den Sachverhalt zu genehmigen hat.",
                 CSS = " col-12 col-md-4 col-lg-4 "
             });
 
             Fields.Add(new Field()
             {
-                Title = "needed by",
+                Title = "zu genehmigen bis",
                 Typ = FieldTyp.Date,
                 Formatierung = TextFormat.Datum,
                 Column = "NeedBy",
-                Description = "Entscheidung wird bis zu folgendem Termin benötigt",
+                Description = "Entscheidung wird bis zum Datum benötigt",
                 CSS = " col-12 col-md-4 col-lg-4 ",
                 OnDisplay = new FieldDisplay(true, true, true, true),
                 OnDevice = DeviceDisplay.Desktop
+            });
+
+            Fields.Add(new Field() { Title = "Freigabe", Typ = FieldTyp.HR });
+            Fields.Add(new Field()
+            {
+                Title = "Freigabe",
+                Typ = FieldTyp.Approval,
+                Column = "Freigabe",
+                Description = "Die finale Entscheidung",
+                CSS = " col-12 col-md-4 col-lg-4 ",
+                DefaultValue = "offen",
+                Items = new List<string>() { "offen", "zurückgestellt", "abgelehnt", "genehmigt" },
+                OnDisplay = new FieldDisplay(true, false, true, true),
+                OnDevice = DeviceDisplay.Desktop
+            });
+
+            Fields.Add(new Field()
+            {
+                Title = "Kommentar",
+                Typ = FieldTyp.Markdown,
+                Column = "Comment",
+                Description = "Kommentar zur Freigabe",
+                CSS = " col-12  col-md-8 col-lg-8 ",
+                OnDisplay = new FieldDisplay(true, false, false, false),
             });
 
             return Fields;

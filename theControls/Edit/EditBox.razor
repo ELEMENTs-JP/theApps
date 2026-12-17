@@ -97,6 +97,7 @@
                 Field.Typ == FieldTyp.AssociationTyp ||
                 Field.Typ == FieldTyp.Language ||
                 Field.Typ == FieldTyp.Currency ||
+                Field.Typ == FieldTyp.Approval ||
                 Field.Typ == FieldTyp.User ||
                  Field.Typ == FieldTyp.Priority ||
                  Field.Typ == FieldTyp.Status ||
@@ -146,6 +147,10 @@
                     {
                         <TagBox Item="@headitem" />
                     }
+                    else if (Field.Typ == FieldTyp.Approval)
+                    {
+                        <ApprovalBox Item="@headitem" />
+                    }
                     else
                     {
                         @headitem.Title.ToSecureString()
@@ -176,6 +181,10 @@
                     else if (Field.Typ == FieldTyp.NoteColors)
                     {
                         <ColorBar Item="@entry" />
+                    }
+                    else if (Field.Typ == FieldTyp.Approval)
+                    {
+                        <ApprovalBox Item="@entry" />    
                     }
                     else
                     {
@@ -386,9 +395,11 @@
         if (Context == null || Context.ItemType == null)
             return;
 
+        // Permissions 
         hasUpdatePermission = await sec.HasItemTypePermission(Context.ItemType, SecurityFunction.Update);
         this.IsEditable = hasUpdatePermission;
 
+        // LOad Items 
         this.Items = await Helper.InitDropDown(Field, sql, appService);
 
         if (this.Field.Typ == FieldTyp.Gewichtung)

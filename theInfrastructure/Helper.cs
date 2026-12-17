@@ -556,6 +556,15 @@ namespace theInfrastructure
                 Items.Add(new DTO() { ID = "neutral", Title = "neutral" });
                 Items.Add(new DTO() { ID = "negativ", Title = "negativ" });
             }
+            else if (field.Typ == FieldTyp.Approval)
+            {
+                Items.Add(new DTO() { ID = "offen", Title = "offen", ["Icon"] = "..." });
+                Items.Add(new DTO() { ID = "neutral", Title = "neutral", ["Icon"] = "<i class=\"bi bi-octagon text-secondary\"></i>" });
+                Items.Add(new DTO() { ID = "uneinig", Title = "uneinig", ["Icon"] = "<i class=\"bi bi-question-lg text-secondary\"></i>" });
+                Items.Add(new DTO() { ID = "zurückgestellt", Title = "zurückgestellt", ["Icon"] = "<i class=\"bi bi-dash-lg text-blue\"></i>" });
+                Items.Add(new DTO() { ID = "abgelehnt", Title = "abgelehnt", ["Icon"] = "<i class=\"bi bi-x-lg text-danger\"></i>" });
+                Items.Add(new DTO() { ID = "genehmigt", Title = "genehmigt", ["Icon"] = "<i class=\"bi bi-check-lg text-success\"></i>" });
+            }
             else if (field.Typ == FieldTyp.BoardTyp)
             {
                 Items.Add(new DTO() { ID = "Business Model Canvas", Title = "Business Model Canvas" });

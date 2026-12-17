@@ -1,0 +1,23 @@
+﻿
+<div class="d-flex align-items-center flex-nowrap @CSS">
+
+    <div class="px-1">
+        @((MarkupString)Item["Icon"])
+    </div>
+
+    <div class="px-1 text-truncate-1">
+        @Item.Title
+    </div>
+
+</div>
+
+@code {
+
+    [Parameter]
+    public IDTO Item { get; set; } 
+
+    
+    [Parameter]
+    public string CSS { get; set; } = string.Empty;
+
+}
