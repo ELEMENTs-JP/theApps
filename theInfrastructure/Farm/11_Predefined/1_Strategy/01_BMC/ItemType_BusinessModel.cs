@@ -142,6 +142,17 @@ namespace theInfrastructure
                     DefaultValue = "Cloud",
                     Items = new List<string>() { "Cloud", "Local", "Service" },
                 });
+
+                fields.Add(new Field()
+                {
+                    Column = "Canvas",
+                    Title = "Canvas",
+                    Typ = FieldTyp.DropDown,
+                    CSS = "col-12 col-lg-4",
+                    Description = "Canvas",
+                    DefaultValue = "normal",
+                    Items = new List<string>() { "normal", "erweitert" },
+                });
             }
             
 

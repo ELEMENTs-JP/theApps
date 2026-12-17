@@ -1,7 +1,7 @@
 ﻿@using theControls.Board.SubBoards
 @inherits BaseCtl
 
-<Frame Border="true" ContentCSS=" p-2 ">
+<Frame Border="true" ContentCSS=" p-2 min-canvas-height ">
     <Header>
         <Header PreTitle="@( (Item != null) ? Item.ItemType : "" )"
                 Title="@( (Item != null) ? Item.Title : "Keine Auswahl" )"
@@ -97,6 +97,16 @@
         }
     
     </Content>
+    <Bottom>
+   
+        <div>
+            <AddFast RelatedItem="@this.RelatedItem" 
+                     ItemType="@( appService.BuildItemType(Item["ItemType"]).Result )"
+                    OnItemAdded="@( e => {  } )" OnRelatedItemAdded="@( e => {  } )"
+                     Association="@AssociationTyp.Connection" />
+        </div>
+
+    </Bottom>
 </Frame>
 
 
