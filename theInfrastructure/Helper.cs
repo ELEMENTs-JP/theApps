@@ -798,7 +798,7 @@ namespace theInfrastructure
             };
         }
 
-        public static object MapProperties(object UI, object DB)
+        public static object MapProperties(IDTO UI, IDTO DB)
         {
             // check Objects 
             if (UI == null || DB == null)
@@ -815,10 +815,11 @@ namespace theInfrastructure
 
             foreach (PropertyInfo pi in properties)
             {
-                //check 
+                // Prüfung auf NULL  
                 if (pi == null)
                     continue;
 
+                // Prüfung ob gelesen werden kann 
                 if (!pi.CanRead)
                     continue;
 
@@ -834,11 +835,11 @@ namespace theInfrastructure
                     continue;
 
 
-                // get old value 
-                object uiValue = null;
+                // get new UI value 
+                object theNewValue = null;
                 try
                 {
-                    uiValue = pi.GetValue(UI);
+                    theNewValue = pi.GetValue(UI);
                 }
                 catch (Exception ex)
                 {
@@ -848,12 +849,13 @@ namespace theInfrastructure
                 try
                 {
                     // SAVE VALUE to dbObject : set new Value 
-                    DB.GetType().GetProperty(pi.Name).SetValue(DB, uiValue);
+                    DB.GetType().GetProperty(pi.Name).SetValue(DB, theNewValue);
                 }
                 catch (Exception ex)
                 {
                     System.Diagnostics.Debug.WriteLine("FAIL : Map Properties By Reflection 2 : " + ex.Message);
                 }
+
             }
 
             return DB;

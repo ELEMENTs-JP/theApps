@@ -328,10 +328,13 @@ namespace theInfrastructure
     }
     public class ItemHistory
     {
-        public static ItemHistory Empty(string value) => new ItemHistory { OldValue = value, NewValue = string.Empty, ChangeDate = DateTime.Now };
+
         public string OldValue { get; set; } = string.Empty;
         public string NewValue { get; set; } = string.Empty;
-        public DateTime ChangeDate { get; set; } = DateTime.Now;
+        public string Editor { get; set; } = string.Empty;
+        public string Action { get; set; } = string.Empty;
+        public string Property { get; set; } = string.Empty;
+        public DateTime Date { get; set; } = DateTime.Now;
 
     }
     public class ItemProperty
@@ -360,6 +363,8 @@ namespace theInfrastructure
         [DisplayName("Bearbeiter")]
         public string Editor { get; set; } = string.Empty;
 
+        //[DisplayName("History")]
+        //public string History { get; set; } = string.Empty;
     }
 
     public class FilterParameter : IFilterParameter

@@ -17,8 +17,8 @@ namespace theDatabase
     public class SqlDbService : ISqlDatabaseService
     {
         static DatabaseConfiguration config = null;
-        public static DatabaseConfiguration Configuration 
-        { 
+        public static DatabaseConfiguration Configuration
+        {
             get
             {
                 if (config == null)
@@ -31,10 +31,10 @@ namespace theDatabase
             {
                 config = value;
             }
-        } 
+        }
 
         // Fields 
-        public static string Database { get; set; } = 
+        public static string Database { get; set; } =
             ((SqlDbService.Configuration.DatabaseTyp == "SQLite" ? "Default.db" : "Default.duckdb"));
         public static string ContentRootPath = string.Empty;
         public static Guid GeneralMasterGUID = new Guid("30C61E17-DBD3-4FF1-8BD6-612834D328D9");
@@ -80,7 +80,7 @@ namespace theDatabase
         // CTR 
         public SqlDbService()
         {
-          
+
         }
         public SqlDbService(string contentrootpath)
         {
@@ -703,8 +703,8 @@ namespace theDatabase
             }
 
             // Excluded ItemTypes 
-            query.ItemTypeExcludes = new List<string>() { 
-                "Principal", "User", "Permission", 
+            query.ItemTypeExcludes = new List<string>() {
+                "Principal", "User", "Permission",
                 "App", "ItemType", "Field", "Slot", "Board", "Query", "SearchFilter",
                 "ChatMessage" };
 
@@ -731,7 +731,7 @@ namespace theDatabase
                 Debugger.Break();
             }
 
-     
+
 
             return result;
         }
@@ -803,9 +803,40 @@ namespace theDatabase
 
                     if (dbitem != null)
                     {
+                        // Properties iterieren 
+                        //foreach (ItemProperty ip in dbitem.Properties)
+                        //{
+                        //    // History (old vs new) 
+                        //    string newValue = dto.Properties.Find(se => se.Property == ip.Property).Value ?? string.Empty;
+                        //    string oldValue = dbitem.Properties.Find(se => se.Property == ip.Property).Value ?? string.Empty;
+
+                        //    // check 
+                        //    if (newValue != oldValue)
+                        //    {
+                        //        // History 
+                        //        ItemHistory h = new ItemHistory
+                        //        {
+                        //            Action = "bearbeitet",
+                        //            Date = DateTime.Now,
+                        //            Editor = "Editor",
+                        //            Property = ip.Property.ToSecureString(),
+                        //            OldValue = oldValue.ToSecureString(),
+                        //            NewValue = newValue.ToSecureString(),
+                        //        };
+
+                        //        if (dbitem.Metadata.History == null)
+                        //        {
+                        //            dbitem.Metadata.History = new();
+                        //        }
+                        //        dbitem.Metadata.History.Add(h);
+                        //    }
+                        //}
+
+                        // Titel 
                         dbitem.Title = dto.Title;
                         dbitem.Content = dto.Content;
 
+                        // Metadaten 
                         dbitem.Metadata.EditedAt = DateTime.Now;
                         dbitem.Metadata.EditedBy = Guid.Empty;
                         dbitem.Metadata.Editor = "Hono Lulu";
@@ -814,25 +845,24 @@ namespace theDatabase
                         dbitem = (tbl_CON_Content)Helper.MapProperties(dto, dbitem);
 
                         // Matchcode 
-                        var matchdata = new Dictionary<string, string>
+                        var matchcodeData = new Dictionary<string, string>
                         {
                             { "Title", dbitem.Title ?? string.Empty },
                             { "Content", dbitem.Content ?? string.Empty }
                         };
 
-                        if (dbitem.Properties != null)
+                        // Properties iterieren 
+                        foreach (ItemProperty ip in dbitem.Properties)
                         {
-                            foreach (ItemProperty ip in dbitem.Properties)
+                            // Property auf string.Empty prüfen 
+                            if (!string.IsNullOrEmpty(ip.Property))
                             {
-                                if (!string.IsNullOrEmpty(ip.Property))
-                                {
-                                    matchdata[ip.Property] = ip.Value ?? string.Empty;
-                                }
+                                matchcodeData[ip.Property] = ip.Value ?? string.Empty;
                             }
                         }
 
                         // Erzeugt ein valides JSON: {"Title":"Task","Content":"","Status":"abgeschlossen",...}
-                        dbitem.Matchcode = JsonSerializer.Serialize(matchdata);
+                        dbitem.Matchcode = JsonSerializer.Serialize(matchcodeData);
                     }
 
                     // SAVE 
@@ -914,7 +944,7 @@ namespace theDatabase
                 return info;
             }
 
-         
+
 
             try
             {
@@ -1035,14 +1065,14 @@ namespace theDatabase
 
                 // Ruft Relationen ab, bei denen das DTO Parent ist. 
                 var asParent = await ctx.tbl_TEC_Relation.AsNoTracking()
-                    .Where(pr => pr.ParentGUID == dto.GUID 
+                    .Where(pr => pr.ParentGUID == dto.GUID
                     && (ignoreRelationType || pr.RelationType == relationTypeString))
                     .Select(pr => new { ContentGuid = pr.ChildGUID, pr.RelationType })
                     .ToListAsync();
 
                 // Ruft Relationen ab, bei denen das DTO Child ist. 
                 var asChild = await ctx.tbl_TEC_Relation.AsNoTracking()
-                    .Where(cr => cr.ChildGUID == dto.GUID 
+                    .Where(cr => cr.ChildGUID == dto.GUID
                     && (ignoreRelationType || cr.RelationType == relationTypeString))
                     .Select(cr => new { ContentGuid = cr.ParentGUID, cr.RelationType })
                     .ToListAsync();
@@ -1233,7 +1263,7 @@ namespace theDatabase
 
                 var query = await (from content in ctx.tbl_CON_Content
 
-                                   // Suche Relationen, wo Content das Parent ist und dto.GUID das Child
+                                       // Suche Relationen, wo Content das Parent ist und dto.GUID das Child
                                    join pr in ctx.tbl_TEC_Relation
                                      on new { Parent = content.GUID, Child = dto.GUID }
                                  equals new { Parent = pr.ParentGUID, Child = pr.ChildGUID } into parentRelations
@@ -1482,6 +1512,6 @@ namespace theDatabase
             return info;
         }
 
-    
+
     }
 }

@@ -114,7 +114,43 @@
                 </div>
             }
 
-           
+
+        @*     @if (this.Item != null && this.Item.Metadata != null && this.Item.Metadata.History != null)
+            {
+                <div class="row g-0 p-1 border-bottom border-3 mt-5">
+                    <div class="col-3 p-1 text-muted fw-bold">
+                        Historical Property Changes
+                    </div>
+                    <div class="col-3 p-1 fw-bold">
+                        Eigenschaft
+                    </div>
+                    <div class="col-3 p-1 fw-bold">
+                        old Value
+                    </div>
+                    <div class="col-3 p-1 fw-bold">
+                        new Value
+                    </div>
+                </div>
+
+                foreach (ItemHistory he in this.Item.Metadata.History)
+                {
+                    <div class="row g-0 p-1 border-bottom border-3 mt-5">
+                        <div class="col-3 p-1 text-muted fw-bold">
+                            @he.Action
+                        </div>
+                        <div class="col-3 p-1 fw-bold">
+                            @he.Property
+                        </div>
+                        <div class="col-3 p-1 fw-bold">
+                            @he.OldValue
+                        </div>
+                        <div class="col-3 p-1 fw-bold">
+                            @he.NewValue
+                        </div>
+                    </div>
+                }
+            } *@
+
         </ChildContent>
         <FooterContent>
 
