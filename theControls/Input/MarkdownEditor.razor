@@ -1,4 +1,6 @@
 ﻿@using Markdig
+@using Markdig.Syntax
+@using Markdig.Syntax.Inlines
 
 @if (!string.IsNullOrEmpty(this.Label) && ShowLabel == true)
 {
@@ -8,10 +10,9 @@
 @if (IsEditing)
 {
     @* @onblur= "StopEdit" *@
-    <div class="position-relative overlay-container" >
-        <textarea @ref="_textarea" rows="9" 
-                  class="@( (IsEditable ? " editbox inputBox " : " viewbox no-select ")) @CssClass @(Overlay != null ? "pe-6" : "")"
-                  value="@Value"
+    <div class="position-relative overlay-container">
+        <textarea @ref="_textarea" rows="9" class="@( (IsEditable ? " editbox inputBox " : " viewbox no-select ")) @CssClass @(Overlay != null ? "pe-6" : "")"
+                  value="@Value" style="resize: vertical;"
                   @oninput="HandleInput"></textarea>
 
 
@@ -21,6 +22,21 @@
                 @Overlay
             </div>
         }
+
+        <div class="d-flex flex-wrap gap-2 small text-muted align-items-center p-1">
+            <span class="border rounded-1 p-05 px-2 me-1"><strong class="">#</strong> Überschrift</span>
+            <span class="border rounded-1 p-05 px-2 me-1"><strong class="">**Text**</strong> Fett</span>
+            <span class="border rounded-1 p-05 px-2 me-1"><strong class="">*Text*</strong> Kursiv</span>
+            <span class="border rounded-1 p-05 px-2 me-1"><strong class="">-</strong> Liste</span>
+            <span class="border rounded-1 p-05 px-2 me-1"><strong class="">[Text](URL)</strong> Link</span>
+            <span class="border rounded-1 p-05 px-2 me-1"><strong class="">---</strong> Trennlinie</span>
+@*             <span><strong class="">~~Text~~</strong> Durchgestrichen</span>
+            <span><strong class="">&gt;</strong> Zitat</span>
+            <span><strong class="">`Code`</strong> Inline-Code</span>
+            <span><strong class="">```</strong> Codeblock</span>
+            <span><strong class="">1.</strong> Nummerierte Liste</span>
+            <span><strong class="">![Alt](URL)</strong> Bild</span> *@
+        </div>
     </div>
 }
 else
@@ -87,6 +103,8 @@ else
     [Parameter]
     public bool IsEditing { get; set; } = false;
 
+
+
     private void StartEdit()
     {
         IsEditing = true;
@@ -104,6 +122,8 @@ else
         Value = e.Value?.ToString() ?? string.Empty;
         await ValueChanged.InvokeAsync(Value);
     }
+
+ 
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

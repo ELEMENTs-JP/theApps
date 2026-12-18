@@ -133,6 +133,10 @@ namespace theInfrastructure
             AllApps.Add(new App_DOCster());
             AllApps.Add(new App_WIKI());
 
+            // Personal 
+            AllApps.Add(new App_BOOKster());
+
+
             // Individuall Apps 
             IQueryParameter qp = new QueryParameter();
             qp.MasterGUID = SqlService.MasterGUID;

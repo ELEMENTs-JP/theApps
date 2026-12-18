@@ -80,7 +80,6 @@
             {
                 <TaskStatusComp Item="@Item" />
             }
-        
             else if (Typ == "Brand Positioning" || Typ == "Brand")
             {
                 <BrandComp Item="@Item" />
@@ -88,6 +87,18 @@
             else if (Typ == "Priorization")
             {
                 <PriorizationComp Item="@Item" />
+            }
+            else if (Typ == "Book")
+            {
+                <BookDramaturgieComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
+            }
+            else if (Typ == "Handlungsbogen")
+            {
+                <BookHandlungsbogenComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
+            }
+            else if (Typ == "BookView")
+            {
+                <BookViewComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
             }
          
         }

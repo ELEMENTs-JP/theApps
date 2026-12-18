@@ -10,8 +10,13 @@ using System.Text.RegularExpressions;
 namespace theInfrastructure
 {
 
-
-
+    public sealed class StoryLineItem
+    {
+        public string Nr { get; set; } = string.Empty;
+        public string Titel { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Handlungsstrang { get; set; } = string.Empty;
+    }
 
     public class ItemModel
     {

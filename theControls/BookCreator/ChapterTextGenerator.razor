@@ -1,0 +1,488 @@
+﻿@using System.Net.Http
+@using System.Text
+@using System.Text.Json
+@using System.Text.Json.Serialization
+@using theInfrastructure
+
+@inherits BaseCtl
+@inject HttpClient Http
+
+@if (appService.KIConfiguration.IsGeminiActive == true)
+{
+    @if (Item?.ItemType == "Chapter")
+    {
+        <div class="d-flex border-bottom pb-2">
+            <div class="d-flex align-items-center gap-2 hover rounded pointer px-2 p-1" data-bs-toggle="offcanvas"
+                 data-bs-target="#bsOcBookChapterText">
+                <span>Kapitel Generator</span>
+                <i class="bi bi-book p-1"></i>
+            </div>
+        </div>
+
+        <div class="offcanvas offcanvas-end m-2 rounded-2" style="width:720px;"
+             data-bs-scroll="true" tabindex="-1"
+             id="bsOcBookChapterText">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title">Texte für Kapitel erstellen</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body">
+
+                <div class="p-1 fw-bold">Plot</div>
+                <div class="p-1 small text-muted">@Plot</div>
+                <div class="p-1 fw-bold">Background</div>
+                <div class="p-1 small text-muted">@Background</div>
+
+                <TextArea Label="Anweisungen" Value="@Input"
+                          ValueChanged="@(e => { Input = e; })" />
+
+                <TextBox Label="Handlungsstrang" Value="@Handlungsstrang"
+                         Placeholder="Bezeichnung des Handlungsstrang"
+                         ValueChanged="@( e => { Handlungsstrang = e; } )" />
+
+                <TextBox Label="Stichworte" Value="@Stichworte"
+                         Placeholder="Stichworte"
+                         ValueChanged="@( e => { Stichworte = e; } )" />
+
+                <div class="row g-0 p-1">
+                    <div class="col-6 p-1">
+                        <TextBox Label="Anzahl der Passagen" Type="FieldTyp.Integer"
+                                 Value="@AnzahlDerPassagen"
+                                 ValueChanged="@( e => { AnzahlDerPassagen = e; } )" />
+                    </div>
+                    <div class="col-6 p-1">
+                        <TextBox Label="Anzahl der Wörter" Type="FieldTyp.Integer"
+                                 Value="@AnzahlDerWoerterJePassage"
+                                 ValueChanged="@( e => { AnzahlDerWoerterJePassage = e; } )" />
+                    </div>
+                </div>
+
+                <div class="row g-0 p-1">
+                    <div class="col-6 p-1">
+                        <label class="label text-success">In-Scope</label>
+
+                        @foreach (ItemModel item in inScope)
+                        {
+                            <div class="d-flex align-items-center gap-2 py-1 overflow-hidden">
+                                <span class="text-truncate text-muted">@item.Text</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="col-6 p-1">
+                        <label class="label text-danger">Out-of-Scope</label>
+
+                        @foreach (ItemModel item in outofScope)
+                        {
+                            <div class="d-flex align-items-center gap-2 py-1 overflow-hidden">
+                                <span class="text-truncate text-muted">@item.Text</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (IsLoading)
+                {
+                    <div class="my-2 mb-4 w-100">
+                        Ich arbeite... oder tue zumindest so...
+                    </div>
+                }
+                else
+                {
+                    <div class="btn btn-primary my-2 mb-4 w-100" @onclick="@CreateStoryLine">
+                        Generieren
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="alert alert-danger py-2" role="alert">@ErrorMessage</div>
+                }
+
+                <div class="overflow-y-auto" style="max-height:44rem;">
+                    @foreach (StoryLineItem story in Storyline)
+                    {
+                        <div class="row g-0 d-flex align-items-center p-1 mb-2 border-bottom">
+                            <div class="col-auto p-1 fw-bold">
+                                @story.Nr
+                            </div>
+                            <div class="col p-1 fw-bold">
+                                @story.Titel
+                            </div>
+                            <div class="col-auto p-1 px-3 text-secondary small">
+                                @Handlungsstrang
+                            </div>
+                            <div class="col-auto p-1">
+                                <div class="btn btn-sm"
+                                     @onclick="@(async e => { await CreateObjects(story); })">
+                                    erstellen
+                                </div>
+                            </div>
+                            <div class="col-12 p-1 small">
+                                @story.Description
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (Storyline.Count() >= 1)
+                {
+                    <div class="btn btn-primary my-2 w-100" @onclick="@CreateAllePassagen">
+                        Alle Passagen erstellen
+                    </div>
+                }
+
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter]
+    public IDTO Item { get; set; } = default!;
+
+    string ApiKey { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ModelId { get; set; } = "gemini-3.5-flash-lite";
+
+    private string Input { get; set; } = "Erstelle bitte die Kapitelstruktur.";
+    private string Handlungsstrang { get; set; } = "Einführung";
+    private string AnzahlDerPassagen { get; set; } = "24";
+    private string AnzahlDerWoerterJePassage { get; set; } = "50";
+    private string Stichworte { get; set; } = string.Empty;
+
+    private string Plot { get; set; } = string.Empty;
+    private string Background { get; set; } = string.Empty;
+    private string ErrorMessage { get; set; } = string.Empty;
+    private bool IsLoading { get; set; }
+
+    List<StoryLineItem> Storyline { get; set; } = new();
+    private List<ItemModel> inScope = new();
+    private List<ItemModel> outofScope = new();
+
+    private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
+    {
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true,
+        IncludeFields = true
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        // Key
+        ApiKey = appService.KIConfiguration.GeminiApiKey;
+
+        if (Item is null)
+            return;
+
+        Plot = Item["Inhalt"].ToSecureString();
+        Background = Item["Background"].ToSecureString();
+
+        try
+        {
+            string scope = Item["In-Scope"].ToSecureString();
+            inScope = JsonSerializer.Deserialize<List<ItemModel>>(scope, JsonOptions) ?? new();
+
+        }
+        catch
+        {
+            inScope = new();
+        }
+
+        try
+        {
+            string outScope = Item["Out-of-Scope"].ToSecureString();
+            outofScope = JsonSerializer.Deserialize<List<ItemModel>>(outScope, JsonOptions) ?? new();
+        }
+        catch
+        {
+            outofScope = new();
+        }
+    }
+
+
+    private async Task CreateStoryLine()
+    {
+        ErrorMessage = string.Empty;
+        Storyline.Clear();
+
+        if (string.IsNullOrWhiteSpace(ApiKey))
+        {
+            ErrorMessage = "Kein Gemini API-Key angegeben.";
+            return;
+        }
+
+        int chapterCount = int.TryParse(AnzahlDerPassagen, out int parsedCount) && parsedCount > 0
+            ? parsedCount
+            : 12;
+
+        int wordCount = int.TryParse(AnzahlDerWoerterJePassage, out int parsedWords) && parsedWords > 0
+            ? parsedWords
+            : 40;
+
+        List<string> inScopeTexts = inScope
+            .Where(x => x != null && !string.IsNullOrWhiteSpace(x.Text))
+            .Select(x => x.Text!)
+            .ToList();
+
+        List<string> outOfScopeTexts = outofScope
+            .Where(x => x != null && !string.IsNullOrWhiteSpace(x.Text))
+            .Select(x => x.Text!)
+            .ToList();
+
+        IsLoading = true;
+        try
+        {
+            string effectiveModel = string.IsNullOrWhiteSpace(ModelId) ? "gemini-3.5-flash-lite" : ModelId;
+
+            string baseInstruction =
+                "Erstelle insgesamt einen Handlungsstrang mit Passagen (Text) für ein einzelnes Kapitel. " +
+                "Erzeuge grundsätzlich Passagen für ein Kapitel. " +
+                "Nutze den Plot (Markdown), um den Zweck des Kapitels zu verstehen. " +
+                "Nutze den Hintergrund (Markdown), um die versteckte Story des Kapitels zu verstehen. " +
+                $"Der Handlungsstrang heißt: {Handlungsstrang} " +
+                "Nutze die Stichworte als Kontext und wiederkehrende fraktale Elemente (Motive, Muster oder Themen auf verschiedenen Ebenen) zur Generierung der Passagen im Kapitel. " +
+                "Berücksichtige In-Scope als verbindliche inhaltliche und strukturelle Vorgaben / Schwerpunkte. " +
+                "Schließe Out-of-Scope aus den generierten Inhalten und Strukturen strikt aus. " +
+                $"Erstelle genau oder mindestens {chapterCount} Titel und Kurzbeschreibungen (Text / Passagen). " +
+                $"Jede Passage soll ca. {wordCount} Wörter umfassen. " +
+                "Beachte die Anweisungen aus dem Input, was genau umgesetzt werden soll. Wenn keine zusätzliche Anweisung existiert, erstelle die Passagen wie beschrieben.";
+
+            var inputPayload = new
+            {
+                id = Item?.ID ?? string.Empty,
+                title = Item?.Title ?? string.Empty,
+                handlungsstrang = Handlungsstrang,
+                stichworteFraktaleElemente = Stichworte,
+                inScope = inScopeTexts,
+                outOfScope = outOfScopeTexts,
+                anzahlKapitel = chapterCount,
+                woerterJeKurzbeschreibung = wordCount,
+                anweisungen = Input,
+                plotMarkdown = Plot,
+                backgroundMarkdown = Background
+            };
+
+            string serializedInput = JsonSerializer.Serialize(
+                inputPayload,
+                new JsonSerializerOptions { WriteIndented = true });
+
+            string prompt = $"{baseInstruction}\n\nEingabe-Daten (JSON):\n{serializedInput}";
+
+            var schema = new
+            {
+                type = "OBJECT",
+                properties = new
+                {
+                    chapters = new
+                    {
+                        type = "ARRAY",
+                        items = new
+                        {
+                            type = "OBJECT",
+                            properties = new
+                            {
+                                title = new { type = "STRING" },
+                                summary = new { type = "STRING" }
+                            },
+                            required = new[] { "title", "summary" }
+                        }
+                    }
+                },
+                required = new[] { "chapters" }
+            };
+
+            var requestBody = new
+            {
+                contents = new[]
+                {
+                    new
+                    {
+                        role = "user",
+                        parts = new[] { new { text = prompt } }
+                    }
+                },
+                generationConfig = new
+                {
+                    temperature = 0.2,
+                    responseMimeType = "application/json",
+                    responseSchema = schema
+                }
+            };
+
+            string url = $"https://generativelanguage.googleapis.com/v1/models/{effectiveModel}:generateContent?key={ApiKey}";
+            string jsonRequest = JsonSerializer.Serialize(requestBody);
+
+            string responseBody = await PostWithRetryAsync(url, jsonRequest, maxRetries: 3);
+
+            var geminiResponse = JsonSerializer.Deserialize<GeminiApiResponse>(responseBody);
+            string? rawJsonOutput = geminiResponse?
+                .Candidates?
+                .FirstOrDefault()?
+                .Content?
+                .Parts?
+                .FirstOrDefault()?
+                .Text;
+
+            if (string.IsNullOrWhiteSpace(rawJsonOutput))
+            {
+                throw new InvalidOperationException("Die API-Antwort enthielt keinen strukturierten JSON-Text.");
+            }
+
+            var parsed = JsonSerializer.Deserialize<StorylineResponse>(
+                rawJsonOutput,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+                ?? throw new InvalidOperationException("Deserialisierung der Storyline ergab null.");
+
+            Storyline = parsed.Chapters
+                .Where(c => !string.IsNullOrWhiteSpace(c.Title) || !string.IsNullOrWhiteSpace(c.Summary))
+                .Select((c, index) => new StoryLineItem
+                {
+                    Nr = (index + 1).ToString(),
+                    Titel = c.Title ?? string.Empty,
+                    Description = c.Summary ?? string.Empty,
+                    Handlungsstrang = Handlungsstrang
+                })
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task<string> PostWithRetryAsync(string url, string jsonRequest, int maxRetries)
+    {
+        int delayMs = 1000;
+
+        for (int attempt = 1; attempt <= maxRetries; attempt++)
+        {
+            try
+            {
+                using var httpContent = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
+                HttpResponseMessage response = await Http.PostAsync(url, httpContent);
+                string responseBody = await response.Content.ReadAsStringAsync();
+
+                if ((int)response.StatusCode == 429 && attempt < maxRetries)
+                {
+                    await Task.Delay(delayMs);
+                    delayMs *= 2;
+                    continue;
+                }
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new HttpRequestException(
+                        $"Gemini API Fehler ({(int)response.StatusCode} {response.ReasonPhrase}): {responseBody}");
+                }
+
+                return responseBody;
+            }
+            catch (HttpRequestException) when (attempt < maxRetries)
+            {
+                await Task.Delay(delayMs);
+                delayMs *= 2;
+            }
+            catch (TaskCanceledException) when (attempt < maxRetries)
+            {
+                await Task.Delay(delayMs);
+                delayMs *= 2;
+            }
+        }
+
+        throw new TimeoutException("Maximale Anzahl an Wiederholungsversuchen überschritten.");
+    }
+
+    private async Task CreateAllePassagen()
+    {
+        foreach (StoryLineItem item in Storyline)
+        {
+            await CreateObjects(item);
+        }
+    }
+
+    private async Task CreateObjects(StoryLineItem item)
+    {
+        // Parameter
+        IQueryParameter c = QueryParameter.Default(item.Titel);
+        c.GUID = Guid.NewGuid();
+        c.MasterGUID = sql.MasterGUID;
+        c.ItemType = "Passage";
+
+        // Create
+        IQueryResult result = await sql.Create(c);
+
+        // laden
+        result = await sql.GetItem(c);
+
+        // Item
+        IDTO newItem = result.Items.FirstOrDefault();
+        if (newItem != null)
+        {
+            newItem.Title = item.Nr + " - " + item.Titel + " - (" + item.Handlungsstrang + ")";
+            newItem["Nr"] = item.Nr;
+            newItem["Inhalt"] = item.Description;
+            newItem["Handlungsstrang"] = item.Handlungsstrang;
+
+            // Update
+            await sql.Update(newItem);
+
+            // Zuordnung
+            Item.Assign(sql, newItem, AssociationTyp.Connection);
+        }
+
+        // Um den Datensatz zu aktualisieren
+        msg.Publish("Assign", BusAction.Refresh);
+
+        // Um eine Meldung anzuzeigen
+        msg.Publish("Info", BusAction.Info, "Eintrag zugeordnet");
+    }
+
+
+
+    // KI Objekte
+    private sealed class GeminiApiResponse
+    {
+        [JsonPropertyName("candidates")]
+        public List<Candidate>? Candidates { get; set; }
+    }
+
+    private sealed class Candidate
+    {
+        [JsonPropertyName("content")]
+        public Content? Content { get; set; }
+    }
+
+    private sealed class Content
+    {
+        [JsonPropertyName("parts")]
+        public List<Part>? Parts { get; set; }
+    }
+
+    private sealed class Part
+    {
+        [JsonPropertyName("text")]
+        public string? Text { get; set; }
+    }
+
+    private sealed class StorylineResponse
+    {
+        [JsonPropertyName("chapters")]
+        public List<ChapterItem> Chapters { get; set; } = new();
+    }
+
+    private sealed class ChapterItem
+    {
+        [JsonPropertyName("title")]
+        public string? Title { get; set; }
+
+        [JsonPropertyName("summary")]
+        public string? Summary { get; set; }
+    }
+}

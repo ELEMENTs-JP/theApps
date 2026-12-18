@@ -16,7 +16,6 @@
 
                     <EditArea ItemType="@this.ItemType" ID="@ID" />
 
-
                     <AssociatedItems Item="@RelatedItem" CSS="my-3" />
 
                     <RelatedItemsComp CSS="my-3" ItemTypes="@( ItemTypes.FirstOrDefault(se => se.Key == AssociationTyp.Children).Value ?? new List<IItemType>())"

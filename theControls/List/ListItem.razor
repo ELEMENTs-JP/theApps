@@ -121,10 +121,10 @@
 
             if (ItemType.Typ == ItemTypeTyp.Comment)
             {
-                <div class="col-auto p-05">
+             @*    <div class="col-auto p-05">
                     <SymbolIcon Symbol="Icon.Delete" OnClick="@( async e => { await Delete(); })"
                                 CSS="pointer hover rounded" Style="color:var(--tblr-red); margin-top:-3px" />
-                </div>
+                </div> *@
             }
             else
             {
@@ -133,6 +133,15 @@
                                 OnClick="@( async  e => { await Disconnect(); })" />
                 </div>
             }
+        }
+
+        @if (hasDeletePermission)
+        {
+            <div class="col-auto p-05">
+                <div class="hover pointer rounded-1 p-05 px-1" @onclick="@( async e => {  await Delete();  } )">
+                    <i class="bi bi-x text-danger"></i>
+                </div>
+            </div>
         }
 
         @if (ExtendedView)
@@ -183,7 +192,7 @@
     public List<string> Properties { get; set; } = new();
 
     private string collapseID { get; set; } = string.Empty;
-
+    private bool hasDeletePermission { get; set; } = false;
     private string DateColumn { get; set; } = string.Empty;
 
     List<IField> Fields { get; set; } = new();
@@ -206,6 +215,8 @@
         {
             Fields = await ItemType.GetFields();
             Fields = Fields.Where(f => f.Typ != FieldTyp.HR && f.OnDisplay.Related == true).ToList();
+
+            hasDeletePermission = await sec.HasItemTypePermission(this.ItemType, SecurityFunction.Delete);
 
             // Path Elements 
             if (this.ItemType.IsPathElement == true)

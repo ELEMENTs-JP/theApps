@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Farm\11_Predefined\7_Personal\" />
+    <Folder Include="Farm\11_Predefined\7_Internal\" />
   </ItemGroup>
 
 

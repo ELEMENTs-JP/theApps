@@ -51,6 +51,13 @@
         }
     </div>
 
+        @if (Content.HasContent())
+    {
+        <div id="@( ID + "menu")" class="@MenuCSS" style="@MenuStyle">
+            @Menu
+        </div>
+    }
+
     @if (Content.HasContent())
     {
         <div id="@( ID + "content")" class="@ContentCSS" style="@ContentStyle">
@@ -89,9 +96,14 @@
     [Parameter]
     public string ContentCSS { get; set; } = " p-2 ";
 
-    
     [Parameter]
     public string ContentStyle { get; set; } = "  ";
+
+    [Parameter]
+    public string MenuCSS { get; set; } = " p-2 ";
+
+    [Parameter]
+    public string MenuStyle { get; set; } = "  ";
 
     [Parameter]
     public RenderFragment Icon { get; set; }
@@ -110,6 +122,9 @@
 
     [Parameter]
     public RenderFragment Related { get; set; }
+
+    [Parameter]
+    public RenderFragment Menu { get; set; }
 
     [Parameter]
     public RenderFragment Content { get; set; }

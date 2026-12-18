@@ -32,13 +32,13 @@
             {
                 
             <div class="overflow-y-auto" style="max-height:21rem;">
-                @foreach (string group in Groups)
+                @foreach (string group in Groups.OrderBy(se => se))
                 {
-                    <div class="small fw-bold text-secondary px-2 p-1 border-bottom mt-2">
+                    <div class="small fw-bold px-2 p-1 border-bottom mt-2">
                         @group
                     </div>
 
-                    @foreach (IDTO dto in Items.Where(se => se.ItemType == group))
+                    @foreach (IDTO dto in Items.Where(se => se.ItemType == group).OrderBy(se => se.Title))
                     {
                             <ListItem @key="@dto.GUID"  Item="@dto" ExtendedView="true" ItemCSS="px-1"
                                 RelatedItem="@this.Item"  IsRelated="@( (Item != null) )"

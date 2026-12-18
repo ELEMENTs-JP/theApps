@@ -1,4 +1,5 @@
 ﻿@using theControls.Audio
+@using theControls.BookCreator
 @using theControls.Chart
 @using theControls.Detail
 @using theControls.List
@@ -67,6 +68,18 @@
 
             <ItemMetadataModal Item="@Context.Item" ItemType="@Context.ItemType" />
         </Related>
+        <Menu>
+
+            @if (ItemType.Name.ToLower() == "Storyline".ToLower())
+            {
+                <BookChapterGenerator Item="@Context.Item" />
+            }
+            @if (ItemType.Name.ToLower() == "Chapter".ToLower())
+            {
+                <ChapterTextGenerator Item="@Context.Item" />
+            }
+
+        </Menu>
         <Content>
             <TabEditViews ItemType="@this.ItemType" Context="@Context">
                 <Content>
