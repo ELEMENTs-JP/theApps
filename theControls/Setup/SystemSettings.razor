@@ -30,7 +30,8 @@
                                     new DTO() { ID = "Multiple", Title = loc.GetLabel("Mehrere Nachrichten", "Multiple Messages") }, } )" />
     </div>
     <div class="col-12 col-md-4 col-lg-4 px-2 border-start border-end">
-        <ThemeSwitch />
+      @*   <ThemeSwitch /> *@
+        <ThemeSelector />
         <div class="border-bottom my-3"></div>
         <CheckBox Label="Akzente" Value="@appService.Configuration.Akzente.ToSecureString()"
                   ValueChanged="@(e =>   {   appService.Configuration.Akzente = e.ToSecureBool();

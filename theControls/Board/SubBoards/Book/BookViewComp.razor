@@ -9,7 +9,7 @@
 
 @if (Item != null)
 {
-   
+    <div class="@CSS">
     <div class="row g-0">
         <div class="col-6 p-2">
             <DragDropContainer Zone="Titel" Title="Titel" Entries="@Items"
@@ -19,8 +19,8 @@
                                OnDrop="@( async e => { e = await UpdateMetadata("Titel", e,"Teil");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
-                    <ListItem @key="@entry.GUID" Item="@entry"
-                              IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                    <BookEditItem @key="@entry.GUID" Item="@entry"
+                              IsSortable="true" CSS="p-1 m-2"
                               Properties="@( new List<string>() { "Teil" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
@@ -35,8 +35,8 @@
                                OnDrop="@( async e => { e = await UpdateMetadata("Vorwort", e,"Teil");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
-                    <ListItem @key="@entry.GUID" Item="@entry"
-                              IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                    <BookEditItem @key="@entry.GUID" Item="@entry"
+                              IsSortable="true" CSS="p-1 m-2"
                               Properties="@( new List<string>() {"Teil" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
@@ -54,8 +54,8 @@
                                OnDrop="@( async e => { e = await UpdateMetadata("Einleitung", e,"Teil");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
-                    <ListItem @key="@entry.GUID" Item="@entry"
-                              IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                    <BookEditItem @key="@entry.GUID" Item="@entry"
+                              IsSortable="true" CSS="p-1 m-2"
                               Properties="@( new List<string>() { "Teil" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
@@ -70,8 +70,8 @@
                                OnDrop="@( async e => { e = await UpdateMetadata("Hauptteil", e,"Teil");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
-                    <ListItem @key="@entry.GUID" Item="@entry"
-                              IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                    <BookEditItem @key="@entry.GUID" Item="@entry"
+                              IsSortable="true" CSS="p-1 m-2"
                               Properties="@( new List<string>() { "Teil" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
@@ -86,8 +86,8 @@
                                OnDrop="@( async e => { e = await UpdateMetadata("Schluss", e,"Teil");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
-                    <ListItem @key="@entry.GUID" Item="@entry"
-                              IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                    <BookEditItem @key="@entry.GUID" Item="@entry"
+                              IsSortable="true" CSS="p-1 m-2"
                               Properties="@( new List<string>() { "Teil" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
@@ -105,8 +105,8 @@
                                OnDrop="@( async e => { e = await UpdateMetadata("Nachwort", e, "Teil");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
-                    <ListItem @key="@entry.GUID" Item="@entry"
-                              IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                    <BookEditItem @key="@entry.GUID" Item="@entry"
+                              IsSortable="true" CSS="p-1 m-2"
                               Properties="@( new List<string>() { "Teil" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
@@ -121,8 +121,8 @@
                                OnDrop="@( async e => { e = await UpdateMetadata("Anhang", e, "Teil");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
-                    <ListItem @key="@entry.GUID" Item="@entry"
-                              IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                    <BookEditItem @key="@entry.GUID" Item="@entry"
+                              IsSortable="true" CSS="p-1 m-2"
                               Properties="@( new List<string>() { "Teil" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
@@ -130,10 +130,6 @@
             </DragDropContainer>
         </div>
     </div>
-
-
-
-
 
     <div class="p-2">
         <DragDropContainer Zone="Default" Title="Backlog" Entries="@Items" CSS="bg-background border rounded-2 p-2 "
@@ -149,9 +145,13 @@
             </ItemTemplate>
         </DragDropContainer>
     </div>
+    </div>
 }
 
 @code {
+
+    [Parameter]
+    public string CSS { get; set; } = "";
 
     private string Akte { get; set; } = "5";
 

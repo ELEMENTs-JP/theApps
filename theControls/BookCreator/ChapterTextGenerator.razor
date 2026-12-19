@@ -167,6 +167,12 @@
         IncludeFields = true
     };
 
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        msg.OnMessage += OnMessageRun;
+    }
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
@@ -174,6 +180,10 @@
         // Key
         ApiKey = appService.KIConfiguration.GeminiApiKey;
 
+        await Init();
+    }
+    private async Task Init()
+    {
         if (Item is null)
             return;
 
@@ -201,7 +211,6 @@
             outofScope = new();
         }
     }
-
 
     private async Task CreateStoryLine()
     {
@@ -444,7 +453,28 @@
         msg.Publish("Info", BusAction.Info, "Eintrag zugeordnet");
     }
 
+    // Events
+    public async void OnMessageRun(AppMessage message)
+    {
+        if (message.Id == "EditBox" && message.Action == BusAction.Refresh)
+        {
+            await Init();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
 
+    public async new ValueTask DisposeAsync()
+    {
+        try
+        {
+
+            msg.OnMessage -= OnMessageRun;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BoardComp : " + ex.Message);
+        }
+    }
 
     // KI Objekte
     private sealed class GeminiApiResponse

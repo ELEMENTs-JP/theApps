@@ -15,15 +15,17 @@
             <small>@Item.ID</small>
         </div>
 
-        @if (ItemType.IsPathElement == true)
+        @if (!string.IsNullOrEmpty(Item.Description()))
         {
-            <PathFields Item="@Item" IsAnimated="false" CSS="py-2" />
+            <div class="small text-muted py-1">@Item.Description()</div>
         }
 
-    @*     @if (!string.IsNullOrEmpty(Item.Description()))
+        @if (ItemType.IsPathElement == true)
         {
-            <div class="small text-muted border-bottom py-1">@Item.Description()</div>
-        } *@
+            <PathFields Item="@Item" IsAnimated="false" CSS="py-2 border-top" />
+        }
+
+       
     </div>
 }
 
@@ -34,6 +36,8 @@
     public IDTO Item { get; set; }
 
     private IItemType ItemType { get; set; }
+
+ 
 
     protected override async Task OnParametersSetAsync()
     {

@@ -46,6 +46,7 @@ namespace theInfrastructure
                 ["Typ"] = "BookView",
                 ["ItemType"] = "Chapter", // Items 
                 ["ParentItemType"] = "Book", // Related 
+                ["CSS"] = " container ", // Related 
             });
 
             Boards.Add(new DTO()

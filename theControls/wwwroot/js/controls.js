@@ -524,32 +524,64 @@ function DateTimeShortClockFull() {
 
 
 
+// --- Theme ---
+// window.themeManager = {
 
+//     setTheme: function (theme) {
+
+//         document.documentElement.setAttribute("data-bs-theme", theme);
+
+//         localStorage.setItem("theme", theme);
+//     },
+
+//     isDark: function () {
+
+//         let theme = localStorage.getItem("theme");
+
+//         if (!theme) {
+
+//             theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+//                 ? "dark"
+//                 : "light";
+//         }
+
+//         document.documentElement.setAttribute("data-bs-theme", theme);
+
+//         return theme === "dark";
+//     }
+// };
 window.themeManager = {
+    themes: ["light", "dark", "cream"],
 
     setTheme: function (theme) {
-
-        document.documentElement.setAttribute("data-bs-theme", theme);
-
-        localStorage.setItem("theme", theme);
+        const validTheme = this.themes.includes(theme) ? theme : "light";
+        document.documentElement.setAttribute("data-bs-theme", validTheme);
+        localStorage.setItem("theme", validTheme);
     },
 
-    isDark: function () {
-
+    getTheme: function () {
         let theme = localStorage.getItem("theme");
-
-        if (!theme) {
-
+        if (!this.themes.includes(theme)) {
             theme = window.matchMedia("(prefers-color-scheme: dark)").matches
                 ? "dark"
                 : "light";
         }
-
         document.documentElement.setAttribute("data-bs-theme", theme);
+        return theme;
+    },
 
-        return theme === "dark";
+    isDark: function () {
+        return this.getTheme() === "dark";
     }
 };
+
+
+
+
+
+
+
+
 
 window.getInnerText = element => element.innerText;
 

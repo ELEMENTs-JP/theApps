@@ -1,0 +1,91 @@
+﻿@inject IJSRuntime JS
+@inject ILocalizationService lng
+
+<label class="form-label text-secondary">Theme</label>
+
+<div class="btn-group px-3 w-100" role="group" aria-label="Theme">
+    <button type="button"
+            class="btn btn-sm @(_theme == "light" ? "btn-primary" : "btn-outline-secondary") d-inline-flex align-items-center justify-content-center gap-2"
+            @onclick='() => SetTheme("light")'>
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="icon"
+             width="20"
+             height="20"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="M4.93 4.93l1.41 1.41" />
+            <path d="M17.66 17.66l1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="M6.34 17.66l-1.41 1.41" />
+            <path d="M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <span>@lng.GetLabel("Hell", "Light", "Claro")</span>
+    </button>
+
+    <button type="button"
+            class="btn btn-sm  @(_theme == "dark" ? "btn-primary" : "btn-outline-secondary") d-inline-flex align-items-center justify-content-center gap-2"
+            @onclick='() => SetTheme("dark")'>
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="icon"
+             width="20"
+             height="20"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9A9 9 0 1 1 12 3z" />
+        </svg>
+        <span>@lng.GetLabel("Dunkel", "Dark", "Oscuro")</span>
+    </button>
+
+    <button type="button"
+            class="btn btn-sm  @(_theme == "cream" ? "btn-primary" : "btn-outline-secondary") d-inline-flex align-items-center justify-content-center gap-2"
+            @onclick='() => SetTheme("cream")'>
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="icon"
+             width="20"
+             height="20"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            <line x1="6" y1="2" x2="6" y2="4" />
+            <line x1="10" y1="2" x2="10" y2="4" />
+            <line x1="14" y1="2" x2="14" y2="4" />
+        </svg>
+        <span>@lng.GetLabel("Cream", "Cream", "Crema")</span>
+    </button>
+</div>
+
+@code {
+    private string _theme = "light";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        _theme = await JS.InvokeAsync<string>("themeManager.getTheme");
+        StateHasChanged();
+    }
+
+    private async Task SetTheme(string theme)
+    {
+        _theme = theme;
+        await JS.InvokeVoidAsync("themeManager.setTheme", _theme);
+    }
+}

@@ -78,6 +78,10 @@
             {
                 <ChapterTextGenerator Item="@Context.Item" />
             }
+            @if (ItemType.Name.ToLower() == "Passage".ToLower())
+            {
+                <PassageGenerator Item="@Context.Item" />
+            }
 
         </Menu>
         <Content>

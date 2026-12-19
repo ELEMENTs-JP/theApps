@@ -160,6 +160,34 @@ namespace theInfrastructure
             return fields;
         }
 
+        public override async Task<List<ComponentDefinition>> GetMainComponents(string typ = "", IDTO item = null)
+        {
+            List<ComponentDefinition> comps = new List<ComponentDefinition>();
+
+            var config = new DTO()
+            {
+                GUID = new Guid("272E7718-CCD0-44B7-A9A9-57B5D00F2FC7"),
+                MasterGUID = Guid.Empty,
+                Title = "Business Model Canvas",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "BMC",
+                ["ItemType"] = "Element",
+                ["ParentItemType"] = "BusinessModel",
+            };
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "BmcComp",
+                Name = "Business Model Canvas",
+                CSS = " col-12 my-3 border rounded-2 p-2 bg-surface ",
+                Group = "OKR",
+                Parameters = new Dictionary<string, object> { { "Item", config }, { "RelatedItem", item }, { "Mode", BoardMode.byRelated } }
+            });
+
+            return comps;
+        }
+
         public override async Task<IDTO> OnCreateItem(IItemEventArgs args)
         {
             await base.OnCreateItem(args);

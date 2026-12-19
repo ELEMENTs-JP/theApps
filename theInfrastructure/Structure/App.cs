@@ -20,6 +20,8 @@ namespace theInfrastructure
             AssociationTyp ast = AssociationTyp.Association);
         Task<List<IDTO>> GetPages(AssociationTyp ast = AssociationTyp.Association);
         Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association);
+
+        IDTO ConfigItem(string typ = "Board");
         Task<List<ComponentDefinition>> GetAppComponents(string typ = "");
         Task<List<ComponentDefinition>> GetReportComponents(string typ = "");
 
@@ -74,6 +76,10 @@ namespace theInfrastructure
             List<ComponentDefinition> comps = new List<ComponentDefinition>();
 
             return comps;
+        }
+        public virtual IDTO ConfigItem(string typ = "Board")
+        {
+            return null;
         }
 
         public override string ToString()

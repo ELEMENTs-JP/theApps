@@ -27,8 +27,9 @@
     --tsp-link-color: #fff;
     --tsp-glass-color: #ddd;
     --tsp-selected: #fff;
-    
 }
+
+
 
 
 html, body {
@@ -154,12 +155,6 @@ textarea:disabled {
     pointer-events: auto;
     transition-delay: 0.35s;
 }
-
-
-
-
-
-
 
 
 .cursor-none {

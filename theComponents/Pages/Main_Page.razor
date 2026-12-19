@@ -15,9 +15,22 @@
         <div class="row g-0">
             <div class="col-12 col-lg-7 p-2">
                 <MinimumItemComp Item="@appService.Item" />
+
+             
+                <div class="row g-0">
+        
+                    @foreach (ComponentDefinition def in Components)
+                    {
+                        <div class="@def.CSS">
+                            <DynamicComponent @key="def.ClassName" Type="@Helper.SpecificType(def.Namespace, def.ClassName)"
+                                              Parameters="@def.Parameters" />
+                        </div>
+                    }
+
+                </div>
+
             </div>
             <div class="col-12 col-lg-5 p-2">
-
             </div>
         </div>
 
@@ -25,9 +38,9 @@
 }
 else
 {
-<div class="container p-5">
-    <h1 class="h1">Bitte wählen Sie einen Haupteintrag.</h1>
-</div>    
+    <div class="container p-5">
+        <h1 class="h1">Bitte wählen Sie einen Haupteintrag.</h1>
+    </div>
 }
 
 
@@ -37,7 +50,8 @@ else
     public string ItemType { get; set; } = string.Empty;
 
     private IItemType InternalItemType { get; set; } = null;
-
+    private List<ComponentDefinition> Components { get; set; } = new();
+    
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
@@ -45,6 +59,11 @@ else
         InternalItemType = await appService.BuildItemType(ItemType);
 
         appService.PropertyChanged += AppService_PropertyChanged;
+
+        if (InternalItemType != null && appService.Item != null)
+        {
+            Components = await InternalItemType.GetMainComponents("", appService.Item);
+        }
     }
 
     // Property Changed
@@ -57,7 +76,7 @@ else
     }
 
     // Dispose
-    public async ValueTask DisposeAsync()
+    public async new ValueTask DisposeAsync()
     {
         try
         {

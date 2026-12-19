@@ -48,6 +48,10 @@ namespace theInfrastructure
         Task<List<IField>> GetFields(string view = "");
         Task<string> GetRelevantPropertyName(RelevantPropertyType typ = RelevantPropertyType.Date);
 
+        // Components 
+        Task<List<ComponentDefinition>> GetMainComponents(string typ = "", IDTO item = null);
+
+        // Relations 
         List<ItemTypeRelation> RelatedItemTypes { get; set; }
         List<ItemTypeRelation> ExcludedItemTypes { get; set; }
 
@@ -448,6 +452,14 @@ namespace theInfrastructure
 
             // Property 
             return prop;
+        }
+
+        // Components 
+        public virtual async Task<List<ComponentDefinition>> GetMainComponents(string typ = "", IDTO item = null)
+        {
+            List<ComponentDefinition> comps = new List<ComponentDefinition>();
+
+            return comps;
         }
 
         // To String 

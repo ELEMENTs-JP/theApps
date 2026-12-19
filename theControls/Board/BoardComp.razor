@@ -1,4 +1,4 @@
-﻿@using theControls.Board.SubBoards
+﻿
 @inherits BaseCtl
 
 <Frame Border="true" ContentCSS=" p-2 min-canvas-height ">
@@ -98,9 +98,9 @@
             }
             else if (Typ == "BookView")
             {
-                <BookViewComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
+                <BookViewComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" 
+                        CSS="@( this.Item["CSS"].ToSecureString() )" />
             }
-         
         }
         else
         {
