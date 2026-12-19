@@ -164,17 +164,6 @@ namespace theInfrastructure
         {
             List<ComponentDefinition> comps = new List<ComponentDefinition>();
 
-            var config = new DTO()
-            {
-                GUID = new Guid("272E7718-CCD0-44B7-A9A9-57B5D00F2FC7"),
-                MasterGUID = Guid.Empty,
-                Title = "Business Model Canvas",
-                ["Description"] = "",
-                ["IsActive"] = "true",
-                ["Typ"] = "BMC",
-                ["ItemType"] = "Element",
-                ["ParentItemType"] = "BusinessModel",
-            };
             comps.Add(new ComponentDefinition
             {
                 Namespace = "theControls",
@@ -182,7 +171,8 @@ namespace theInfrastructure
                 Name = "Business Model Canvas",
                 CSS = " col-12 my-3 border rounded-2 p-2 bg-surface ",
                 Group = "OKR",
-                Parameters = new Dictionary<string, object> { { "Item", config }, { "RelatedItem", item }, { "Mode", BoardMode.byRelated } }
+                Parameters = new Dictionary<string, object> 
+                { { "Item", Helper.GetBoardConfigItem("BMC") }, { "RelatedItem", item }, { "Mode", BoardMode.byRelated } }
             });
 
             return comps;

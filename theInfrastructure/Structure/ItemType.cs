@@ -15,9 +15,14 @@ namespace theInfrastructure
         string Name { get; set; }
         string Description { get; set; }
         string Group { get; set; }
+        ItemTypeTyp Typ { get; set; }
+
+        // Style 
+        string Color { get; set; }
         Icon Icon { get; set; }
         string HtmlIcon { get; set; }
-        ItemTypeTyp Typ { get; set; }
+
+        // Navigation 
         bool IsNavigation { get; set; }
         bool InSubNavigation { get; set; }
         bool ShowInTaskBarNavigation { get; set; }
@@ -62,8 +67,13 @@ namespace theInfrastructure
         public string Name { get; set; } = string.Empty;
         public string Group { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
+        
+        // Style 
+        public string Color { get; set; } = string.Empty;
         public Icon Icon { get; set; } = Icon.NULL;
         public string HtmlIcon { get; set; } = string.Empty;
+        
+        // Navigation 
         public bool IsNavigation { get; set; } = true; // In Hauptnavigation anzeigen 
         public bool InSubNavigation { get; set; } = false; // In untergeordneter Navigation anzeigen 
         public bool ShowInTaskBarNavigation { get; set; } = true; // In der Taskbar unten rechts anzeigen 

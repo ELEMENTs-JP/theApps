@@ -9,7 +9,9 @@ namespace theInfrastructure
         public ItemType_ItemType()
         {
             Name = "ItemType";
-            InSubNavigation = false;
+            Title = "ItemType";
+            InSubNavigation = true;
+            Order = 2;
         }
         public List<IField> Fields { get; set; } = new();
 
@@ -105,6 +107,15 @@ namespace theInfrastructure
                 Typ = FieldTyp.CheckBox,
                 Column = "ShowViewerInEditArea",
                 CSS = " col-12 col-lg-3 "
+            });
+
+            Fields.Add(new Field()
+            {
+                Title = "Farbe",
+                Column = "Color",
+                Description = "Legt die Farbe fest.",
+                Typ = FieldTyp.Color,
+                CSS = " col-12 col-lg-4 "
             });
 
 

@@ -9,6 +9,8 @@ namespace theInfrastructure
         public ItemType_App()
         {
             Name = "App";
+            Title = "App";
+            Order = 1;
         }
 
         public override async Task<List<IItemType>> GetItemTypes(
@@ -58,6 +60,15 @@ namespace theInfrastructure
                 Typ = FieldTyp.Integer,
                 Column = "Sortierung",
                 CSS = " col-12 "
+            });
+
+            Fields.Add(new Field()
+            {
+                Title = "Farbe",
+                Column = "Color",
+                Description = "Legt die Farbe fest.",
+                Typ = FieldTyp.Color,
+                CSS = " col-12 col-lg-4 "
             });
 
             Fields.Add(new Field() { Title = "Beschreibung", Typ = FieldTyp.HR });

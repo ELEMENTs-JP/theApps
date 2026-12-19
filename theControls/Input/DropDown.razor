@@ -94,7 +94,16 @@
                     </ItemTemplate>
                 </GroupedList>
 
-         
+             @*    @if (!string.IsNullOrEmpty(searchTerm) && GetFilteredItems().Count() == 0)
+                {
+                    <div class="border rounded-1 p-2 bg-surface-secondary">
+                        <div class="fw-bold">Erstellen</div>
+                        <div class="my-1">@searchTerm</div>
+                        <div class="btn btn-sm my-1 w-100">Erstellen...</div>
+                    </div>
+                } *@
+
+
             </div>
         }
 

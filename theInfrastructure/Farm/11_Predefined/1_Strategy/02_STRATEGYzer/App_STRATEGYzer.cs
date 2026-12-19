@@ -23,52 +23,10 @@ namespace theInfrastructure
         {
             List<IDTO> Boards = new();
 
-            Boards.Add(new DTO()
-            {
-                GUID = new Guid("F20A65AB-AA73-41A1-B338-2CF9A19B27F4"),
-                MasterGUID = Guid.Empty,
-                Title = "Ansoff Matrix",
-                ["Description"] = "",
-                ["IsActive"] = "true",
-                ["Typ"] = "Ansoff",
-                ["ItemType"] = "Strategy", // Items 
-            });
-
-            Boards.Add(new DTO()
-            {
-                GUID = new Guid("778BC6DD-43EB-42A2-98BA-D7FF6871BA3E"),
-                MasterGUID = Guid.Empty,
-                Title = "Balanced Scorecard",
-                ["Description"] = "",
-                ["IsActive"] = "true",
-                ["Typ"] = "BSC",
-                ["ItemType"] = "Dimension",
-                ["ParentItemType"] = "Strategy",
-            });
-
-            Boards.Add(new DTO()
-            {
-                GUID = new Guid("F818A466-C675-45A8-B107-4E99D53EAD88"),
-                MasterGUID = Guid.Empty,
-                Title = "PESTEL Analysis",
-                ["Description"] = "",
-                ["IsActive"] = "true",
-                ["Typ"] = "PESTEL",
-                ["ItemType"] = "Dimension",
-                ["ParentItemType"] = "Strategy",
-            });
-
-            Boards.Add(new DTO()
-            {
-                GUID = new Guid("7EBE3318-8207-4E3C-AB22-D4EAD70C2C8F"),
-                MasterGUID = Guid.Empty,
-                Title = "SWOT Analysis",
-                ["Description"] = "",
-                ["IsActive"] = "true",
-                ["Typ"] = "SWOT",
-                ["ItemType"] = "Dimension",
-                ["ParentItemType"] = "Strategy",
-            });
+            Boards.Add(Helper.GetBoardConfigItem("Ansoff"));
+            Boards.Add(Helper.GetBoardConfigItem("BSC"));
+            Boards.Add(Helper.GetBoardConfigItem("PESTEL"));
+            Boards.Add(Helper.GetBoardConfigItem("SWOT"));
 
             return Boards;
         }

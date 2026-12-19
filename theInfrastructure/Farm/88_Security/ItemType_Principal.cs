@@ -8,7 +8,9 @@ namespace theInfrastructure
     {
         public ItemType_Principal()
         {
-            Name = "Principal";
+            this.Name = "Principal";
+            this.Title = "Mandant";
+            this.Order = 1;
         }
         public override async Task<List<IItemType>> GetItemTypes(AssociationTyp ast = AssociationTyp.Association)
         {

@@ -22,6 +22,7 @@ namespace theInfrastructure
             this.AppItemType = dto["AppItemType"].ToSecureBool();
             this.IsPathElement = dto["IsPathElement"].ToSecureBool();
             this.ShowViewerInEditArea = dto["ShowViewerInEditArea"].ToSecureBool();
+            this.Color = dto["Color"].ToSecureString();
 
             // Navigation 
             this.Line = dto["Line"].ToSecureBool();

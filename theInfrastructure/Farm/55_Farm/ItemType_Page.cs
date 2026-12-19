@@ -10,6 +10,8 @@ namespace theInfrastructure
         {
             Name = "Page";
             InSubNavigation = false;
+            Order = 12;
+            Line = true;
         }
         public List<IField> Fields { get; set; } = new();
 

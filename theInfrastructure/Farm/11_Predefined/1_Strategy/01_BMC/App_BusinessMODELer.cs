@@ -18,31 +18,12 @@ namespace theInfrastructure
             this.HasReporting = false;
             Sortierung = 1;
         }
-
-        public override IDTO ConfigItem(string typ = "Board")
-        {
-            if (typ == "Board")
-            {
-                return new DTO()
-                {
-                    GUID = new Guid("272E7718-CCD0-44B7-A9A9-57B5D00F2FC7"),
-                    MasterGUID = Guid.Empty,
-                    Title = "Business Model Canvas",
-                    ["Description"] = "",
-                    ["IsActive"] = "true",
-                    ["Typ"] = "BMC",
-                    ["ItemType"] = "Element",
-                    ["ParentItemType"] = "BusinessModel",
-                };
-            }
-
-            return null;
-        }
+ 
         public override async Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association)
         {
             List<IDTO> Boards = new();
 
-            Boards.Add(ConfigItem("Board"));
+            Boards.Add(Helper.GetBoardConfigItem("BMC"));
 
             return Boards;
         }

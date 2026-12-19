@@ -10,6 +10,8 @@ namespace theInfrastructure
         {
             Name = "Board";
             InSubNavigation = false;
+            Line = true;
+            Order = 11;
         }
         public List<IField> Fields { get; set; } = new();
 

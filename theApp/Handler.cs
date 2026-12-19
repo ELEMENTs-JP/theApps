@@ -131,6 +131,11 @@ namespace theApp
                 // Timer Service 
                 builder.Services.AddScoped<TimerService>();
 
+                // Central KI Service 
+                builder.Services.AddHttpClient<GeminiApiService>();
+
+
+
                 // HttpClient allgemein f. Webzugriffe hinzufügen 
                 builder.Services.AddHttpClient();
             
@@ -159,8 +164,6 @@ namespace theApp
                                                            // --- 1. Cookie-Authentifizierung konfigurieren
 
                 builder.Services.AddCascadingAuthenticationState();
-
-
 
 
 

@@ -12,6 +12,7 @@ namespace theInfrastructure
         AppTyp Typ { get; set; } // Typisierung der Anwendung (Custom, Personalized, Predefined, System)
         string Description { get; set; } // Beschreibung der Anwendung
         string Group { get; set; } // Gruppierung in der Navigation // Allgemeine Typisierung
+        string Color { get; set; } // Akzent-Farbe der App 
         bool IsNavigation { get; set; } // wird im App Selector // Navigation angezeigt oder nicht 
         bool IsActive { get; set; } // legt fest ob die App aktiv ist und verwendet werden kann (Feature on off) 
         bool HasReporting { get; set; }
@@ -21,7 +22,7 @@ namespace theInfrastructure
         Task<List<IDTO>> GetPages(AssociationTyp ast = AssociationTyp.Association);
         Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association);
 
-        IDTO ConfigItem(string typ = "Board");
+
         Task<List<ComponentDefinition>> GetAppComponents(string typ = "");
         Task<List<ComponentDefinition>> GetReportComponents(string typ = "");
 
@@ -37,6 +38,7 @@ namespace theInfrastructure
         public AppTyp Typ { get; set; } = AppTyp.System;
         public string Description { get; set; } = string.Empty;
         public string Group { get; set; } = string.Empty;
+        public string Color { get; set; } = string.Empty;
         public bool IsNavigation { get; set; } = true;
         public bool IsActive { get; set; } = true;
         public bool HasReporting { get; set; } = false;
@@ -77,10 +79,7 @@ namespace theInfrastructure
 
             return comps;
         }
-        public virtual IDTO ConfigItem(string typ = "Board")
-        {
-            return null;
-        }
+  
 
         public override string ToString()
         {

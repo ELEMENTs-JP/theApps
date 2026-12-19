@@ -4,7 +4,7 @@
 
 @if (!string.IsNullOrEmpty(this.Label))
 {
-    <label class="form-label @LabelCSS 
+    <label class="form-label @LabelCSS
         @( !string.IsNullOrEmpty(this.TitleNavigationLink) ? " pointer link-icon " : " " )"
            for="@ID" data-id="lbl-selection-@ID" @onclick="Navigate">
         @Label
@@ -102,6 +102,19 @@
                     </div>
                 }
 
+            @*     @if (!string.IsNullOrEmpty(searchTerm) && GetFilteredItems().Count() == 0)
+                {
+                    <div class="p-1 overflow-hidden">
+                        <div class="label fw-bold m-2">Erstellen</div>
+                        <div class="border rounded-1 p-1 bg-surface-secondary mx-1">
+                            <div class="p-1 text-muted">@searchTerm</div>
+                        </div>
+                        <div class="p-1">
+                            <div class="btn btn-sm w-100">Erstellen...</div>
+                        </div>
+                    </div>
+                } *@
+
             </div>
 
          
@@ -128,7 +141,7 @@
     <div class="text-muted small border-top mt-1 mx-1" style="padding-left:3px; padding-top:3px; ">
         <div class="text-truncate-2">
             @this.Description.ToSecureString()
-      </div>
+        </div>
     </div>
 }
 @if (!string.IsNullOrEmpty(Hint))

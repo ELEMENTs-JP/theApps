@@ -9,7 +9,8 @@ namespace theInfrastructure
         public ItemType_Control()
         {
             Name = "Control";
-            InSubNavigation = false;
+            InSubNavigation = true;
+            Order = 15;
         }
         public List<IField> Fields { get; set; } = new();
 

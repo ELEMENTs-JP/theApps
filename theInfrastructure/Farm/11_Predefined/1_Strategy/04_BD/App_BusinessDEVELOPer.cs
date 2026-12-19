@@ -23,16 +23,7 @@ namespace theInfrastructure
         {
             List<IDTO> Boards = new();
 
-            Boards.Add(new DTO()
-            {
-                GUID = new Guid("D1CE0701-8E13-4003-8EEE-2030462EA74C"),
-                MasterGUID = Guid.Empty,
-                Title = "Business Case Priorisierung",
-                ["Description"] = "Board zur Priorisierung von Business Cases",
-                ["IsActive"] = "true",
-                ["Typ"] = "Moscow",
-                ["ItemType"] = "BusinessCase",
-            });
+            Boards.Add(Helper.GetBoardConfigItem("Moscow"));
 
             return Boards;
         }

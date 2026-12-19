@@ -9,7 +9,9 @@ namespace theInfrastructure
         public ItemType_Permission()
         {
             Name = "Permission";
-            InSubNavigation = false;
+            this.Title = "Berechtigung:en";
+            InSubNavigation = true;
+            this.Order = 3;
         }
 
         // ItemTypes 

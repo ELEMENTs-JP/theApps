@@ -9,7 +9,9 @@ namespace theInfrastructure
         public ItemType_Field()
         {
             Name = "Field";
-            InSubNavigation = false;
+            Title = "Field";
+            InSubNavigation = true;
+            Order = 3;
         }
 
         public override async Task<List<IField>> GetFields(string view = "")

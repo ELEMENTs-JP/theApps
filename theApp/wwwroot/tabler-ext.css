@@ -79,14 +79,14 @@
 }
 [data-bs-theme="cream"] {
     /* Heller Beige-Hintergrund (Hauptfläche) */
-    --tblr-body-bg: #f1e9de;
+    --tblr-body-bg: #f1e9de; /*#f6f0e8*/
     --tblr-body-bg-rgb: 250, 246, 240;
     --tblr-body-color: #2c2620;
     /* Dunklerer Beige-Hintergrund (Cards, Sidebars, abgesetzte Bereiche) */
     --tblr-secondary-bg: #f1e9dc;
     --tblr-secondary-bg-rgb: 241, 233, 220;
     --tblr-secondary-color: #5f5549;
-/*    --tblr-tertiary-bg: #e8dcc8;*/
+    /*    --tblr-tertiary-bg: #e8dcc8;*/
     --tblr-tertiary-bg: #fff;
     --tblr-tertiary-bg-rgb: 232, 220, 200;
     --tblr-bg-surface-primary: #e8dcc8;

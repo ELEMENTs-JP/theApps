@@ -9,8 +9,10 @@ namespace theInfrastructure
         public ItemType_User()
         {
             Name = "User";
+            this.Title = "Nutzer";
             InSubNavigation = false;
             Typ = ItemTypeTyp.User;
+            this.Order = 2;
         }
 
 

@@ -1,0 +1,30 @@
+﻿<div class="rounded-2" 
+    style="@( "border: 2px solid #fff; width:15px; height:15px; background-color:" + GetHexValue() + " !important;" )"></div>
+
+
+@code {
+
+    [Parameter]
+    public IDTO Item { get; set; }
+
+    [Parameter]
+    public IField Field { get; set; }
+
+    private string GetHexValue()
+    {
+        string value = Item["Farbe"].ToSecureString();
+
+        if (string.IsNullOrEmpty(value))
+        {
+            value = Item["Color"].ToSecureString();
+        }
+
+        if (string.IsNullOrEmpty(value))
+        {
+            value = Item[Field.Column].ToSecureString();
+        }
+
+        return value;     
+    }
+
+}

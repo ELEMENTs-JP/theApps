@@ -23,6 +23,7 @@ namespace theInfrastructure
             this.IsActive = Item["IsActive"].ToSecureBool();
             this.HasReporting = Item["HasReporting"].ToSecureBool();
             this.Sortierung = Item["Sortierung"].ToSecureInt();
+            this.Color = Item["Color"].ToSecureString();
 
             // Custom // CMS App 
             this.Typ = AppTyp.Custom;

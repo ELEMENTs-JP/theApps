@@ -1,10 +1,12 @@
-﻿@using theControls.News
+﻿@using theControls.KI.Test
+@using theControls.News
 
 <TabsFrame Orientation="Orientation.Center" FrameCSS="w-100" BackgroundCSS="">
     <HeaderContent>
         <TabsItem ID="@( ID + "1")" Title="Business" IsActive="true" Layout="TabsLayout.Buttons" />
         <TabsItem ID="@( ID + "2")" Title="News" Layout="TabsLayout.Buttons" />
         <TabsItem ID="@( ID + "3")" Title="Personal" Layout="TabsLayout.Buttons" />
+        <TabsItem ID="@( ID + "4")" Title="Test" Layout="TabsLayout.Buttons" />
     </HeaderContent>
 
     <ChildContent>
@@ -23,6 +25,13 @@
             @*        <PersonalDashboard /> *@
 
         </TabsPanel>
+
+        <TabsPanel ID="@( ID + "4")">
+
+            <GeminiProfileTest />
+
+        </TabsPanel>
+        
     </ChildContent>
 </TabsFrame>
 @code {

@@ -9,7 +9,8 @@ namespace theInfrastructure
         public ItemType_Slot()
         {
             Name = "Slot";
-            InSubNavigation = false;
+            InSubNavigation = true;
+            Order = 16;
         }
         public List<IField> Fields { get; set; } = new();
 
