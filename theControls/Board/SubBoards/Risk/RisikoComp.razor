@@ -24,16 +24,16 @@
                 <strong>Wahrscheinlichkeit des Eintritts</strong>
             </td>
             <td class="border-0 p-0 m-0 text-center" style="width:1rem;"></td>
-            <td class="border-0 p-0 m-0 text-center" style="width:33%;"><strong>keine bis niedrig</strong></td>
-            <td class="border-0 p-0 m-0 text-center" style="width:33%;"><strong>normal bis mittel</strong></td>
-            <td class="border-0 p-0 m-0 text-center" style="width:33%;"><strong>hoch bis sehr hoch</strong></td>
+            <td class="border-0 p-0 m-0 text-center" style="width:33%;"><small class="text-muted">keine bis niedrig</small></td>
+            <td class="border-0 p-0 m-0 text-center" style="width:33%;"><small class="text-muted">normal bis mittel</small></td>
+            <td class="border-0 p-0 m-0 text-center" style="width:33%;"><small class="text-muted">hoch bis sehr hoch</small></td>
         </tr>
         <tr>
             <td class="border-0 p-0 m-0 text-vertikal d-flex align-items-center justify-content-center" 
-                        style="height:18rem;">
-                <strong>wahrscheinlich</strong>
+                        style="height:12rem;">
+                <small class="text-muted">wahrscheinlich</small>
             </td>
-            <td class="border-0 p-2 m-0" style="height:18rem;">
+            <td class="border-0 p-2 m-0" style="height:12rem;">
                 <DragDropContainer Zone="ORANGE-7" Title="" Entries="@Items" 
                                         CSS="border rounded-2 p-2 h-100 bg-orange "
                                    ZoneProperty="@( $"{ZoneParameter}" )"
@@ -48,7 +48,7 @@
                     </ItemTemplate>
                 </DragDropContainer>
             </td>
-            <td class="border-0 p-2 m-0" style="height:18rem;">
+            <td class="border-0 p-2 m-0" style="height:12rem;">
                 <DragDropContainer Zone="Orange-6" Title="" Entries="@Items"
                                    CSS="border rounded-2 p-2 h-100 bg-orange"
                                    ZoneProperty="@( $"{ZoneParameter}" )"
@@ -63,7 +63,7 @@
                     </ItemTemplate>
                 </DragDropContainer>
             </td>
-            <td class="border-0 p-2 m-0" style="height:18rem;">
+            <td class="border-0 p-2 m-0" style="height:12rem;">
                 <DragDropContainer Zone="RED" Title="" Entries="@Items" 
                                 CSS="border rounded-2 p-2 h-100 bg-red"
                                    ZoneProperty="@( $"{ZoneParameter}" )"
@@ -81,10 +81,10 @@
         </tr>
         <tr>
             <td class="border-0 p-0 m-0 text-vertikal d-flex align-items-center justify-content-center" 
-                    style="height:18rem;">
-                <strong>möglich</strong>
+                style="height:12rem;">
+                <small class="text-muted">möglich</small>
                 </td>
-            <td class="border-0 p-2 m-0" style="height:18rem;">
+            <td class="border-0 p-2 m-0" style="height:12rem;">
                 <DragDropContainer Zone="YELLOW-2" Title="" Entries="@Items" 
                                     CSS="border rounded-2 p-2 h-100 bg-yellow"
                                    ZoneProperty="@( $"{ZoneParameter}" )"
@@ -99,7 +99,7 @@
                     </ItemTemplate>
                 </DragDropContainer>
             </td>
-            <td class="border-0 p-2 m-0" style="height:18rem;">
+            <td class="border-0 p-2 m-0" style="height:12rem;">
                 <DragDropContainer Zone="ORANGE-4" Title="" Entries="@Items"
                                    CSS="border rounded-2 p-2 h-100 bg-orange "
                                    ZoneProperty="@( $"{ZoneParameter}" )"
@@ -114,7 +114,7 @@
                     </ItemTemplate>
                 </DragDropContainer>
             </td>
-            <td class="border-0 p-2 m-0" style="height:18rem;">
+            <td class="border-0 p-2 m-0" style="height:12rem;">
                 <DragDropContainer Zone="ORANGE-3" Title="" Entries="@Items" 
                                     CSS="border rounded-2 p-2 h-100 bg-orange "
                                    ZoneProperty="@( $"{ZoneParameter}" )"
@@ -132,10 +132,10 @@
         </tr>
         <tr>
             <td class="border-0 p-0 m-0 text-vertikal d-flex align-items-center justify-content-center"
-                style="height:18rem;">
-                <strong>unwahrscheinlich</strong>
+                style="height:12rem;">
+                <small class="text-muted">unwahrscheinlich</small>
             </td>
-            <td class="border-0 p-2 m-0" style="height:18rem;">
+            <td class="border-0 p-2 m-0" style="height:12rem;">
                 <DragDropContainer Zone="GREEN" Title="" Entries="@Items"
                                    CSS="border rounded-2 p-2 h-100 bg-green"
                                    ZoneProperty="@( $"{ZoneParameter}" )"
@@ -150,7 +150,7 @@
                     </ItemTemplate>
                 </DragDropContainer>
             </td>
-            <td class="border-0 p-2 m-0" style="height:18rem;">
+            <td class="border-0 p-2 m-0" style="height:12rem;">
                 <DragDropContainer Zone="YELLOW-1" Title="" Entries="@Items"
                                    CSS="border rounded-2 p-2 h-100 bg-yellow "
                                    ZoneProperty="@( $"{ZoneParameter}" )"
@@ -165,7 +165,7 @@
                     </ItemTemplate>
                 </DragDropContainer>
             </td>
-            <td class="border-0 p-2 m-0" style="height:18rem;">
+            <td class="border-0 p-2 m-0" style="height:12rem;">
                 <DragDropContainer Zone="ORANGE-2" Title="" Entries="@Items"
                                    CSS="border rounded-2 p-2 h-100 bg-orange "
                                    ZoneProperty="@( $"{ZoneParameter}" )"
@@ -183,7 +183,7 @@
         </tr>
     </table>
 
-    <div class="p-2" style="height:11rem;">
+    <div class="p-2" style="height:9rem;">
         <DragDropContainer Zone="Default" Title="Backlog" Entries="@Items" 
                             CSS="bg-background border rounded-2 p-2 h-100 "
                            ZoneProperty="@( $"{ZoneParameter}" )"

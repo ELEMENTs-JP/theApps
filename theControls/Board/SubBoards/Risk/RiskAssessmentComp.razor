@@ -1,0 +1,205 @@
+﻿@inject IJSRuntime JS
+@inject ISqlDatabaseService sql
+@inject ISecurityService sec
+@inject IMessagingBusService msg
+@inject IAppService appService
+@implements IAsyncDisposable
+@implements IBoard
+@inherits BaseBoardCtl
+
+@if (Item != null)
+{
+    <div class="overflow-x-auto p-2">
+        <div class="d-flex flex-nowrap gap-3">
+            <div class="flex-shrink-0" style="width:21rem; height:27rem;">
+                <DragDropContainer Zone="Kontext" Title="Kontext" Entries="@Items"
+                    Description="Beschreibung des Kontextes in dem das Risiko existiert und entstehen kann."
+                    CSS="h-100 bg-surface-secondary p-2"
+                                   ZoneProperty="@( $"{ZoneParameter}" )"
+                                   SortProperty="@( $"{SortParameter}" )"
+                                   OnDrop="@( async e => { e = await UpdateMetadata("Kontext", e, "Step");  } )"
+                                   ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
+                    <ItemTemplate Context="entry">
+
+                        <ListItem @key="@entry.GUID" Item="@entry"
+                                  Properties="@( new List<string>() { "Step" })"
+                                  IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                                  ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
+
+                    </ItemTemplate>
+                </DragDropContainer>
+            </div>
+            <div class="flex-shrink-0" style="width:21rem; height:27rem;">
+                <DragDropContainer Zone="Identification" Title="Identification" Entries="@Items"
+                    Description="Identifikation von Faktoren die dieses Risiko begründen und auslösen können."
+                                   CSS="h-100 bg-surface-secondary p-2"
+                                   ZoneProperty="@( $"{ZoneParameter}" )"
+                                   SortProperty="@( $"{SortParameter}" )"
+                                   OnDrop="@( async e => { e = await UpdateMetadata("Identification", e, "Step");  } )"
+                                   ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
+                    <ItemTemplate Context="entry">
+
+                        <ListItem @key="@entry.GUID" Item="@entry"
+                                  Properties="@( new List<string>() { "Step" })"
+                                  IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                                  ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
+
+                    </ItemTemplate>
+                </DragDropContainer>
+            </div>
+            <div class="flex-shrink-0" style="width:21rem; height:27rem;">
+                <DragDropContainer Zone="Analyse" Title="Analyse" Entries="@Items"
+                        Description="Inhaltliche Ausarbeitung der begründenden, auslösenden und verstärkenden Faktoren."
+                                   CSS="h-100 bg-surface-secondary p-2"
+                                   ZoneProperty="@( $"{ZoneParameter}" )"
+                                   SortProperty="@( $"{SortParameter}" )"
+                                   OnDrop="@( async e => { e = await UpdateMetadata("Analyse", e, "Step");  } )"
+                                   ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
+                    <ItemTemplate Context="entry">
+
+                        <ListItem @key="@entry.GUID" Item="@entry"
+                                  Properties="@( new List<string>() { "Step" })"
+                                  IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                                  ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
+
+                    </ItemTemplate>
+                </DragDropContainer>
+            </div>
+            <div class="flex-shrink-0" style="width:21rem; height:27rem;">
+                <DragDropContainer Zone="Bewertung" Title="Bewertung" Entries="@Items"
+                    Description="Bewertung des Schadens, der Eintrittswahrscheinlichkeit und des potenziellen Ausmaßes."
+                                   CSS="h-100 bg-surface-secondary p-2"
+                                   ZoneProperty="@( $"{ZoneParameter}" )"
+                                   SortProperty="@( $"{SortParameter}" )"
+                                   OnDrop="@( async e => { e = await UpdateMetadata("Bewertung", e, "Step");  } )"
+                                   ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
+                    <ItemTemplate Context="entry">
+
+                        <ListItem @key="@entry.GUID" Item="@entry"
+                                  Properties="@( new List<string>() { "Step" })"
+                                  IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                                  ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
+
+                    </ItemTemplate>
+                </DragDropContainer>
+            </div>
+            <div class="flex-shrink-0" style="width:21rem; height:27rem;">
+                <DragDropContainer Zone="Behandlung" Title="Maßnahmenentwicklung" Entries="@Items"
+                                    Description="Erstellen Sie Maßnahmen (Tasks) und Gegenmaßnahmen vorzubereiten."
+                                   CSS="h-100 bg-surface-secondary p-2"
+                                   ZoneProperty="@( $"{ZoneParameter}" )"
+                                   SortProperty="@( $"{SortParameter}" )"
+                                   OnDrop="@( async e => { e = await UpdateMetadata("Behandlung", e, "Step");  } )"
+                                   ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
+                    <ItemTemplate Context="entry">
+
+                        <ListItem @key="@entry.GUID" Item="@entry"
+                                  Properties="@( new List<string>() { "Step" })"
+                                  IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                                  ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
+
+                    </ItemTemplate>
+                </DragDropContainer>
+            </div>
+            <div class="flex-shrink-0" style="width:21rem; height:27rem;">
+                <DragDropContainer Zone="Kommunikation" Title="Kommunikation" Entries="@Items"
+                    Description="Allg. Kommunikation und Zuweisung von Personen für die dieses Risiko relevant ist oder wird."
+                                   CSS="h-100 bg-surface-secondary p-2"
+                                   ZoneProperty="@( $"{ZoneParameter}" )"
+                                   SortProperty="@( $"{SortParameter}" )"
+                                   OnDrop="@( async e => { e = await UpdateMetadata("Kommunikation", e, "Step");  } )"
+                                   ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
+                    <ItemTemplate Context="entry">
+
+                        <ListItem @key="@entry.GUID" Item="@entry"
+                                  Properties="@( new List<string>() { "Step" })"
+                                  IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                                  ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
+
+                    </ItemTemplate>
+                </DragDropContainer>
+            </div>
+            <div class="flex-shrink-0" style="width:21rem; height:27rem;">
+                <DragDropContainer Zone="Monitoring" Title="Monitoring" Entries="@Items"
+                    Description="Überwachung der Faktoren des Eintritts bzw. der Anwendung der Maßnahmen."
+                                   CSS="h-100 bg-surface-secondary p-2"
+                                   ZoneProperty="@( $"{ZoneParameter}" )"
+                                   SortProperty="@( $"{SortParameter}" )"
+                                   OnDrop="@( async e => { e = await UpdateMetadata("Monitoring", e, "Step");  } )"
+                                   ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
+                    <ItemTemplate Context="entry">
+                        <ListItem @key="@entry.GUID" Item="@entry"
+                                  Properties="@( new List<string>() { "Step" })"
+                                  IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                                  ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
+
+                    </ItemTemplate>
+                </DragDropContainer>
+            </div>
+        </div>
+    </div>
+
+    <div class="p-2" style="height:15rem;">
+        <DragDropContainer Zone="Default" Title="Backlog" Entries="@Items" 
+                           CSS="bg-surface-secondary p-2 h-100"
+                           ZoneProperty="@( $"{ZoneParameter}" )"
+                           SortProperty="@( $"{SortParameter}" )"
+                           IsDefaultZone="true"
+                           ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
+            <ItemTemplate Context="entry">
+
+                <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
+                          ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
+
+            </ItemTemplate>
+        </DragDropContainer>
+    </div>
+
+}
+
+@code {
+
+    // CTR
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        msg.OnMessage += OnMessageDone;
+    }
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        if (Item != null)
+        {
+            ZoneParameter = "Zone-Board-Kanban-" + Item.GUID;
+            SortParameter = "Sort-Board-Kanban-" + Item.GUID;
+        }
+
+        await Init();
+    }
+
+  
+
+    public async void OnMessageDone(AppMessage msg)
+    {
+        if (msg.Id == "Item" && msg.Action == BusAction.Refresh)
+        {
+            // Update
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            msg.OnMessage -= OnMessageDone;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BoardComp : " + ex.Message);
+        }
+    }
+
+}

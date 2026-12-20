@@ -5,14 +5,14 @@ using System.Text;
 
 namespace theInfrastructure
 {
-    public class ItemType_Dimension : BaseItemType, IItemType
+    public class ItemType_PESTEL : BaseItemType, IItemType
     {
-        public ItemType_Dimension()
+        public ItemType_PESTEL()
         {
-            Name = "Dimension";
-            Title = "Dimension";
+            Name = "PESTEL";
+            Title = "PESTEL";
             this.InSubNavigation = true;
-            this.Order = 11;
+            this.Order = 23;
             Description = "";
             this.IsPathElement = false;
             this.AppItemType = false;
@@ -57,6 +57,11 @@ namespace theInfrastructure
 
             if (view == "" || view == "init")
             {
+
+
+
+
+
                 fields.Add(new Field()
                 {
                     Column = "Value",
@@ -75,6 +80,30 @@ namespace theInfrastructure
                     Description = "Das Einzigartigkeitsargument",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
+
+
+
+                fields.Add(new Field()
+                {
+                    Column = "-ino-",
+                    Title = "Einordnung",
+                    Typ = FieldTyp.HR,
+                    CSS = "col-12"
+                });
+                //fields.Add(new Field()
+                //{
+                //    Column = "Ansoff",
+                //    Title = "Typ (Ansoff)",
+                //    Typ = FieldTyp.TextBlock,
+                //    CSS = "col-12 col-xl-4",
+                //    Description = "Ansoff Typ der Strategy",
+                //    OnDisplay = new FieldDisplay(true, false, true, false),
+                //});
+           
+              
+
+
+
 
                 fields.Add(new Field()
                 {
@@ -131,17 +160,16 @@ namespace theInfrastructure
                     CSS = "col-12 col-lg-4",
                     Description = "Wer ist der Owner dieses Produktes?",
                 });
-
                 fields.Add(new Field()
                 {
-                    Column = "Typ",
-                    Title = "Typ",
-                    Typ = FieldTyp.DropDown,
+                    Column = "PESTEL",
+                    Title = "PESTEL",
+                    Typ = FieldTyp.TextBlock,
                     CSS = "col-12 col-lg-4",
-                    Description = "Typ der Perspektive?",
-                    DefaultValue = "Development",
-                    Items = new List<string>() { "Finance", "Customer", "Process", "Development" },
+                    Description = "",
+                    OnDisplay = new FieldDisplay(true, false, true, false),
                 });
+
             }
             
 

@@ -15,13 +15,13 @@
                             CSS="bg-surface-secondary rounded-2 p-2" 
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
-                               OnDrop="@( async e => { e = await UpdateMetadata("Finance", e);  } )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Finance", e, "BSC");  } )"
                                 ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })" >
                 <ItemTemplate Context="entry">
 
                     <ListItem @key="@entry.GUID" Item="@entry" 
                                 IsSortable="true" CSS="border rounded-2 p-1 m-2"
-                              Properties="@( new List<string>() { "Typ" })"
+                              Properties="@( new List<string>() { "BSC" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>
@@ -32,12 +32,12 @@
                                 CSS="bg-surface-secondary rounded-2 p-2 "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
-                               OnDrop="@( async e => { e = await UpdateMetadata("Development", e);  } )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Development", e, "BSC");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
                     <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
-                              Properties="@( new List<string>() { "Typ" })"
+                              Properties="@( new List<string>() { "BSC" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>
@@ -48,12 +48,12 @@
                 CSS=" bg-surface-secondary rounded-2 p-2"
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
-                               OnDrop="@( async e => { e = await UpdateMetadata("Customer", e);  } )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Customer", e, "BSC");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
                     <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
-                              Properties="@( new List<string>() { "Typ" })"
+                              Properties="@( new List<string>() { "BSC" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>
@@ -64,12 +64,12 @@
                 CSS="bg-surface-secondary rounded-2 p-2 "
                                ZoneProperty="@( $"{ZoneParameter}" )"
                                SortProperty="@( $"{SortParameter}" )"
-                               OnDrop="@( async e => { e = await UpdateMetadata("Process", e);  } )"
+                               OnDrop="@( async e => { e = await UpdateMetadata("Process", e, "BSC");  } )"
                                ItemDragEnd="@( async e => { Items.ReplaceByItem(e);  })">
                 <ItemTemplate Context="entry">
 
                     <ListItem @key="@entry.GUID" Item="@entry" IsSortable="true" CSS="border rounded-2 p-1 m-2"
-                              Properties="@( new List<string>() { "Typ" })"
+                              Properties="@( new List<string>() { "BSC" })"
                               ItemType="@( appService.BuildItemType(entry.ItemType).Result )" />
 
                 </ItemTemplate>

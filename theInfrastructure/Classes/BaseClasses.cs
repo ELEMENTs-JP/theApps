@@ -10,7 +10,11 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 namespace theInfrastructure
 {
 
-  
+    public class PropertyFilter
+    {
+        public string Property { get; set; } = string.Empty;
+        public string Value { get; set; } = string.Empty;
+    }
 
     public class DTO : IDTO
     {

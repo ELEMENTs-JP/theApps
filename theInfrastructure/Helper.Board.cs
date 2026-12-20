@@ -12,6 +12,8 @@ namespace theInfrastructure
         {
             List<IDTO> Boards = new();
 
+
+            // Business Model 
             Boards.Add(new DTO()
                 {
                     GUID = new Guid("272E7718-CCD0-44B7-A9A9-57B5D00F2FC7"),
@@ -24,6 +26,8 @@ namespace theInfrastructure
                     ["ParentItemType"] = "BusinessModel",
                 });
 
+
+            // Strategyzer 
             Boards.Add(new DTO()
             {
                 GUID = new Guid("F20A65AB-AA73-41A1-B338-2CF9A19B27F4"),
@@ -43,7 +47,7 @@ namespace theInfrastructure
                 ["Description"] = "",
                 ["IsActive"] = "true",
                 ["Typ"] = "BSC",
-                ["ItemType"] = "Dimension",
+                ["ItemType"] = "BSC",
                 ["ParentItemType"] = "Strategy",
             });
 
@@ -55,7 +59,7 @@ namespace theInfrastructure
                 ["Description"] = "",
                 ["IsActive"] = "true",
                 ["Typ"] = "PESTEL",
-                ["ItemType"] = "Dimension",
+                ["ItemType"] = "PESTEL",
                 ["ParentItemType"] = "Strategy",
             });
 
@@ -67,7 +71,7 @@ namespace theInfrastructure
                 ["Description"] = "",
                 ["IsActive"] = "true",
                 ["Typ"] = "SWOT",
-                ["ItemType"] = "Dimension",
+                ["ItemType"] = "SWOT",
                 ["ParentItemType"] = "Strategy",
             });
 
@@ -81,6 +85,33 @@ namespace theInfrastructure
                 ["IsActive"] = "true",
                 ["Typ"] = "Moscow",
                 ["ItemType"] = "BusinessCase",
+            });
+
+            // RISK 
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("3F7180BE-BBEE-488F-85A0-7401F2E6D9E6"),
+                MasterGUID = Guid.Empty,
+                Title = "Scenario Risiken",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "RISK",
+                ["ItemType"] = "Risiko",
+                ["ParentItemType"] = "Scenario",
+
+            });
+
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("380EABC2-3F9D-4D7D-82CA-91AEDD4AA26F\r\n"),
+                MasterGUID = Guid.Empty,
+                Title = "Assessment",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "RiskAssessment",
+                ["ItemType"] = "Risiko",
+                ["ParentItemType"] = "Scenario",
+
             });
 
             IDTO? item = Boards.Find(se => se["Typ"] == typ);

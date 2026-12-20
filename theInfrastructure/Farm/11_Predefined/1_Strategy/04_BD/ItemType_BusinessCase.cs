@@ -59,22 +59,99 @@ namespace theInfrastructure
             {
                 fields.Add(new Field()
                 {
-                    Column = "Value",
-                    Title = "Nutzen",
+                    Column = "Inhalt",
+                    Title = "Inhalt",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Der Nutzen des Produktes",
+                    CSS = "col-12 col-xl-8",
+                    Description = "Beschreibung des Business Case",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
                 fields.Add(new Field()
                 {
-                    Column = "USP",
-                    Title = "USP",
-                    Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Das Einzigartigkeitsargument",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
+                    Column = "Strategy",
+                    Title = "Strategy",
+                    Typ = FieldTyp.Select,
+                    ItemType = "Strategy",
+                    CSS = "col-12 col-xl-4",
+                    Description = "Zugeordnete Strategy",
                 });
+
+
+
+
+
+
+                fields.Add(new Field()
+                {
+                    Column = "Trend",
+                    Title = "Trend",
+                    Typ = FieldTyp.Select,
+                    ItemType = "Trend",
+                    CSS = "col-12 col-lg-4",
+                    Description = "Zugeordneter Trend",
+                });
+                fields.Add(new Field()
+                {
+                    Column = "Topic",
+                    Title = "Topic",
+                    Typ = FieldTyp.Select,
+                    ItemType = "Topic",
+                    CSS = "col-12 col-lg-4",
+                    Description = "Zugeordneter Thema",
+                });
+                fields.Add(new Field()
+                {
+                    Column = "Market",
+                    Title = "Market",
+                    Typ = FieldTyp.Select,
+                    ItemType = "Market",
+                    CSS = "col-12 col-lg-4",
+                    Description = "Zugeordneter Market",
+                });
+
+
+                fields.Add(new Field()
+                {
+                    Column = "-fks-",
+                    Title = "Finanzielle Kennzahlen",
+                    Typ = FieldTyp.HR,
+                    CSS = "col-12"
+                });
+
+
+                fields.Add(new Field()
+                {
+                    Column = "Zinssatz",
+                    Title = "Zinssatz",
+                    Typ = FieldTyp.Integer,
+                    CSS = " col-12 col-xl-3 ",
+                    Description = "kalkulatorischer Zinssatz",
+                    OnDisplay = new FieldDisplay(true, true, true, false),
+                });
+
+                fields.Add(new Field()
+                {
+                    Column = "Investment",
+                    Title = "Investitionsvolumen",
+                    Typ = FieldTyp.Money,
+                    CSS = " col-12 col-xl-4 ",
+                    Description = "finanzielles Volumen der Investition",
+                    OnDisplay = new FieldDisplay(true, true, true, false),
+                });
+
+                fields.Add(new Field()
+                {
+                    Column = "Nutzen",
+                    Title = "finanzieller Nutzen",
+                    Typ = FieldTyp.Money,
+                    CSS = " col-12 col-xl-5 ",
+                    Description = "finanzieller Nutzen der Investition",
+                    OnDisplay = new FieldDisplay(true, true, true, false),
+                });
+
+
+
+
 
                 fields.Add(new Field()
                 {
@@ -139,9 +216,18 @@ namespace theInfrastructure
                     Typ = FieldTyp.DropDown,
                     CSS = "col-12 col-lg-4",
                     Description = "Typ des Produktes?",
-                    DefaultValue = "Cloud",
-                    Items = new List<string>() { "Cloud", "Local", "Service" },
+                    DefaultValue = "Innovation",
+                    Items = new List<string>() { 
+                        "Investition", "Kostenreduzierung", "Wachstum", 
+                        "Compliance", "Instandhaltung", "Innovation" },
                 });
+
+
+
+
+
+
+             
             }
             
 

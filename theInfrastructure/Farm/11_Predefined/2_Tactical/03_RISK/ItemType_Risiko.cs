@@ -59,56 +59,111 @@ namespace theInfrastructure
             {
                 fields.Add(new Field()
                 {
-                    Column = "Value",
-                    Title = "Nutzen",
+                    Column = "Step",
+                    Title = "Phase",
+                    Typ = FieldTyp.TextBlock,
+                    CSS = "col-12 col-xl-12",
+                    Description = "",
+                    OnDisplay = new FieldDisplay(true, false, true, false),
+                });
+
+                fields.Add(new Field()
+                {
+                    Column = "Kontext",
+                    Title = "Kontext",
                     Typ = FieldTyp.Markdown,
                     CSS = "col-12 col-xl-6",
-                    Description = "Der Nutzen des Produktes",
+                    Description = "Der Kontext des Risikos",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
                 fields.Add(new Field()
                 {
-                    Column = "USP",
-                    Title = "USP",
+                    Column = "Inhalt",
+                    Title = "Inhalt",
                     Typ = FieldTyp.Markdown,
                     CSS = "col-12 col-xl-6",
-                    Description = "Das Einzigartigkeitsargument",
+                    Description = "Identifikation des Risikos (Beschreibung)",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
 
                 fields.Add(new Field()
                 {
-                    Column = "-s-",
-                    Title = "Scope",
+                    Column = "-an-",
+                    Title = "Analyse u. finanzielle Bewertung",
                     Typ = FieldTyp.HR,
                     CSS = "col-12"
                 });
                 fields.Add(new Field()
                 {
-                    Column = "In-Scope",
-                    Title = "In-Scope",
-                    Typ = FieldTyp.CheckListBox,
-                    CSS = "col-12 col-lg-6",
-                    Description = "Was ist abgedeckt.",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                    LabelCSS = "text-success",
+                    Column = "Analyse",
+                    Title = "Analyse",
+                    Typ = FieldTyp.Markdown,
+                    CSS = " col-12  ",
+                    Description = "Analyse der Eintrittsvoraussetzungen des Risikos (Risikoindikatoren u. Voraussetzungen)",
+                    OnDisplay = new FieldDisplay(true, true, false, false),
                 });
+              
+                fields.Add(new Field()
+                {
+                    Column = "Schaden",
+                    Title = "Finanzielle Schaden",
+                    Typ = FieldTyp.Money,
+                    CSS = " col-12 col-xl-4 ",
+                    Description = "max. finanzieller Schaden",
+                    OnDisplay = new FieldDisplay(true, true, true, false),
+                });
+                fields.Add(new Field()
+                {
+                    Column = "Wahrscheinlichkeit",
+                    Title = "Eintrittswahrscheinlichkeit (in %)",
+                    Typ = FieldTyp.Integer,
+                    CSS = " col-12 col-xl-4 ",
+                    Description = "max. finanzieller Schaden",
+                    OnDisplay = new FieldDisplay(true, true, true, false),
+                });
+                fields.Add(new Field()
+                {
+                    Column = "Risikomaß",
+                    Title = "Risikomaß (Betrag)",
+                    Typ = FieldTyp.Money,
+                    CSS = " col-12 col-xl-4 ",
+                    Description = "bewerteter potenzieller Schaden",
+                    OnDisplay = new FieldDisplay(true, true, true, false),
+                });
+
+                //fields.Add(new Field()
+                //{
+                //    Column = "-s-",
+                //    Title = "Scope",
+                //    Typ = FieldTyp.HR,
+                //    CSS = "col-12"
+                //});
+                //fields.Add(new Field()
+                //{
+                //    Column = "In-Scope",
+                //    Title = "In-Scope",
+                //    Typ = FieldTyp.CheckListBox,
+                //    CSS = "col-12 col-lg-6",
+                //    Description = "Was ist abgedeckt.",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //    LabelCSS = "text-success",
+                //});
+
+                //fields.Add(new Field()
+                //{
+                //    Column = "Out-of-Scope",
+                //    Title = "Out-of-Scope",
+                //    Typ = FieldTyp.CheckListBox,
+                //    CSS = "col-12 col-lg-6",
+                //    Description = "Was ist nicht abgedeckt.",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //    LabelCSS = "text-danger",
+                //});
 
                 fields.Add(new Field()
                 {
-                    Column = "Out-of-Scope",
-                    Title = "Out-of-Scope",
-                    Typ = FieldTyp.CheckListBox,
-                    CSS = "col-12 col-lg-6",
-                    Description = "Was ist nicht abgedeckt.",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                    LabelCSS = "text-danger",
-                });
-
-                fields.Add(new Field()
-                {
-                    Column = "-z-",
-                    Title = "Zuordnung",
+                    Column = "-kom-",
+                    Title = "Kommunikation",
                     Typ = FieldTyp.HR,
                     CSS = "col-12"
                 });
@@ -118,33 +173,20 @@ namespace theInfrastructure
                     Column = "Datum",
                     Title = "Veröffentlichung",
                     Typ = FieldTyp.Date,
-                    CSS = "col-12 col-lg-4",
-                    Description = "Wann wurd, wurde das Produkt veröffentlicht?",
+                    CSS = "col-12 col-lg-5",
+                    Description = "Datum der Kommunikation",
                 });
 
                 fields.Add(new Field()
                 {
                     Column = "Owner",
-                    Title = "Owner",
+                    Title = "Teilnehmer",
                     Typ = FieldTyp.Select,
                     ItemType = "User",
-                    CSS = "col-12 col-lg-4",
-                    Description = "Wer ist der Owner dieses Produktes?",
-                });
-
-                fields.Add(new Field()
-                {
-                    Column = "Typ",
-                    Title = "Typ",
-                    Typ = FieldTyp.DropDown,
-                    CSS = "col-12 col-lg-4",
-                    Description = "Typ des Produktes?",
-                    DefaultValue = "Cloud",
-                    Items = new List<string>() { "Cloud", "Local", "Service" },
+                    CSS = "col-12 col-lg-7",
+                    Description = "Kommunikation an folgende Kollegen",
                 });
             }
-            
-
 
             return fields;
         }

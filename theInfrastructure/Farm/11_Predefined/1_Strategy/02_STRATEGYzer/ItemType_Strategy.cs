@@ -19,7 +19,8 @@ namespace theInfrastructure
             this.HtmlIcon = "";
 
             // Related ItemTypes for Search 
-            RelatedItemTypes = new() { new() { ItemType = "Initiative" }, new() { ItemType = "Dimension" } };
+            RelatedItemTypes = new() { new() { ItemType = "Initiative" }
+            , new() { ItemType = "BSC" }, new() { ItemType = "SWOT" }, new() { ItemType = "PESTEL" } };
         }
 
         // Views 
@@ -37,6 +38,48 @@ namespace theInfrastructure
             return Views;
         }
 
+
+        // Components 
+        public override async Task<List<ComponentDefinition>> GetMainComponents(string typ = "", IDTO item = null)
+        {
+            List<ComponentDefinition> comps = new List<ComponentDefinition>();
+
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "BscComp",
+                Name = "Business Scorecard Manager",
+                CSS = " col-12 my-3 border rounded-2 p-2 bg-surface ",
+                Group = "Strategy",
+                Parameters = new Dictionary<string, object>
+                { { "Item", Helper.GetBoardConfigItem("BSC") }, { "RelatedItem", item }, { "Mode", BoardMode.byRelated } }
+            });
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "PestelComp",
+                Name = "PESTEL Analyse",
+                CSS = " col-12 col-xl-6 my-3 border rounded-2 p-2 bg-surface ",
+                Group = "Strategy",
+                Parameters = new Dictionary<string, object>
+                { { "Item", Helper.GetBoardConfigItem("PESTEL") }, { "RelatedItem", item }, { "Mode", BoardMode.byRelated } }
+            });
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "SwotComp",
+                Name = "SWOT Analyse",
+                CSS = " col-12 col-xl-6 my-3 border rounded-2 p-2 bg-surface ",
+                Group = "Strategy",
+                Parameters = new Dictionary<string, object>
+                { { "Item", Helper.GetBoardConfigItem("SWOT") }, { "RelatedItem", item }, { "Mode", BoardMode.byRelated } }
+            });
+
+            return comps;
+        }
+
+
+        // Fields 
         public override async Task<List<IField>> GetFields(string view = "")
         {
             // Fields 
@@ -57,24 +100,41 @@ namespace theInfrastructure
 
             if (view == "" || view == "init")
             {
+                
+
+
+
+
+                //fields.Add(new Field()
+                //{
+                //    Column = "-stf-",
+                //    Title = "Strategy",
+                //    Typ = FieldTyp.HR,
+                //    CSS = "col-12"
+                //});
+
                 fields.Add(new Field()
                 {
-                    Column = "Value",
-                    Title = "Nutzen",
+                    Column = "Beschreibung",
+                    Title = "Beschreibung",
                     Typ = FieldTyp.Markdown,
                     CSS = "col-12 col-xl-6",
-                    Description = "Der Nutzen des Produktes",
+                    Description = "Beschreibung der Strategie",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
                 fields.Add(new Field()
                 {
-                    Column = "USP",
-                    Title = "USP",
+                    Column = "Kontext",
+                    Title = "Kontext",
                     Typ = FieldTyp.Markdown,
                     CSS = "col-12 col-xl-6",
-                    Description = "Das Einzigartigkeitsargument",
+                    Description = "Der Kontext der Strategie",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
+
+            
+
+
 
                 fields.Add(new Field()
                 {
@@ -119,7 +179,7 @@ namespace theInfrastructure
                     Title = "Veröffentlichung",
                     Typ = FieldTyp.Date,
                     CSS = "col-12 col-lg-4",
-                    Description = "Wann wurd, wurde das Produkt veröffentlicht?",
+                    Description = "Wann wurde die Strategie veröffentlicht",
                 });
 
                 fields.Add(new Field()
@@ -129,18 +189,16 @@ namespace theInfrastructure
                     Typ = FieldTyp.Select,
                     ItemType = "User",
                     CSS = "col-12 col-lg-4",
-                    Description = "Wer ist der Owner dieses Produktes?",
+                    Description = "Verantwortlicher der Strategie",
                 });
 
                 fields.Add(new Field()
                 {
                     Column = "Typ",
                     Title = "Typ",
-                    Typ = FieldTyp.DropDown,
+                    Typ = FieldTyp.TextBlock,
                     CSS = "col-12 col-lg-4",
-                    Description = "Typ des Produktes?",
-                    DefaultValue = "Cloud",
-                    Items = new List<string>() { "Cloud", "Local", "Service" },
+                    Description = "Ansoff Typ der Strategie",
                 });
             }
             

@@ -26,6 +26,9 @@ namespace theInfrastructure
         [Parameter]
         public IDTO RelatedItem { get; set; } // Related
 
+        [Parameter]
+        public PropertyFilter Filter { get; set; } = new(); // Board Property 
+
         public List<IDTO> Items { get; set; } = new();
 
         public string ZoneParameter { get; set; } = string.Empty;
@@ -64,6 +67,16 @@ namespace theInfrastructure
             {
                 Items = await RelatedItem.GetRelatedItems(sql, ItemType, AssociationTyp.NULL);
             }
+
+            // Filter 
+            if (Filter != null &&
+                    !string.IsNullOrEmpty(Filter?.Property) &&
+                    !string.IsNullOrEmpty(Filter?.Value))
+            {
+                // Filter 
+
+                Items = Items.Where(se => se[Filter.Property].ToSecureString() == Filter.Value.ToSecureString()).ToList();
+            }
         }
         public async Task LoadAllItems()
         {
@@ -89,6 +102,16 @@ namespace theInfrastructure
                 // Run
                 IQueryResult result = await sql.GetItems(qp);
                 Items = result.Items;
+            }
+
+            // Filter 
+            if (Filter != null && 
+                    !string.IsNullOrEmpty(Filter?.Property) && 
+                    !string.IsNullOrEmpty(Filter?.Value))
+            {
+                // Filter 
+
+                Items = Items.Where(se => se[Filter.Property].ToSecureString() == Filter.Value.ToSecureString()).ToList();
             }
         }
 

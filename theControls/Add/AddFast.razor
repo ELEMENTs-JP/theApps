@@ -48,15 +48,10 @@
                 @if (ShowItemType)
                 {
                     <span class="text-muted fw-bold ps-1 pe-2">
-                        @ItemType.Name
+                        @ItemType.Title
                     </span>
                 }
             }
-
-            @*       <TextBox Value="@Title" 
-                   Placeholder="@loc.GetLabel("hinzufügen...", "add...")"
-                   ValueChanged="@(e => { Title = e.Value?.ToString() ?? string.Empty; })"
-                   KeyPressed="HandleKeyDown" /> *@
 
             <input id="@ID" class="@( ControlCSS + " " )" style="min-width:15rem;" type="text" value="@Title"
                    placeholder="@loc.GetLabel("hinzufügen...", "add...")"

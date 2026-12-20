@@ -23,18 +23,8 @@ namespace theInfrastructure
         {
             List<IDTO> Boards = new();
 
-            Boards.Add(new DTO()
-            {
-                GUID = new Guid("3F7180BE-BBEE-488F-85A0-7401F2E6D9E6"),
-                MasterGUID = Guid.Empty,
-                Title = "Scenario Risiken",
-                ["Description"] = "",
-                ["IsActive"] = "true",
-                ["Typ"] = "RISK",
-                ["ItemType"] = "Risiko",
-                ["ParentItemType"] = "Scenario",
-                
-            });
+            Boards.Add(Helper.GetBoardConfigItem("RISK"));
+            Boards.Add(Helper.GetBoardConfigItem("RiskAssessment"));
 
             return Boards;
         }

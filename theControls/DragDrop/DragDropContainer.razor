@@ -18,6 +18,15 @@
             </div>
         </div>
     }
+    @if (!string.IsNullOrEmpty(this.Description))
+    {
+        <div class="py-3"></div>
+        <div class="position-absolute top-0 start-0 px-3 py-2">
+            <div class="small text-secondary mt-4">
+                @this.Description
+            </div>
+        </div>
+    }
 
     @* --- Beachte: Empty == Default --- Direkt im Getter des Modell von tbl_CON_Content --- 
         .ToValueIfNullOrEmpty(Zone)
@@ -47,6 +56,9 @@
 
     [Parameter]
     public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Description { get; set; } = string.Empty;
 
     [Parameter]
     public string TitleCSS { get; set; } = " fw-bold small text-secondary ";

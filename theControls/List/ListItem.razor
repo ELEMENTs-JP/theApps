@@ -135,7 +135,7 @@
             }
         }
 
-        @if (hasDeletePermission)
+        @if (hasDeletePermission && ShowDelete)
         {
             <div class="col-auto p-05">
                 <div class="hover pointer rounded-1 p-05 px-1" @onclick="@( async e => {  await Delete();  } )">
@@ -178,6 +178,9 @@
 
     [Parameter]
     public bool ShowID { get; set; } = true;
+
+    [Parameter]
+    public bool ShowDelete { get; set; } = false;
 
     [Parameter]
     public bool ExtendedView { get; set; } = false;

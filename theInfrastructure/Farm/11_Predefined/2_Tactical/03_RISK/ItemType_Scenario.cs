@@ -37,6 +37,27 @@ namespace theInfrastructure
             return Views;
         }
 
+
+
+        public override async Task<List<ComponentDefinition>> GetMainComponents(string typ = "", IDTO item = null)
+        {
+            List<ComponentDefinition> comps = new List<ComponentDefinition>();
+
+            comps.Add(new ComponentDefinition
+            {
+                Namespace = "theControls",
+                ClassName = "RisikoComp",
+                Name = "Risikobewertung",
+                CSS = " col-12 my-3 border rounded-2 p-2 bg-surface ",
+                Group = "Risiko",
+                Parameters = new Dictionary<string, object>
+                { { "Item", Helper.GetBoardConfigItem("RISK") }, { "RelatedItem", item }, { "Mode", BoardMode.byRelated } }
+            });
+
+            return comps;
+        }
+
+        // Felder 
         public override async Task<List<IField>> GetFields(string view = "")
         {
             // Fields 
@@ -65,6 +86,7 @@ namespace theInfrastructure
                     CSS = "col-12 col-xl-6",
                     Description = "Der Nutzen des Produktes",
                     OnDisplay = new FieldDisplay(true, true, false, false),
+                    IsDescription = true,
                 });
                 fields.Add(new Field()
                 {
@@ -74,6 +96,7 @@ namespace theInfrastructure
                     CSS = "col-12 col-xl-6",
                     Description = "Das Einzigartigkeitsargument",
                     OnDisplay = new FieldDisplay(true, true, false, false),
+                    IsDescription = true,
                 });
 
                 fields.Add(new Field()
