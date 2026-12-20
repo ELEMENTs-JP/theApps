@@ -146,7 +146,7 @@
         foreach (IDTO rem in Items)
         {
             string info = rem.Title + " " + rem.Content;
-            msg.Publish("Reminder", BusAction.Info, info);
+            msg.Publish("Reminder", BusAction.Info, info, rem);
 
             await UpdateReminder(rem);
         }

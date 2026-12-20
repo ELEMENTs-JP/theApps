@@ -47,7 +47,7 @@
             {
                 @if (ShowItemType)
                 {
-                    <span class="text-muted fw-bold ps-1 pe-2">
+                    <span class="text-nowrap text-truncate text-muted fw-bold ps-1 pe-2" title="@ItemType.Title">
                         @ItemType.Title
                     </span>
                 }
@@ -106,7 +106,7 @@
     public string ButtonCSS { get; set; } = "btn btn-sm";
 
     [Parameter]
-    public string Style { get; set; } = "max-width:28rem;";
+    public string Style { get; set; } = "max-width:33rem;";
 
     [Parameter]
     public bool ShowItemType { get; set; } = true;

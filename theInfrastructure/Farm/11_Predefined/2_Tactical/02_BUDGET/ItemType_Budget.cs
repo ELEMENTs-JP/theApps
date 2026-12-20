@@ -32,6 +32,9 @@ namespace theInfrastructure
 
                         this.IsPathElement = true;
                         this.AppItemType = true;
+
+                        // Related ItemTypes for Search 
+                        RelatedItemTypes = new() { new() { ItemType = "FixedBudget" } };
                         break;
                     }
                 case BudgetLevel.FixedBudget:
@@ -41,6 +44,9 @@ namespace theInfrastructure
                         this.InSubNavigation = true;
                         this.IsPathElement = false;
                         this.AppItemType = false;
+
+                        // Related ItemTypes for Search 
+                        RelatedItemTypes = new() { new() { ItemType = "GlobalBudget" }, new() { ItemType = "VirtualBudget" } };
                         break;
                     }
                 case BudgetLevel.VirtualBudget:
@@ -50,6 +56,9 @@ namespace theInfrastructure
                         this.InSubNavigation = true;
                         this.IsPathElement = false;
                         this.AppItemType = false;
+
+                        // Related ItemTypes for Search 
+                        RelatedItemTypes = new() { new() { ItemType = "FixedBudget" } };
                         break;
                     }
                 default:
@@ -58,8 +67,7 @@ namespace theInfrastructure
                     }
             }
 
-            // Related ItemTypes for Search 
-            //RelatedItemTypes = new() { new() { ItemType = "Feature" }, new() { ItemType = "Epic" } };
+            
         }
 
         // Views 
@@ -99,21 +107,21 @@ namespace theInfrastructure
             {
                 fields.Add(new Field()
                 {
-                    Column = "Value",
-                    Title = "Nutzen",
+                    Column = "Beschreibung",
+                    Title = "Beschreibung",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Der Nutzen des Produktes",
+                    CSS = "col-12 col-xl-7",
+                    Description = "Der Verwendungszweck dieses Budgets",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
                 fields.Add(new Field()
                 {
-                    Column = "USP",
-                    Title = "USP",
-                    Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Das Einzigartigkeitsargument",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
+                    Column = "Budget",
+                    Title = "Budget",
+                    Typ = FieldTyp.Money,
+                    CSS = "col-12 col-xl-5",
+                    Description = "",
+                    OnDisplay = new FieldDisplay(true, true, true, false),
                 });
 
                 fields.Add(new Field()
@@ -155,11 +163,20 @@ namespace theInfrastructure
 
                 fields.Add(new Field()
                 {
-                    Column = "Datum",
-                    Title = "Veröffentlichung",
+                    Column = "Start",
+                    Title = "Start",
                     Typ = FieldTyp.Date,
                     CSS = "col-12 col-lg-4",
-                    Description = "Wann wurd, wurde das Produkt veröffentlicht?",
+                    Description = "",
+                });
+
+                fields.Add(new Field()
+                {
+                    Column = "Ende",
+                    Title = "Ende",
+                    Typ = FieldTyp.Date,
+                    CSS = "col-12 col-lg-4",
+                    Description = "",
                 });
 
                 fields.Add(new Field()
@@ -169,19 +186,10 @@ namespace theInfrastructure
                     Typ = FieldTyp.Select,
                     ItemType = "User",
                     CSS = "col-12 col-lg-4",
-                    Description = "Wer ist der Owner dieses Produktes?",
+                    Description = "Verantwortlicher für das Budget",
                 });
 
-                fields.Add(new Field()
-                {
-                    Column = "Typ",
-                    Title = "Typ",
-                    Typ = FieldTyp.DropDown,
-                    CSS = "col-12 col-lg-4",
-                    Description = "Typ des Produktes?",
-                    DefaultValue = "Cloud",
-                    Items = new List<string>() { "Cloud", "Local", "Service" },
-                });
+           
             }
             
 

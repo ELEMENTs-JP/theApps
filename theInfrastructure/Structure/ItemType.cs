@@ -209,7 +209,6 @@ namespace theInfrastructure
             // Update 
             await args.SqlService.Update(args.Item);
 
-
             // Year 
             string column = await GetRelevantPropertyName(RelevantPropertyType.Year);
             if (!string.IsNullOrEmpty(column))
@@ -245,8 +244,42 @@ namespace theInfrastructure
                     await args.SqlService.Update(args.Item);
                 }
             }
+            
+            string startDate = await GetRelevantPropertyName(RelevantPropertyType.StartDate);
+            if (!string.IsNullOrEmpty(startDate))
+            {
+                // Value 
+                string val = args.Item[startDate].ToSecureString();
 
-            // Start 
+                // Empty 
+                if (string.IsNullOrEmpty(val))
+                {
+                    // set Year 
+                    args.Item[startDate] = DateTime.Now.Date.StartOfYear().ToDateField();
+
+                    // Update 
+                    await args.SqlService.Update(args.Item);
+                }
+            }
+            
+            string endDate = await GetRelevantPropertyName(RelevantPropertyType.EndDate);
+            if (!string.IsNullOrEmpty(endDate))
+            {
+                // Value 
+                string val = args.Item[endDate].ToSecureString();
+
+                // Empty 
+                if (string.IsNullOrEmpty(val))
+                {
+                    // set Year 
+                    args.Item[endDate] = DateTime.Now.Date.EndOfYear().ToDateField();
+
+                    // Update 
+                    await args.SqlService.Update(args.Item);
+                }
+            }
+
+            // Time 
             string start = await GetRelevantPropertyName(RelevantPropertyType.StartTime);
             if (!string.IsNullOrEmpty(start))
             {
@@ -264,7 +297,6 @@ namespace theInfrastructure
                 }
             }
 
-            // Ende 
             string end = await GetRelevantPropertyName(RelevantPropertyType.EndTime);
             if (!string.IsNullOrEmpty(end))
             {
@@ -282,7 +314,7 @@ namespace theInfrastructure
                 }
             }
 
-            // Stop
+            // Stop 
             string stop = await GetRelevantPropertyName(RelevantPropertyType.Stop);
             if (!string.IsNullOrEmpty(stop))
             {

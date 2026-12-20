@@ -15,7 +15,7 @@ namespace theInfrastructure
             IsActive = true;
             IsNavigation = true;
             Typ = AppTyp.Predefined;
-            this.HasReporting = true;
+            this.HasReporting = false;
             Sortierung = 3;
         }
 

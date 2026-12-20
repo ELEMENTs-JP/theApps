@@ -14,7 +14,7 @@ namespace theInfrastructure
         void Publish(AppMessage msg);
 
         // Bequemer Überladungs-Helfer
-        void Publish(string id, BusAction action, object? obj = null, Action<AppMessage>? reply = null);
+        void Publish(string id, BusAction action, object? obj = null, IDTO? dto = null, Action<AppMessage>? reply = null);
     }
 
     public class MessagingBusService : IMessagingBusService
@@ -43,9 +43,9 @@ namespace theInfrastructure
         }
 
         // Bequemer Überladungs-Helfer
-        public void Publish(string id, BusAction action, object? obj = null, Action<AppMessage>? reply = null)
+        public void Publish(string id, BusAction action, object? obj = null, IDTO? dto = null, Action<AppMessage>? reply = null)
         {
-            Publish(new AppMessage(id, action, obj, reply));
+            Publish(new AppMessage(id, action, obj, dto, reply));
         }
 
     }
@@ -60,6 +60,7 @@ namespace theInfrastructure
         string Id,
         BusAction Action,
         object? Payload = null,
+        IDTO? dto = null,
         Action<AppMessage>? Reply = null
     );
 

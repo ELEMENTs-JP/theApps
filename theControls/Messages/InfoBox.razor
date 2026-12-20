@@ -127,7 +127,13 @@
 
             if (msg.Id == "Reminder")
             {
-                bgColor = " bg-primary ";
+                // bgColor = " bg-primary ";
+                if (msg.dto != null)
+                {
+                    IDTO dto = msg.dto;
+                    Title = dto.Title;
+                    Message = dto.Description();
+                }
             }
 
             await InvokeAsync(StateHasChanged);
