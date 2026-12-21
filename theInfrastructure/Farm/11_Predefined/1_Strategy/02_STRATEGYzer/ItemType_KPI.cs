@@ -5,12 +5,12 @@ using System.Text;
 
 namespace theInfrastructure
 {
-    public class ItemType_BSC : BaseItemType, IItemType
+    public class ItemType_KPI : BaseItemType, IItemType
     {
-        public ItemType_BSC()
+        public ItemType_KPI()
         {
-            Name = "BSC";
-            Title = "Business Scorecard";
+            Name = "KPI";
+            Title = "Business Scorecard KPI";
             this.InSubNavigation = true;
             this.Order = 21;
             Description = "";
@@ -61,26 +61,12 @@ namespace theInfrastructure
                 fields.Add(new Field()
                 {
                     Column = "Beschreibung",
-                    Title = "Beschreibung",
+                    Title = "Strategisches Ziel",
                     Typ = FieldTyp.Markdown,
                     CSS = "col-12 col-xl-12",
-                    Description = "Beschreibung des Eintrags",
+                    Description = "Beschreibung des strategischen Ziels",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
-
-                //fields.Add(new Field()
-                //{
-                //    Column = "Strategy",
-                //    Title = "Strategy",
-                //    Typ = FieldTyp.Select,
-                //    ItemType = "Strategy",
-                //    Association = AssociationTyp.Connection,
-                //    CSS = "col-12 col-xl-4",
-                //    Description = "Zugeordnete Strategy",
-                //});
-
-
-
 
                 fields.Add(new Field()
                 {
@@ -94,70 +80,7 @@ namespace theInfrastructure
                     Column = "KPI",
                     Title = "KPI",
                     Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
-                    Description = "",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                });
-                fields.Add(new Field()
-                {
-                    Column = "Einheit",
-                    Title = "Einheit",
-                    Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
-                    Description = "",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                });
-                fields.Add(new Field()
-                {
-                    Column = "Berechnungslogik",
-                    Title = "Berechnungslogik",
-                    Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
-                    Description = "",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                });
-                fields.Add(new Field()
-                {
-                    Column = "Datenquelle",
-                    Title = "Datenquelle",
-                    Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
-                    Description = "",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                });
-                fields.Add(new Field()
-                {
-                    Column = "Messintervall",
-                    Title = "Messintervall",
-                    Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
-                    Description = "",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                });
-                fields.Add(new Field()
-                {
-                    Column = "Wirkrichtung",
-                    Title = "Wirkrichtung",
-                    Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
-                    Description = "",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                });
-
-
-                fields.Add(new Field()
-                {
-                    Column = "-znv-",
-                    Title = "Zielwerte und Bewertung",
-                    Typ = FieldTyp.HR,
-                    CSS = "col-12"
-                });
-                fields.Add(new Field()
-                {
-                    Column = "Baseline",
-                    Title = "Baseline",
-                    Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
+                    CSS = "col-12 col-lg-6",
                     Description = "",
                     OnDisplay = new FieldDisplay(true, false, false, false),
                 });
@@ -166,48 +89,119 @@ namespace theInfrastructure
                     Column = "Target",
                     Title = "Target",
                     Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
+                    CSS = "col-12 col-lg-6",
                     Description = "",
                     OnDisplay = new FieldDisplay(true, false, false, false),
                 });
-                fields.Add(new Field()
-                {
-                    Column = "Ist-Wert",
-                    Title = "Ist-Wert",
-                    Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
-                    Description = "",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                });
+                //fields.Add(new Field()
+                //{
+                //    Column = "Einheit",
+                //    Title = "Einheit",
+                //    Typ = FieldTyp.Text,
+                //    CSS = "col-12 col-lg-4",
+                //    Description = "",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //});
+                //fields.Add(new Field()
+                //{
+                //    Column = "Berechnungslogik",
+                //    Title = "Berechnungslogik",
+                //    Typ = FieldTyp.Text,
+                //    CSS = "col-12 col-lg-4",
+                //    Description = "",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //});
+                //fields.Add(new Field()
+                //{
+                //    Column = "Datenquelle",
+                //    Title = "Datenquelle",
+                //    Typ = FieldTyp.Text,
+                //    CSS = "col-12 col-lg-4",
+                //    Description = "",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //});
+                //fields.Add(new Field()
+                //{
+                //    Column = "Messintervall",
+                //    Title = "Messintervall",
+                //    Typ = FieldTyp.Text,
+                //    CSS = "col-12 col-lg-4",
+                //    Description = "",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //});
+                //fields.Add(new Field()
+                //{
+                //    Column = "Wirkrichtung",
+                //    Title = "Wirkrichtung",
+                //    Typ = FieldTyp.Text,
+                //    CSS = "col-12 col-lg-4",
+                //    Description = "",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //});
 
-                fields.Add(new Field()
-                {
-                    Column = "Schwellenwerte",
-                    Title = "Schwellenwerte",
-                    Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
-                    Description = "",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                });
-                fields.Add(new Field()
-                {
-                    Column = "Gewichtung",
-                    Title = "Gewichtung",
-                    Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
-                    Description = "",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                });
-                fields.Add(new Field()
-                {
-                    Column = "Trend",
-                    Title = "Trend",
-                    Typ = FieldTyp.Text,
-                    CSS = "col-12 col-lg-4",
-                    Description = "",
-                    OnDisplay = new FieldDisplay(true, false, false, false),
-                });
 
+                //fields.Add(new Field()
+                //{
+                //    Column = "-znv-",
+                //    Title = "Zielwerte und Bewertung",
+                //    Typ = FieldTyp.HR,
+                //    CSS = "col-12"
+                //});
+                //fields.Add(new Field()
+                //{
+                //    Column = "Baseline",
+                //    Title = "Baseline",
+                //    Typ = FieldTyp.Text,
+                //    CSS = "col-12 col-lg-4",
+                //    Description = "",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //});
+                //fields.Add(new Field()
+                //{
+                //    Column = "Target",
+                //    Title = "Target",
+                //    Typ = FieldTyp.Text,
+                //    CSS = "col-12 col-lg-4",
+                //    Description = "",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //});
+                //fields.Add(new Field()
+                //{
+                //    Column = "Ist-Wert",
+                //    Title = "Ist-Wert",
+                //    Typ = FieldTyp.Text,
+                //    CSS = "col-12 col-lg-4",
+                //    Description = "",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //});
+
+                //fields.Add(new Field()
+                //{
+                //    Column = "Schwellenwerte",
+                //    Title = "Schwellenwerte",
+                //    Typ = FieldTyp.Text,
+                //    CSS = "col-12 col-lg-4",
+                //    Description = "",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //});
+                //fields.Add(new Field()
+                //{
+                //    Column = "Gewichtung",
+                //    Title = "Gewichtung",
+                //    Typ = FieldTyp.Text,
+                //    CSS = "col-12 col-lg-4",
+                //    Description = "",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //});
+                //fields.Add(new Field()
+                //{
+                //    Column = "Trend",
+                //    Title = "Trend",
+                //    Typ = FieldTyp.Text,
+                //    CSS = "col-12 col-lg-4",
+                //    Description = "",
+                //    OnDisplay = new FieldDisplay(true, false, false, false),
+                //});
 
                 fields.Add(new Field()
                 {

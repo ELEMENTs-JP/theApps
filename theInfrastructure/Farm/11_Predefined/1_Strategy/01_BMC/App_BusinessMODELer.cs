@@ -18,7 +18,16 @@ namespace theInfrastructure
             this.HasReporting = false;
             Sortierung = 1;
         }
- 
+
+        public override async Task<List<IDTO>> GetProcesses(AssociationTyp ast = AssociationTyp.Association)
+        {
+            List<IDTO> processPages = new();
+
+            // processPages.Add(Helper.GetProcessPage("Template"));
+
+            return processPages;
+        }
+
         public override async Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association)
         {
             List<IDTO> Boards = new();

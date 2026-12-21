@@ -19,7 +19,8 @@ namespace theInfrastructure
             this.HtmlIcon = "";
 
             // Related ItemTypes for Search 
-            RelatedItemTypes = new() { new() { ItemType = "Strategy" }, new() { ItemType = "Dimension" } };
+            RelatedItemTypes = new() { new() { ItemType = "Strategy" }, 
+                new() { ItemType = "KPI" }, new() { ItemType = "PESTEL" }, new() { ItemType = "SWOT" }};
         }
 
         // Views 

@@ -94,20 +94,24 @@ namespace theInfrastructure
         List<IApp> AllApps { get; set; }
         List<IDTO> AllPages { get; set; }
         List<IDTO> AllBoards { get; set; }
+        List<IDTO> AllProcess { get; set; }
         IItemType ItemType { get; set; }
         IDTO Page { get; set; }
+        IDTO Process { get; set; }
         IDTO Board { get; set; }
         IDTO Item { get; set; }
         IDTO TimeFrame { get; set; }
         Task SetApp(IApp? app);
         Task SetItemType(IItemType it);
         Task SetPage(IDTO page);
+        Task SetProcess(IDTO page);
         Task SetBoard(IDTO board);
         Task SetPage(Guid GUID);
         Task<IApp?> AppByName(string name);
         Task<IApp?> AppByItemType(IItemType? it);
         Task<IApp?> AppByItemType(string it);
         Task<IApp?> AppByPage(IDTO? page);
+        Task<IApp?> AppByProcess(IDTO? process);
         Task<IApp?> AppByBoard(IDTO? board);
         LayoutConfiguration Configuration { get; set; }
         KIConfiguration KIConfiguration { get; set; }

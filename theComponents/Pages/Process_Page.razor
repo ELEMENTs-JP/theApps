@@ -1,0 +1,39 @@
+﻿@page "/{App}/Process/{Typ}"
+@page "/{App}/Process/{Typ}/{ItemType}/{ID}"
+
+@inject ISqlDatabaseService sql
+
+<PageTitle>the App | Business Process | @Typ</PageTitle>
+
+<div class="overflow-hidden">
+    @if (!string.IsNullOrEmpty(Typ))
+    {
+        @* <BoardComp App="@App" ID="@ID" ItemType="@ItemType" Typ="@Typ" /> *@
+    }
+</div>
+
+@code {
+
+    [Parameter]
+    public string App { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ID { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Typ { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ItemType { get; set; } = string.Empty;
+
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+      
+        
+    }
+
+}

@@ -19,6 +19,15 @@ namespace theInfrastructure
             Sortierung = 3;
         }
 
+        public override async Task<List<IDTO>> GetProcesses(AssociationTyp ast = AssociationTyp.Association)
+        {
+            List<IDTO> Boards = new();
+
+            Boards.Add(Helper.GetProcessPage("Cost"));
+
+            return Boards;
+        }
+
         public override async Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association)
         {
             List<IDTO> Boards = new();

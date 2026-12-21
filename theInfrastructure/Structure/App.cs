@@ -21,6 +21,7 @@ namespace theInfrastructure
             AssociationTyp ast = AssociationTyp.Association);
         Task<List<IDTO>> GetPages(AssociationTyp ast = AssociationTyp.Association);
         Task<List<IDTO>> GetBoards(AssociationTyp ast = AssociationTyp.Association);
+        Task<List<IDTO>> GetProcesses(AssociationTyp ast = AssociationTyp.Association);
 
 
         Task<List<ComponentDefinition>> GetAppComponents(string typ = "");
@@ -64,7 +65,12 @@ namespace theInfrastructure
 
             return Boards;
         }
+        public virtual async Task<List<IDTO>> GetProcesses(AssociationTyp ast = AssociationTyp.Association)
+        {
+            List<IDTO> processPages = new();
 
+            return processPages;
+        }
 
 
         public virtual async Task<List<ComponentDefinition>> GetAppComponents(string typ = "")

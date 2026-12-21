@@ -11,6 +11,9 @@ namespace theInfrastructure
             this.Name = "Principal";
             this.Title = "Mandant";
             this.Order = 1;
+
+            // this.RelatedItemTypes = new() { new() { ItemType = "Element" } };
+            //this.ExcludedItemTypes = new() { new() { ItemType = "User" } };
         }
         public override async Task<List<IItemType>> GetItemTypes(AssociationTyp ast = AssociationTyp.Association)
         {

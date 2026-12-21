@@ -20,7 +20,7 @@ namespace theInfrastructure
 
             // Related ItemTypes for Search 
             RelatedItemTypes = new() { new() { ItemType = "Initiative" }
-            , new() { ItemType = "BSC" }, new() { ItemType = "SWOT" }, new() { ItemType = "PESTEL" } };
+            , new() { ItemType = "KPI" }, new() { ItemType = "SWOT" }, new() { ItemType = "PESTEL" } };
         }
 
         // Views 

@@ -37,6 +37,22 @@
         </div>
     }
 
+    @* --- Board --- *@
+    @if (appService != null && appService.Board != null)
+    {
+        <div class="col-auto bg-surface p-2 px-3 align-items-center border-bottom border-end">
+            @appService.Board.Title
+        </div>
+    }
+
+    @* --- Process --- *@
+    @if (appService != null && appService.Process != null)
+    {
+        <div class="col-auto bg-surface p-2 px-3 align-items-center border-bottom border-end">
+            @appService.Process.Title
+        </div>
+    }
+
     @* --- TimeFrame --- *@
     @if (appService != null && appService.TimeFrame != null)
     {
@@ -140,6 +156,7 @@
             e.PropertyName == "ItemType" ||
             e.PropertyName == "Page" ||
             e.PropertyName == "Board" ||
+            e.PropertyName == "Process" ||
             e.PropertyName == "TimeFrame")
         {
             await InvokeAsync(StateHasChanged);
@@ -217,6 +234,23 @@
                 case "Analytics":
                     {
                         break;
+                    }
+                case "Process":
+                    {
+                        string guidCandidate = segments[4];
+                        Guid guid = guidCandidate.ToSecureGUID();
+                        if (guid!= Guid.Empty)
+                        {
+                            IDTO? process = appService.AllProcess.Find(se => se.GUID == guid);
+                            if (process != null)
+                            {
+                                await appService.SetProcess(process);
+                                msg.Publish("Process", BusAction.Refresh);
+                                return;
+                            }
+                        }
+
+                        break;    
                     }
                 case "Main":
                     {

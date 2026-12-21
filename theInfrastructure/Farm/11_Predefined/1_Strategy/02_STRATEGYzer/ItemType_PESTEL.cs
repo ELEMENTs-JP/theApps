@@ -64,74 +64,52 @@ namespace theInfrastructure
 
                 fields.Add(new Field()
                 {
-                    Column = "Value",
-                    Title = "Nutzen",
+                    Column = "Scope",
+                    Title = "Allgemeiner Scope",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Der Nutzen des Produktes",
+                    CSS = "col-12 col-xl-7",
+                    Description = "Der allg. Scope der PESTEL Analyse",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
                 fields.Add(new Field()
                 {
-                    Column = "USP",
-                    Title = "USP",
-                    Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Das Einzigartigkeitsargument",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
+                    Column = "Factors",
+                    Title = "Faktoren",
+                    Typ = FieldTyp.ListBox,
+                    CSS = "col-12 col-lg-5",
+                    Description = "Welche Faktoren dekt die PESTEL Analyse ab.",
+                    OnDisplay = new FieldDisplay(true, false, false, false),
                 });
 
-
-
-                fields.Add(new Field()
-                {
-                    Column = "-ino-",
-                    Title = "Einordnung",
-                    Typ = FieldTyp.HR,
-                    CSS = "col-12"
-                });
-                //fields.Add(new Field()
-                //{
-                //    Column = "Ansoff",
-                //    Title = "Typ (Ansoff)",
-                //    Typ = FieldTyp.TextBlock,
-                //    CSS = "col-12 col-xl-4",
-                //    Description = "Ansoff Typ der Strategy",
-                //    OnDisplay = new FieldDisplay(true, false, true, false),
-                //});
-           
-              
 
 
 
 
                 fields.Add(new Field()
                 {
-                    Column = "-s-",
-                    Title = "Scope",
+                    Column = "-anls-",
+                    Title = "Analysis",
                     Typ = FieldTyp.HR,
                     CSS = "col-12"
                 });
                 fields.Add(new Field()
                 {
-                    Column = "In-Scope",
-                    Title = "In-Scope",
-                    Typ = FieldTyp.CheckListBox,
+                    Column = "Assess",
+                    Title = "Assess",
+                    Typ = FieldTyp.Markdown,
                     CSS = "col-12 col-lg-6",
-                    Description = "Was ist abgedeckt.",
+                    Description = "",
                     OnDisplay = new FieldDisplay(true, false, false, false),
-                    LabelCSS = "text-success",
                 });
 
                 fields.Add(new Field()
                 {
-                    Column = "Out-of-Scope",
-                    Title = "Out-of-Scope",
-                    Typ = FieldTyp.CheckListBox,
+                    Column = "Implications",
+                    Title = "Implications",
+                    Typ = FieldTyp.Markdown,
                     CSS = "col-12 col-lg-6",
-                    Description = "Was ist nicht abgedeckt.",
+                    Description = "",
                     OnDisplay = new FieldDisplay(true, false, false, false),
-                    LabelCSS = "text-danger",
                 });
 
                 fields.Add(new Field()
@@ -169,10 +147,7 @@ namespace theInfrastructure
                     Description = "",
                     OnDisplay = new FieldDisplay(true, false, true, false),
                 });
-
             }
-            
-
 
             return fields;
         }

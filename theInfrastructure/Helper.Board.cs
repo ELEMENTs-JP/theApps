@@ -8,6 +8,39 @@ namespace theInfrastructure
 {
     public static partial class Helper
     {
+        public static IDTO GetProcessPage(string typ = "...")
+        {
+            List<IDTO> processPageDefinition = new();
+
+      
+                processPageDefinition.Add(new DTO()
+                {
+                    GUID = new Guid("614F78BE-8EBB-44A7-ACD1-0A2712E65AFF"),
+                    MasterGUID = Guid.Empty,
+                    Title = "Kostenerfassung",
+                    ["Description"] = "Geschäftsprozess zur Erfassung und Zuordnung von Kosten",
+                    ["IsActive"] = "true",
+                    ["Typ"] = "Cost",
+                    ["ItemType"] = "Product",
+                });
+        
+
+            //// Template 
+            //processPageDefinition.Add(new DTO()
+            //{
+            //    GUID = new Guid("..."),
+            //    MasterGUID = Guid.Empty,
+            //    Title = "Template",
+            //    ["Description"] = "",
+            //    ["IsActive"] = "true",
+            //    ["Typ"] = "Template",
+            //    ["ItemType"] = "Element",
+            //    ["ParentItemType"] = "BusinessModel",
+            //});
+
+            IDTO? item = processPageDefinition.Find(se => se["Typ"] == typ);
+            return item;
+        }
         public static IDTO? GetBoardConfigItem(string typ = "BMC")
         {
             List<IDTO> Boards = new();
@@ -43,11 +76,11 @@ namespace theInfrastructure
             {
                 GUID = new Guid("778BC6DD-43EB-42A2-98BA-D7FF6871BA3E"),
                 MasterGUID = Guid.Empty,
-                Title = "Balanced Scorecard",
+                Title = "Strategy Balanced Scorecard",
                 ["Description"] = "",
                 ["IsActive"] = "true",
                 ["Typ"] = "BSC",
-                ["ItemType"] = "BSC",
+                ["ItemType"] = "KPI",
                 ["ParentItemType"] = "Strategy",
             });
 

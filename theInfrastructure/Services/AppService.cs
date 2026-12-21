@@ -30,6 +30,7 @@ namespace theInfrastructure
         }
         public List<IApp> AllApps { get; set; } = new();
         public List<IDTO> AllPages { get; set; } = new();
+        public List<IDTO> AllProcess { get; set; } = new();
         public List<IDTO> AllBoards { get; set; } = new();
         private IItemType _it = null;
         public IItemType ItemType
@@ -45,6 +46,13 @@ namespace theInfrastructure
             set { _page = value; OnPropertyChanged(); }
         }
 
+        private IDTO _process = null;
+        public IDTO Process
+        {
+            get { return _process; }
+            set { _process = value; OnPropertyChanged(); }
+        }
+
         private IDTO _board = null;
         public IDTO Board
         {
@@ -52,14 +60,12 @@ namespace theInfrastructure
             set { _board = value; OnPropertyChanged(); }
         }
 
-
         private IDTO _item = null;
         public IDTO Item
         {
             get { return _item; }
             set { _item = value; OnPropertyChanged(); }
         }
-
 
         private IDTO _timeframe = null;
         public IDTO TimeFrame
@@ -169,6 +175,15 @@ namespace theInfrastructure
                     AllBoards.Add(_b);
                 }
             }
+
+            // Process 
+            foreach (IApp _app in AllApps)
+            {
+                foreach (var _p in _app.GetProcesses().Result)
+                {
+                    AllProcess.Add(_p);
+                }
+            }
         }
         public async Task SetApp(IApp? _app)
         {
@@ -181,16 +196,19 @@ namespace theInfrastructure
                 App = AllApps.FirstOrDefault(se => se.Name == _app.Name);
             }
 
+            // Clean 
             this.Item = null;
             this.ItemType = null;
             this.Page = null;
             this.Board = null;
+            this.Process = null;
             await Task.CompletedTask;
         }
         public async Task SetItemType(IItemType it)
         {
             this.Page = null;
             this.Board = null;
+            this.Process = null;
 
             // ItemType 
             this.ItemType = it;
@@ -201,16 +219,29 @@ namespace theInfrastructure
         {
             this.ItemType = null;
             this.Board = null;
+            this.Process = null;
 
             // Page 
             this.Page = page;
 
             await AppByPage(page);
         }
+        public async Task SetProcess(IDTO process)
+        {
+            this.ItemType = null;
+            this.Board = null;
+            this.Page = null;
+
+            // Process 
+            this.Process = process;
+
+            await AppByProcess(process);
+        }
         public async Task SetBoard(IDTO board)
         {
             this.Page = null;
             this.ItemType = null;
+            this.Process = null;
 
             // Board 
             this.Board = board;
@@ -218,8 +249,12 @@ namespace theInfrastructure
         }
         public async Task SetPage(Guid GUID)
         {
-            this.Page = AllPages.Find(se => se.GUID == GUID);
+            this.Process = null;
             this.ItemType = null;
+            this.Board = null;
+
+            this.Page = AllPages.Find(se => se.GUID == GUID);
+
             await Task.CompletedTask;
         }
         public async Task<IApp?> AppByPage(IDTO? page)
@@ -234,6 +269,27 @@ namespace theInfrastructure
                 foreach (IDTO _page in _pages)
                 {
                     if (page.GUID == _page.GUID)
+                    {
+                        App = _app;
+                        return _app;
+                    }
+                }
+            }
+
+            return null;
+        }
+        public async Task<IApp?> AppByProcess(IDTO? process)
+        {
+            if (process == null || AllApps == null || !AllApps.Any())
+                return null;
+
+            // 1.) App by ItemType 
+            foreach (IApp _app in AllApps)
+            {
+                List<IDTO> _process = await _app.GetProcesses();
+                foreach (IDTO _p in _process)
+                {
+                    if (process.GUID == _p.GUID)
                     {
                         App = _app;
                         return _app;

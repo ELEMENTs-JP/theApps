@@ -38,7 +38,7 @@ namespace theInfrastructure
             // ItemTypes 
             ItemTypes.Add(new ItemType_Strategy());
             ItemTypes.Add(new ItemType_Initiative());
-            ItemTypes.Add(new ItemType_BSC());
+            ItemTypes.Add(new ItemType_KPI());
             ItemTypes.Add(new ItemType_SWOT());
             ItemTypes.Add(new ItemType_PESTEL());
 

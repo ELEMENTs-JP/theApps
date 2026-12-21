@@ -115,6 +115,24 @@
             </div>
         }
 
+        @* --- Process --- *@
+        @if (CurrentProcesses.Count() >= 1)
+        {
+            <div class="border-top my-2"></div>
+            <div class="text-muted small fw-bold ps-2">Geschäftsprozess</div>
+            <div class="row g-0">
+                @foreach (IDTO _process in CurrentProcesses)
+                {
+                    <div class="col-12 p-1">
+                        <div class="rounded-2 hover pointer p-1 px-2 fw-bold @( GetProcessSelection(_process) )"
+                             @onclick="@( async e => { await OnProcess(_process); })">
+                            @_process.Title
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
         @* --- Boards --- *@
         @if (CurrentBoards.Count() >= 1)
         {
@@ -182,6 +200,7 @@
     private List<IItemType> CurrentItemTypes { get; set; } = new();
     private List<IDTO> CurrentPages { get; set; } = new();
     private List<IDTO> CurrentBoards { get; set; } = new();
+    private List<IDTO> CurrentProcesses { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -196,13 +215,18 @@
             CurrentItemTypes.Clear();
             CurrentPages.Clear();
             CurrentBoards.Clear();
+            CurrentProcesses.Clear();
 
             if (appService.App != null)
             {
                 CurrentItemTypes = await appService.App.GetItemTypes(AssociationTyp.Children);
                 CurrentPages = await appService.App.GetPages(AssociationTyp.Children);
+                
                 CurrentBoards = await appService.App.GetBoards(AssociationTyp.Children);
                 CurrentBoards = CurrentBoards.Where(se => se["IsActive"].ToSecureBool() == true).ToList();
+
+                CurrentProcesses = await appService.App.GetProcesses(AssociationTyp.Children);
+                CurrentProcesses = CurrentProcesses.Where(se => se["IsActive"].ToSecureBool() == true).ToList();
             }
 
             await InvokeAsync(StateHasChanged);
@@ -220,8 +244,12 @@
                 // Load
                 CurrentItemTypes = await appService.App.GetItemTypes(AssociationTyp.Children);
                 CurrentPages = await appService.App.GetPages(AssociationTyp.Children);
+                
                 CurrentBoards = await appService.App.GetBoards(AssociationTyp.Children);
                 CurrentBoards = CurrentBoards.Where(se => se["IsActive"].ToSecureBool() == true).ToList();
+
+                CurrentProcesses = await appService.App.GetProcesses(AssociationTyp.Children);
+                CurrentProcesses = CurrentProcesses.Where(se => se["IsActive"].ToSecureBool() == true).ToList();
 
                 await appService.SetItemType(_it);
             }
@@ -260,6 +288,18 @@
 
             // Refresh
             msg.Publish(new AppMessage("Page", BusAction.Refresh));
+        }
+    }
+    private async Task OnProcess(IDTO process)
+    {
+        IApp app = await appService.AppByProcess(process);
+        if (app != null)
+        {
+            await appService.SetProcess(process);
+            nm.NavigateTo($"/{app.Name}/Process/" + process.GUID, false);
+
+            // Refresh
+            msg.Publish(new AppMessage("Process", BusAction.Refresh));
         }
     }
     private async Task OnBoard(IDTO board)
@@ -306,6 +346,16 @@
             return string.Empty;
 
         if (appService.Page.Title == dto.Title)
+            return " selected ";
+
+        return string.Empty;
+    }
+    private string GetProcessSelection(IDTO dto)
+    {
+        if (appService.Process == null)
+            return string.Empty;
+
+        if (appService.Process.Title == dto.Title)
             return " selected ";
 
         return string.Empty;
