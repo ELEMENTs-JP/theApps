@@ -282,7 +282,7 @@ namespace theInfrastructure
                 {
                     if (page.GUID == _page.GUID)
                     {
-                        App = _app;
+                        //App = _app;
                         return _app;
                     }
                 }
@@ -303,7 +303,7 @@ namespace theInfrastructure
                 {
                     if (process.GUID == _p.GUID)
                     {
-                        App = _app;
+                        //App = _app;
                         return _app;
                     }
                 }
@@ -324,7 +324,7 @@ namespace theInfrastructure
                 {
                     if (board.GUID == _board.GUID)
                     {
-                        App = _app;
+                        //App = _app;
                         return _app;
                     }
                 }
@@ -347,7 +347,7 @@ namespace theInfrastructure
                 {
                     if (App == null || App.Name != _app.Name)
                     {
-                        App = _app;
+                        //App = _app;
                     }
                     return _app;
                 }
@@ -371,7 +371,7 @@ namespace theInfrastructure
                 {
                     if (App == null || App.Name != _app.Name)
                     {
-                        App = _app;
+                        //App = _app;
                     }
                     return _app;
                 }
