@@ -12,7 +12,7 @@ namespace theInfrastructure
             Name = "PESTEL";
             Title = "PESTEL";
             this.InSubNavigation = true;
-            this.Order = 23;
+            this.Order = 14;
             Description = "";
             this.IsPathElement = false;
             this.AppItemType = false;
@@ -57,10 +57,6 @@ namespace theInfrastructure
 
             if (view == "" || view == "init")
             {
-
-
-
-
 
                 fields.Add(new Field()
                 {

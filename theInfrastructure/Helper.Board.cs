@@ -63,6 +63,17 @@ namespace theInfrastructure
             // Strategyzer 
             Boards.Add(new DTO()
             {
+                GUID = new Guid("2182BA67-BA77-4FFA-98F2-4911F2666C19"),
+                MasterGUID = Guid.Empty,
+                Title = "Strategisches Geschäftsfeld",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "SGF",
+                ["ItemType"] = "Dimension", // Items 
+                ["ParentItemType"] = "SGF", // Items 
+            });
+            Boards.Add(new DTO()
+            {
                 GUID = new Guid("F20A65AB-AA73-41A1-B338-2CF9A19B27F4"),
                 MasterGUID = Guid.Empty,
                 Title = "Ansoff Matrix",
@@ -71,6 +82,7 @@ namespace theInfrastructure
                 ["Typ"] = "Ansoff",
                 ["ItemType"] = "Strategy", // Items 
             });
+          
 
             Boards.Add(new DTO()
             {

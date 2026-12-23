@@ -94,6 +94,10 @@
             {
                 <PriorizationComp Item="@Item" />
             }
+            else if (Typ == "SGF")
+            {
+                <SGFDesignerComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
+            }
 
             // Buch 
             else if (Typ == "Book")

@@ -12,11 +12,12 @@ namespace theInfrastructure
             Name = "Strategy";
             Title = "Strategy";
             this.InSubNavigation = false;
-            this.Order = 1;
+            this.Order = 11;
             Description = "";
             this.IsPathElement = true;
             this.AppItemType = true;
             this.HtmlIcon = "";
+            this.Line = true;
 
             // Related ItemTypes for Search 
             RelatedItemTypes = new() { new() { ItemType = "Initiative" }

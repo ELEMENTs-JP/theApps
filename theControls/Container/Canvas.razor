@@ -1,0 +1,41 @@
+﻿
+
+
+<div class="d-flex align-items-center hover rounded pointer px-2 p-1" data-bs-toggle="offcanvas"
+     data-bs-target="@("#" + ID)">
+    @Button
+</div>
+
+<div class="offcanvas offcanvas-end m-2 rounded-2" style="width:720px;"
+     data-bs-scroll="true" tabindex="-1"
+     id="@ID">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title">@Title</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        @Content
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+@code {
+    private string ID { get; set; } = "Canvas_" + Guid.NewGuid();
+
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+
+    [Parameter]
+    public RenderFragment Button { get; set; }
+
+    [Parameter]
+    public RenderFragment Content { get; set; }
+}

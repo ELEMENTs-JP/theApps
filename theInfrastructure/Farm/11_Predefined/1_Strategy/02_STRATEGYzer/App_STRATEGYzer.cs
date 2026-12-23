@@ -24,6 +24,7 @@ namespace theInfrastructure
             List<IDTO> Boards = new();
 
             Boards.Add(Helper.GetBoardConfigItem("Ansoff"));
+            Boards.Add(Helper.GetBoardConfigItem("SGF"));
             //Boards.Add(Helper.GetBoardConfigItem("BSC"));
             //Boards.Add(Helper.GetBoardConfigItem("PESTEL"));
             //Boards.Add(Helper.GetBoardConfigItem("SWOT"));
@@ -36,6 +37,9 @@ namespace theInfrastructure
             List<IItemType> ItemTypes = new();
 
             // ItemTypes 
+            ItemTypes.Add(new ItemType_SGF());
+            ItemTypes.Add(new ItemType_Dimension());
+
             ItemTypes.Add(new ItemType_Strategy());
             ItemTypes.Add(new ItemType_Initiative());
             ItemTypes.Add(new ItemType_KPI());

@@ -185,6 +185,18 @@ namespace theInfrastructure
                 }
             }
         }
+        public async void Clean(bool all = false)
+        {
+            if (all == true)
+            {
+                App = null;
+            }
+
+            this.ItemType = null;
+            this.Page = null;
+            this.Board = null;
+            this.Process = null;
+        }
         public async Task SetApp(IApp? _app)
         {
             if (_app == null)

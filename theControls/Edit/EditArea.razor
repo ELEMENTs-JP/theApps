@@ -2,6 +2,7 @@
 @using theControls.BookCreator
 @using theControls.Chart
 @using theControls.Detail
+@using theControls.Generatoren
 @using theControls.List
 @using theControls.Video
 @inject ISqlDatabaseService sql
@@ -81,6 +82,10 @@
             @if (ItemType.Name.ToLower() == "Passage".ToLower())
             {
                 <PassageGenerator Item="@Context.Item" />
+            }
+            @if (ItemType.Name.ToLower() == "BusinessModel".ToLower())
+            {
+                <BusinessModelGenerator Item="@Context.Item" />
             }
 
         </Menu>

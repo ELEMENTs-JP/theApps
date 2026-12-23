@@ -1,5 +1,6 @@
 ﻿@page "/{App}/Process/{Typ}"
 @page "/{App}/Process/{Typ}/{ItemType}/{ID}"
+@using theControls.Process
 
 @inject ISqlDatabaseService sql
 
@@ -8,7 +9,8 @@
 <div class="overflow-hidden">
     @if (!string.IsNullOrEmpty(Typ))
     {
-        @* <BoardComp App="@App" ID="@ID" ItemType="@ItemType" Typ="@Typ" /> *@
+        <ProcessComp />
+        <BoardComp App="@App" ID="@ID" ItemType="@ItemType" Typ="@Typ" />
     }
 </div>
 

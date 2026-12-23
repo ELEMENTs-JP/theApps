@@ -1,0 +1,126 @@
+﻿
+@inherits BaseCtl
+
+<Frame Border="true" ContentCSS=" p-2 min-canvas-height ">
+    <Header>
+        <Header PreTitle="@( (Item != null) ? Item.ItemType : "Prozess" )"
+                Title="@( (Item != null) ? Item.Title : "Geschäftsprozess" )"
+                PostTitle="@Typ.ToFormat(TextFormat.CamelCaseWithSpace)"
+                Description="@( (Item != null) ? Item.Description() : "" )" />
+    </Header>
+    <Related>
+    @*     <BoardFilter Item="@RelatedItem" Config="@Item" 
+                OnItemChanged="@( e => { RelatedItem = e;  } )" /> *@
+    </Related>
+    <Content>
+
+        @if (Item != null)
+        {
+            @if (Typ == "Backlog")
+            {
+                
+            }
+            else if (Typ == "Kanban")
+            {
+                
+            }
+          
+        }
+        else
+        {
+            <h1>Bitte wählen Sie ein Element aus.</h1>
+        }
+    
+    </Content>
+    <Bottom>
+   
+   @*      <div>
+            <AddFast RelatedItem="@this.RelatedItem" 
+                     ItemType="@( appService.BuildItemType(Item["ItemType"]).Result )"
+                    OnItemAdded="@( e => {  } )" OnRelatedItemAdded="@( e => {  } )"
+                     Association="@AssociationTyp.Connection" />
+        </div> *@
+
+    </Bottom>
+</Frame>
+
+
+@code {
+    IDTO Item { get; set; } // Config
+    IDTO RelatedItem { get; set; } // Related Filter
+
+    [Parameter]
+    public string App { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ID { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Typ { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ItemType { get; set; } = string.Empty;
+
+    // CTR
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        msg.OnMessage += OnMessageDone;
+    }
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        // Injected Item (CMS)
+        if (!string.IsNullOrEmpty(ID) && !string.IsNullOrEmpty(Typ))
+        {
+            // Config Item
+            IQueryParameter query = new QueryParameter();
+            query.Matchcode = string.Empty;
+            query.MasterGUID = sql.MasterGUID;
+            query.ItemType = "Process";
+            query.GUID = ID.ToSecureGUID();
+            IQueryResult result = await sql.GetItem(query);
+            Item = result.Items.FirstOrDefault();
+        }
+
+        // App Process
+        if (this.Item == null && !string.IsNullOrEmpty(this.App))
+        {
+            IApp? app = await appService.AppByName(this.App);
+            if (app != null)
+            {
+                List<IDTO> _p = await app.GetProcesses();
+                Item = _p.Where(se => se.GUID == ID.ToSecureGUID()).FirstOrDefault();
+            }
+        }
+
+        // Main App Service Item
+        if (Item == null && appService.Item != null)
+        {
+            Item = appService.Item;
+        }
+    }
+
+    public async void OnMessageDone(AppMessage msg)
+    {
+        if (msg.Id == "Item" && msg.Action == BusAction.Refresh)
+        {
+            // Update 
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public async new ValueTask DisposeAsync()
+    {
+        try
+        {
+            msg.OnMessage -= OnMessageDone;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BoardComp : " + ex.Message);
+        }
+    }
+}

@@ -12,7 +12,7 @@ namespace theInfrastructure
             Name = "Initiative";
             Title = "Initiative";
             this.InSubNavigation = false;
-            this.Order = 2;
+            this.Order = 12;
             Description = "";
             this.IsPathElement = false;
             this.AppItemType = true;

@@ -10,9 +10,9 @@ namespace theInfrastructure
         public ItemType_KPI()
         {
             Name = "KPI";
-            Title = "Business Scorecard KPI";
+            Title = "KPI";
             this.InSubNavigation = true;
-            this.Order = 21;
+            this.Order = 16;
             Description = "";
             this.IsPathElement = false;
             this.AppItemType = false;

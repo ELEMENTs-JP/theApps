@@ -12,7 +12,7 @@ namespace theInfrastructure
             Name = "SWOT";
             Title = "SWOT";
             this.InSubNavigation = true;
-            this.Order = 22;
+            this.Order = 15;
             Description = "";
             this.IsPathElement = false;
             this.AppItemType = false;

@@ -101,6 +101,7 @@ namespace theInfrastructure
         IDTO Board { get; set; }
         IDTO Item { get; set; }
         IDTO TimeFrame { get; set; }
+        void Clean(bool all = false);
         Task SetApp(IApp? app);
         Task SetItemType(IItemType it);
         Task SetPage(IDTO page);
