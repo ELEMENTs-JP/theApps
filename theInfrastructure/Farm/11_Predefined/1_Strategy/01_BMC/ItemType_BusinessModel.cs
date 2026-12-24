@@ -87,7 +87,7 @@ namespace theInfrastructure
                 {
                     Column = "In-Scope",
                     Title = "In-Scope",
-                    Typ = FieldTyp.CheckListBox,
+                    Typ = FieldTyp.ListBox,
                     CSS = "col-12 col-lg-6",
                     Description = "Was ist abgedeckt.",
                     OnDisplay = new FieldDisplay(true, false, false, false),
@@ -98,7 +98,7 @@ namespace theInfrastructure
                 {
                     Column = "Out-of-Scope",
                     Title = "Out-of-Scope",
-                    Typ = FieldTyp.CheckListBox,
+                    Typ = FieldTyp.ListBox,
                     CSS = "col-12 col-lg-6",
                     Description = "Was ist nicht abgedeckt.",
                     OnDisplay = new FieldDisplay(true, false, false, false),

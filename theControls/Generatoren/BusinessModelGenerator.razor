@@ -17,15 +17,15 @@
              data-bs-scroll="true" tabindex="-1"
              id="tblrOffCanvasGeschaeftsmodell">
             <div class="offcanvas-header">
-                <h5 class="offcanvas-title">Geschäftsmodell erstellen</h5>
+                <h5 class="offcanvas-title">Geschäftsmodell generieren</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
             <div class="offcanvas-body">
 
-                <div class="mb-2">
-                    <div class="p-1 fw-bold">Geschäftsmodell</div>
-                    <div class="p-1 small fw-bold">@Item.Title</div>
-                    <div class="p-1 small text-muted">@GeschaeftsmodellText</div>
+                <label class="label p-2">Geschäftsmodell</label>
+                <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
+                    <div class="p-1 fw-bold">@Item.Title</div>
+                    <div class="p-1 text-muted">@GeschaeftsmodellText</div>
                 </div>
 
                 <TextArea Label="Anweisungen" Value="@Input"
@@ -35,20 +35,7 @@
                          Placeholder="Stichworte"
                          ValueChanged="@(e => { Stichworte = e; })" />
 
-                <div class="row g-0 p-1">
-                    <div class="col-6 p-1">
-                        <TextBox Label="Anzahl der Alternativen" Type="FieldTyp.Integer"
-                                 Value="@AnzahlDerEintraegeJeKategorie"
-                                 ValueChanged="@(e => { AnzahlDerEintraegeJeKategorie = e; })" />
-                    </div>
-                    <div class="col-6 p-1">
-                        <TextBox Label="Anzahl der Wörter" Type="FieldTyp.Integer"
-                                 Value="@AnzahlDerWoerterJeEintrag"
-                                 ValueChanged="@(e => { AnzahlDerWoerterJeEintrag = e; })" />
-                    </div>
-                </div>
-
-                <div class="row g-0 p-1">
+                <div class="row g-0 p-1 border-top mt-2">
                     <div class="col-6 p-1">
                         <label class="label text-success">In-Scope</label>
                         @foreach (ItemModel item in inScope)
@@ -66,6 +53,19 @@
                                 <span class="text-truncate text-muted">@item.Text</span>
                             </div>
                         }
+                    </div>
+                </div>
+
+                <div class="row g-0 p-1 border-top mb-2">
+                    <div class="col-6 p-1">
+                        <TextBox Label="Anzahl der Alternativen" Type="FieldTyp.Integer"
+                                 Value="@AnzahlDerEintraegeJeKategorie"
+                                 ValueChanged="@(e => { AnzahlDerEintraegeJeKategorie = e; })" />
+                    </div>
+                    <div class="col-6 p-1">
+                        <TextBox Label="Anzahl der Wörter" Type="FieldTyp.Integer"
+                                 Value="@AnzahlDerWoerterJeEintrag"
+                                 ValueChanged="@(e => { AnzahlDerWoerterJeEintrag = e; })" />
                     </div>
                 </div>
 
@@ -255,10 +255,36 @@
         if (Item is null)
             return;
 
-        // Item["Inhalt"] = item.Description;
-        // await sql.Assign(Item);
+        // Parameter
+        IQueryParameter c = QueryParameter.Default(item.Titel);
+        c.GUID = Guid.NewGuid();
+        c.MasterGUID = sql.MasterGUID;
+        c.ItemType = "Element";
 
+        // Create
+        IQueryResult result = await sql.Create(c);
+
+        // laden
+        result = await sql.GetItem(c);
+
+        // Item
+        IDTO newItem = result.Items.FirstOrDefault();
+        if (newItem != null)
+        {
+            newItem.Title = item.Titel;
+            newItem["Inhalt"] = item.Description;
+
+            // Update
+            await sql.Update(newItem);
+
+            // Zuordnung
+            Item.Assign(sql, newItem, AssociationTyp.Connection);
+        }
+
+        // Um den Datensatz zu aktualisieren
         msg.Publish("Assign", BusAction.Refresh);
+
+        // Um eine Meldung anzuzeigen
         msg.Publish("Info", BusAction.Info, $"Eintrag \"{item.Titel}\" zugeordnet");
     }
 

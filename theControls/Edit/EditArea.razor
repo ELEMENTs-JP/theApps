@@ -71,22 +71,7 @@
         </Related>
         <Menu>
 
-            @if (ItemType.Name.ToLower() == "Storyline".ToLower())
-            {
-                <BookChapterGenerator Item="@Context.Item" />
-            }
-            @if (ItemType.Name.ToLower() == "Chapter".ToLower())
-            {
-                <ChapterTextGenerator Item="@Context.Item" />
-            }
-            @if (ItemType.Name.ToLower() == "Passage".ToLower())
-            {
-                <PassageGenerator Item="@Context.Item" />
-            }
-            @if (ItemType.Name.ToLower() == "BusinessModel".ToLower())
-            {
-                <BusinessModelGenerator Item="@Context.Item" />
-            }
+            <GeneralTextGenerator ItemType="@ItemType" Context="@Context" />
 
         </Menu>
         <Content>

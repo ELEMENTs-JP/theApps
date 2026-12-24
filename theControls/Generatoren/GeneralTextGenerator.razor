@@ -1,0 +1,35 @@
+﻿@using theControls.BookCreator
+
+
+@if (ItemType != null && Context != null && Context.Item != null)
+{
+    
+    @if (ItemType.Name.ToLower() == "Storyline".ToLower())
+    {
+        <BookChapterGenerator Item="@Context.Item" />
+    }
+    @if (ItemType.Name.ToLower() == "Chapter".ToLower())
+    {
+        <ChapterTextGenerator Item="@Context.Item" />
+    }
+    @if (ItemType.Name.ToLower() == "Passage".ToLower())
+    {
+        <PassageGenerator Item="@Context.Item" />
+    }
+    @if (ItemType.Name.ToLower() == "BusinessModel".ToLower())
+    {
+        <BusinessModelGenerator Item="@Context.Item" />
+    }
+}
+
+
+
+@code {
+
+    [Parameter]
+    public IItemType ItemType { get; set; }
+
+    [Parameter]
+    public IQueryContext Context { get; set; }
+
+}

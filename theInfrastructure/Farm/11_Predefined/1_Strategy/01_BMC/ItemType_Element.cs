@@ -136,15 +136,11 @@ namespace theInfrastructure
                 {
                     Column = "Typ",
                     Title = "Typ",
-                    Typ = FieldTyp.DropDown,
+                    Typ = FieldTyp.TextBlock,
                     CSS = "col-12 col-lg-4",
-                    Description = "Typ des Produktes?",
-                    DefaultValue = "Cloud",
-                    Items = new List<string>() { "Cloud", "Local", "Service" },
+                    Description = "Typ",
                 });
             }
-            
-
 
             return fields;
         }
