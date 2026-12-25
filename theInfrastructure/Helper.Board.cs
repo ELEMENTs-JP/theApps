@@ -12,18 +12,18 @@ namespace theInfrastructure
         {
             List<IDTO> processPageDefinition = new();
 
-      
-                processPageDefinition.Add(new DTO()
-                {
-                    GUID = new Guid("614F78BE-8EBB-44A7-ACD1-0A2712E65AFF"),
-                    MasterGUID = Guid.Empty,
-                    Title = "Kostenerfassung",
-                    ["Description"] = "Geschäftsprozess zur Erfassung und Zuordnung von Kosten",
-                    ["IsActive"] = "true",
-                    ["Typ"] = "Cost",
-                    ["ItemType"] = "Product",
-                });
-        
+
+            processPageDefinition.Add(new DTO()
+            {
+                GUID = new Guid("614F78BE-8EBB-44A7-ACD1-0A2712E65AFF"),
+                MasterGUID = Guid.Empty,
+                Title = "Kostenerfassung",
+                ["Description"] = "Geschäftsprozess zur Erfassung und Zuordnung von Kosten",
+                ["IsActive"] = "true",
+                ["Typ"] = "Cost",
+                ["ItemType"] = "Product",
+            });
+
 
             //// Template 
             //processPageDefinition.Add(new DTO()
@@ -48,16 +48,26 @@ namespace theInfrastructure
 
             // Business Model 
             Boards.Add(new DTO()
-                {
-                    GUID = new Guid("272E7718-CCD0-44B7-A9A9-57B5D00F2FC7"),
-                    MasterGUID = Guid.Empty,
-                    Title = "Business Model Canvas",
-                    ["Description"] = "",
-                    ["IsActive"] = "true",
-                    ["Typ"] = "BMC",
-                    ["ItemType"] = "Element",
-                    ["ParentItemType"] = "BusinessModel",
-                });
+            {
+                GUID = new Guid("272E7718-CCD0-44B7-A9A9-57B5D00F2FC7"),
+                MasterGUID = Guid.Empty,
+                Title = "Business Model Canvas",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "BMC",
+                ["ItemType"] = "Element",
+                ["ParentItemType"] = "BusinessModel",
+            });
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("6790A729-3D00-425D-B0E3-D8472841B5F5"),
+                MasterGUID = Guid.Empty,
+                Title = "Business Model Priorization",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "BMCPRIO",
+                ["ItemType"] = "BusinessModel",
+            });
 
 
             // Strategyzer 
@@ -82,7 +92,7 @@ namespace theInfrastructure
                 ["Typ"] = "Ansoff",
                 ["ItemType"] = "Strategy", // Items 
             });
-          
+
 
             Boards.Add(new DTO()
             {

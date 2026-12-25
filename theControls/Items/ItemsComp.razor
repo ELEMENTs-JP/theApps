@@ -37,11 +37,13 @@
               
                     <AddArea ItemType="@ItemType" CSS="me-2"
                              OnItemAdded="@( async e => { await Context.Search(); })" />
+
                     
-                    <div class="vr"></div>
+                        <div class="vr"></div>
                     
-                    <GeneralTextGenerator ItemType="@this.ItemType" Typ="List" 
-                        OnRefresh="@( async e => { await Context.Search(); })" />
+                        <GeneralTextGenerator ItemType="@this.ItemType" Typ="List" 
+                            OnRefresh="@( async e => { await Context.Search(); })" />
+                    
 
                 }
             </Related>

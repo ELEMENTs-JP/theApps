@@ -32,7 +32,9 @@ namespace theInfrastructure
         {
             List<IDTO> Boards = new();
 
+            Boards.Add(Helper.GetBoardConfigItem("BMCPRIO"));
             Boards.Add(Helper.GetBoardConfigItem("BMC"));
+
 
             return Boards;
         }

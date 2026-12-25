@@ -17,6 +17,9 @@ namespace theInfrastructure
         string Group { get; set; }
         ItemTypeTyp Typ { get; set; }
 
+        // KI Configuration 
+        KiConfiguration KiConfiguration { get; set; }
+
         // Style 
         string Color { get; set; }
         Icon Icon { get; set; }
@@ -67,7 +70,10 @@ namespace theInfrastructure
         public string Name { get; set; } = string.Empty;
         public string Group { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
-        
+
+        // KI Configuration 
+        public KiConfiguration KiConfiguration { get; set; } = new();
+
         // Style 
         public string Color { get; set; } = string.Empty;
         public Icon Icon { get; set; } = Icon.NULL;

@@ -20,6 +20,14 @@ namespace theInfrastructure
 
             // Related ItemTypes for Search 
             //RelatedItemTypes = new() { new() { ItemType = "Feature" }, new() { ItemType = "Epic" } };
+            
+            // KI Config 
+            this.KiConfiguration.ListConfig.IsListGeneratorActive = true;
+            this.KiConfiguration.ListConfig.Input = "Recherchiere im Internet nach bayerischen Handwerkern die potenziell Bedarf an IT haben.";
+            this.KiConfiguration.ListConfig.Title = "Kunden recherchieren";
+            this.KiConfiguration.ListConfig.Kontext = "Die Kundenrecherche soll innerhalb von Bayern geschehen.";
+            this.KiConfiguration.ListConfig.Role = "Account, Vertriebsmitarbeiter";
+            this.KiConfiguration.ListConfig.Aufgabe = "Recherchiere im Internet und erstelle eine flache Liste von potenziellen Handwerksunternehmen die verhältnismäßig klein sind";
         }
 
         // Views 
@@ -63,6 +71,7 @@ namespace theInfrastructure
                     Title = "Nutzen",
                     Typ = FieldTyp.Markdown,
                     CSS = "col-12 col-xl-6",
+                    IsDescription = true,
                     Description = "Der Nutzen des Produktes",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });

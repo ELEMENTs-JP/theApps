@@ -1,4 +1,5 @@
-﻿@using theControls.Board.SubBoards.Risk
+﻿@using theControls.Board.SubBoards.BusinessModel
+@using theControls.Board.SubBoards.Risk
 @using theControls.Board.SubBoards.Strategy
 
 @inherits BaseCtl
@@ -29,6 +30,10 @@
             else if (Typ == "Business Model Canvas" || Typ == "BMC")
             {
                 <BmcComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
+            }
+            else if (Typ == "Business Model Priorization" || Typ == "BMCPRIO")
+            {
+                <BusinessModelPriorizationComp Item="@Item" />
             }
             else if (Typ == "Balanced Scorecard" || Typ == "BSC")
             {
@@ -111,7 +116,7 @@
             else if (Typ == "BookView")
             {
                 <BookViewComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" 
-                        CSS="@( this.Item["CSS"].ToSecureString() )" />
+                CSS="@( this.Item["CSS"].ToSecureString() )" />
             }
         }
         else

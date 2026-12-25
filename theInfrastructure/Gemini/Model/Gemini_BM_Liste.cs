@@ -4,19 +4,20 @@ using System.Text.Json.Serialization;
 
 namespace theInfrastructure;
 
-public sealed record Gem_BusinessModelListRequest(
+public sealed record Gem_List_Entries_Generation_Request(
     string Instructions,
     string Role,
     string Context,
     string Keywords,
     int Count,
-    int WordsPerItem
+    int WordsPerItem,
+    string Aufgabe
 );
 
 
 
 public sealed class Gem_BusinessModelListProfile
-    : IGeminiModelProfile<Gem_BusinessModelListRequest, List<Gem_General_Result_Item>>
+    : IGeminiModelProfile<Gem_List_Entries_Generation_Request, List<Gem_General_Result_Item>>
 {
     private static readonly JsonSerializerOptions ReadOpts = new()
     {
@@ -51,7 +52,7 @@ public sealed class Gem_BusinessModelListProfile
         required = new[] { "items" }
     };
 
-    public string BuildPrompt(Gem_BusinessModelListRequest input)
+    public string BuildPrompt(Gem_List_Entries_Generation_Request input)
     {
         int count = Math.Clamp(input.Count, 1, 30);
         int words = Math.Clamp(input.WordsPerItem, 20, 400);
@@ -61,10 +62,10 @@ public sealed class Gem_BusinessModelListProfile
         if (!string.IsNullOrWhiteSpace(input.Role))
             sb.AppendLine($"Rolle: {input.Role.Trim()}");
 
-        sb.AppendLine("Aufgabe: Erstelle eine flache Liste vielfältiger, eigenständiger Geschäftsmodelle auf Deutsch.");
+        sb.AppendLine($"Aufgabe: {input.Aufgabe}.");
         sb.AppendLine($"Anzahl der Listenelemente: genau {count}.");
         sb.AppendLine($"Umfang je Element: ca. {words} Wörter.");
-        sb.AppendLine("Vergib für jedes Element eine fortlaufende Nummer (nr ab 1), einen prägnanten Titel (titel), eine passende Kategorie (kategorie, z. B. Abo, Marketplace, SaaS, Freemium, B2B) und eine Beschreibung (description).");
+        sb.AppendLine("Vergib für jedes Element eine fortlaufende Nummer (nr ab 1), einen prägnanten Titel (titel), eine passende inhaltlich fachlich beschreibende Kategorie (kategorie) und eine Beschreibung (description).");
 
         if (!string.IsNullOrWhiteSpace(input.Instructions))
             sb.AppendLine($"Anweisungen: {input.Instructions.Trim()}");

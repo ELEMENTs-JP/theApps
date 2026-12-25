@@ -20,6 +20,15 @@ namespace theInfrastructure
 
             // Related ItemTypes for Search 
             RelatedItemTypes = new() { new() { ItemType = "Element" } };
+
+            // KI Config 
+            this.KiConfiguration.ListConfig.IsListGeneratorActive = true;
+            this.KiConfiguration.ListConfig.Title = "Geschäftsmodelle erstellen";
+            this.KiConfiguration.ListConfig.Kontext = "Das Unternehmen wird in Deutschland gegründet";
+            this.KiConfiguration.ListConfig.Role = "IHK Berater, Unternehmensberater";
+            this.KiConfiguration.ListConfig.Aufgabe = "Erstelle eine flache Liste vielfältiger, eigenständiger Geschäftsmodelle auf Deutsch";
+            this.KiConfiguration.OptimizerConfig.IsItemOptimizerActive = true;
+            this.KiConfiguration.DeveloperConfig.IsItemDeveloperActive = true;
         }
 
         // Views 

@@ -3,41 +3,46 @@
 
 @if (appService.KIConfiguration.IsGeminiActive == true)
 {
-    @if (ItemType != null && Context != null && Context.Item != null)
+    @if (ItemType != null)
     {
-        @if (ItemType.Name.ToLower() == "Storyline".ToLower())
-        {
-            <BookChapterGenerator Item="@Context.Item" />
-        }
-        @if (ItemType.Name.ToLower() == "Chapter".ToLower())
-        {
-            <ChapterTextGenerator Item="@Context.Item" />
-        }
-        @if (ItemType.Name.ToLower() == "Passage".ToLower())
-        {
-            <PassageGenerator Item="@Context.Item" />
-        }
-        @if (ItemType.Name.ToLower() == "BusinessModel".ToLower())
-        {
-            <div class="d-flex">
-
-            <BusinessModelEntwicklung Item="@Context.Item.ToGemDTO()"
-                                    OnItemClick="@( async e => { await AssignElement(e); })" />
-
-                                    <div class="vr"></div>
-
-            <BusinessModelOptimizer Item="@Context.Item.ToGemDTO()"
-                                    OnItemClick="@( async e => { await UpdateElement(e); })" />
-            </div>
-        }
-        
-    }
-    @if (ItemType != null && Typ == "List")
-    {
-        @if (ItemType.Name.ToLower() == "BusinessModel".ToLower())
-        {
-            <BusinessModelList OnItemClick="@( async e => { await CreateElement(e); })" />
-        }
+        <div class="d-flex">
+            @if (Context != null && Context.Item != null)
+            {
+                @if (ItemType.Name.ToLower() == "Storyline".ToLower())
+                {
+                    <BookChapterGenerator Item="@Context.Item" />
+                }
+                @if (ItemType.Name.ToLower() == "Chapter".ToLower())
+                {
+                    <ChapterTextGenerator Item="@Context.Item" />
+                }
+                @if (ItemType.Name.ToLower() == "Passage".ToLower())
+                {
+                    <PassageGenerator Item="@Context.Item" />
+                }
+      
+                @if (this.ItemType.KiConfiguration.DeveloperConfig.IsItemDeveloperActive)
+                {
+                    <BusinessModelEntwicklung Item="@Context.Item.ToGemDTO()"
+                                              OnItemClick="@( async e => { await AssignElement(e); })" />
+                }
+              
+                @if (this.ItemType.KiConfiguration.OptimizerConfig.IsItemOptimizerActive)
+                {
+                    <div class="vr"></div>
+                    <BusinessModelOptimizer Item="@Context.Item.ToGemDTO()"
+                                            OnItemClick="@( async e => { await UpdateElement(e); })" />
+                }
+            }
+       
+            @if (Typ == "List")
+            {
+                @if (this.ItemType.KiConfiguration.ListConfig.IsListGeneratorActive)
+                {
+                    <KiListEntryGenerator ItemType="@this.ItemType" OnItemClick="@( async e => { await CreateElement(e); })" />
+                }
+            }
+        </div>
     }
 }
 
@@ -54,11 +59,11 @@
 
     private async Task UpdateElement(Gem_General_Result_Item item)
     {
-        // Item 
+        // Item
         if (Context.Item is null)
             return;
 
-        // Update 
+        // Update
         Context.Item.SetContent(item.Description, appService);
 
         await sql.Update(Context.Item);
@@ -116,7 +121,7 @@
   
         msg.Publish("Info", BusAction.Info, $"Eintrag \"{item.Titel}\" erstellt.");
 
-        // Event 
+        // Event
         await OnRefresh.InvokeAsync();
     }
 
