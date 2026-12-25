@@ -1,28 +1,45 @@
 ﻿@using theControls.BookCreator
+@inherits BaseCtl
 
-
-@if (ItemType != null && Context != null && Context.Item != null)
+@if (appService.KIConfiguration.IsGeminiActive == true)
 {
-    
-    @if (ItemType.Name.ToLower() == "Storyline".ToLower())
+    @if (ItemType != null && Context != null && Context.Item != null)
     {
-        <BookChapterGenerator Item="@Context.Item" />
+        @if (ItemType.Name.ToLower() == "Storyline".ToLower())
+        {
+            <BookChapterGenerator Item="@Context.Item" />
+        }
+        @if (ItemType.Name.ToLower() == "Chapter".ToLower())
+        {
+            <ChapterTextGenerator Item="@Context.Item" />
+        }
+        @if (ItemType.Name.ToLower() == "Passage".ToLower())
+        {
+            <PassageGenerator Item="@Context.Item" />
+        }
+        @if (ItemType.Name.ToLower() == "BusinessModel".ToLower())
+        {
+            <div class="d-flex">
+
+            <BusinessModelEntwicklung Item="@Context.Item.ToGemDTO()"
+                                    OnItemClick="@( async e => { await AssignElement(e); })" />
+
+                                    <div class="vr"></div>
+
+            <BusinessModelOptimizer Item="@Context.Item.ToGemDTO()"
+                                    OnItemClick="@( async e => { await UpdateElement(e); })" />
+            </div>
+        }
+        
     }
-    @if (ItemType.Name.ToLower() == "Chapter".ToLower())
+    @if (ItemType != null && Typ == "List")
     {
-        <ChapterTextGenerator Item="@Context.Item" />
-    }
-    @if (ItemType.Name.ToLower() == "Passage".ToLower())
-    {
-        <PassageGenerator Item="@Context.Item" />
-    }
-    @if (ItemType.Name.ToLower() == "BusinessModel".ToLower())
-    {
-        <BusinessModelGenerator Item="@Context.Item" />
+        @if (ItemType.Name.ToLower() == "BusinessModel".ToLower())
+        {
+            <BusinessModelList OnItemClick="@( async e => { await CreateElement(e); })" />
+        }
     }
 }
-
-
 
 @code {
 
@@ -30,6 +47,80 @@
     public IItemType ItemType { get; set; }
 
     [Parameter]
+    public string Typ { get; set; } = "";
+
+    [Parameter]
     public IQueryContext Context { get; set; }
+
+    private async Task UpdateElement(Gem_General_Result_Item item)
+    {
+        // Item 
+        if (Context.Item is null)
+            return;
+
+        // Update 
+        Context.Item.SetContent(item.Description, appService);
+
+        await sql.Update(Context.Item);
+
+        msg.Publish("Item", BusAction.Refresh);
+        msg.Publish("Info", BusAction.Info, $"Eintrag \"{item.Titel}\" aktualisiert");
+    }
+    private async Task AssignElement(Gem_General_Result_Item item)
+    {
+        // Item
+        if (Context.Item is null)
+            return;
+
+        IQueryParameter c = QueryParameter.Default(item.Titel + " (" + item.Kategorie + ")");
+        c.GUID = Guid.NewGuid();
+        c.MasterGUID = sql.MasterGUID;
+        c.ItemType = "Element";
+
+        IQueryResult result = await sql.Create(c);
+        result = await sql.GetItem(c);
+
+        IDTO newItem = result.Items.FirstOrDefault();
+        if (newItem != null)
+        {
+            newItem.Title = item.Titel + " (" + item.Kategorie + ")";
+            newItem.SetContent(item.Description, appService);
+
+            await sql.Update(newItem);
+            Context.Item.Assign(sql, newItem, AssociationTyp.Connection);
+        }
+
+        msg.Publish("Assign", BusAction.Refresh);
+        msg.Publish("Info", BusAction.Info, $"Eintrag \"{item.Titel}\" zugeordnet");
+    }
+
+    private async Task CreateElement(Gem_General_Result_Item item)
+    {
+        IQueryParameter c = QueryParameter.Default(item.Titel + " (" + item.Kategorie + ")");
+        c.GUID = Guid.NewGuid();
+        c.MasterGUID = sql.MasterGUID;
+        c.ItemType = ItemType.Name;
+
+        IQueryResult result = await sql.Create(c);
+        result = await sql.GetItem(c);
+
+        IDTO newItem = result.Items.FirstOrDefault();
+        if (newItem != null)
+        {
+            newItem.Title = item.Titel + " (" + item.Kategorie + ")";
+            newItem.SetContent(item.Description, appService);
+
+            await sql.Update(newItem);
+        }
+
+  
+        msg.Publish("Info", BusAction.Info, $"Eintrag \"{item.Titel}\" erstellt.");
+
+        // Event 
+        await OnRefresh.InvokeAsync();
+    }
+
+    [Parameter]
+    public EventCallback OnRefresh { get; set; }
 
 }

@@ -13,7 +13,7 @@
 
 @code {
     [Parameter]
-    public string Id { get; set; } = "comp-" + Guid.NewGuid().ToString("N");
+    public string Id { get; set; } = "comp-week-" + Guid.NewGuid().ToString("N");
 
     [Parameter]
     public IQueryContext Context { get; set; } = new QueryContext();

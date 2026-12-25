@@ -155,6 +155,7 @@ namespace theInfrastructure
         Task<IQueryResult> GetItems(IQueryParameter query);
         Task<IQueryResult> Search(IQueryParameter query);
         Task<IQueryResult> GetItem(IQueryParameter query);
+        Task<IQueryResult> GetItem(Guid itemGUID, Guid masterGUID, string itemType);
         Task<IQueryResult> Delete(IDTO dto);
         Task<IQueryResult> Update(IDTO dto);
         Task<IQueryResult> ChangeItemType(IDTO dto, string newItemType);
@@ -221,6 +222,8 @@ namespace theInfrastructure
 
         // Helper 
         string Description();
+        void SetContent(string content, IAppService app);
+        string GetContent(IAppService app);
         DateTime ToStartDate();
         DateTime ToEndeDate();
     }

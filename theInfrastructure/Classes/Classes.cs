@@ -20,6 +20,7 @@ namespace theInfrastructure
 
     public class ItemModel
     {
+        // Diese Klasse nicht ändern // bzw. Gem_CheckBoxItemEntry zusätzlich berücksichtigen 
         public string Text { get; set; } = "";
         public bool IsChecked { get; set; }
     }

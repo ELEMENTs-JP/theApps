@@ -1,38 +1,27 @@
 ﻿using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using theGeneration;
 
-namespace theInfrastructure; 
+namespace theInfrastructure;
 
-public sealed class Gem_BM_Input
-{
-    public string Title { get; set; } = string.Empty;
-    public string BusinessModelText { get; set; } = string.Empty;
-    public string Instructions { get; set; } = string.Empty;
-    public string Keywords { get; set; } = string.Empty;
-    public int EntriesPerCategory { get; set; } = 7;
-    public int WordsPerEntry { get; set; } = 120;
-    public IReadOnlyList<string> InScope { get; set; } = Array.Empty<string>();
-    public IReadOnlyList<string> OutOfScope { get; set; } = Array.Empty<string>();
-}
+public sealed record Gem_BM_Request(
+    Gem_GeneralDTO Item,
+    string BusinessModelText,
+    string Instructions,
+    string Role,
+    string Context,
+    string Keywords,
+    int EntriesPerCategory,
+    int WordsPerEntry,
+    IReadOnlyList<string> InScope,
+    IReadOnlyList<string> OutOfScope
+);
 
-public sealed class Gem_BM_Elem
-{
-    [JsonPropertyName("nr")]
-    public int Nr { get; set; }
 
-    [JsonPropertyName("titel")]
-    public string Titel { get; set; } = string.Empty;
-
-    [JsonPropertyName("kategorie")]
-    public string Kategorie { get; set; } = string.Empty;
-
-    [JsonPropertyName("description")]
-    public string Description { get; set; } = string.Empty;
-}
 
 public sealed class Gem_BMC_Profile
-    : IGeminiModelProfile<Gem_BM_Input, List<Gem_BM_Elem>>
+    : IGeminiModelProfile<Gem_BM_Request, List<Gem_General_Result_Item>>
 {
     private static readonly JsonSerializerOptions ReadOpts = new()
     {
@@ -80,20 +69,28 @@ public sealed class Gem_BMC_Profile
         required = new[] { "elements" }
     };
 
-    public string BuildPrompt(Gem_BM_Input input)
+    public string BuildPrompt(Gem_BM_Request input)
     {
         var sb = new StringBuilder();
+
+        if (!string.IsNullOrWhiteSpace(input.Role))
+            sb.AppendLine($"Rolle: {input.Role.Trim()}");
+
         sb.AppendLine("Erstelle Einträge für das Business Model Canvas auf Deutsch.");
         sb.AppendLine($"Erstelle genau {Math.Max(1, input.EntriesPerCategory)} einzelne Einträge pro Kategorie.");
         sb.AppendLine($"Jeder Eintrag soll ca. {Math.Max(20, input.WordsPerEntry)} Wörter umfassen.");
         sb.AppendLine($"Kategorien: {string.Join(", ", CanvasCategories)}.");
         sb.AppendLine();
 
-        if (!string.IsNullOrWhiteSpace(input.Title))
-            sb.AppendLine($"Titel: {input.Title}");
+        string title = input.Item?.Title ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(title))
+            sb.AppendLine($"Titel: {title}");
 
         if (!string.IsNullOrWhiteSpace(input.BusinessModelText))
             sb.AppendLine($"Geschäftsmodell: {input.BusinessModelText}");
+
+        if (!string.IsNullOrWhiteSpace(input.Context))
+            sb.AppendLine($"Kontext: {input.Context.Trim()}");
 
         if (!string.IsNullOrWhiteSpace(input.Instructions))
             sb.AppendLine($"Anweisungen: {input.Instructions}");
@@ -112,15 +109,22 @@ public sealed class Gem_BMC_Profile
         return sb.ToString();
     }
 
-    public List<Gem_BM_Elem> MapOutput(string rawJson)
+    public List<Gem_General_Result_Item> MapOutput(string rawJson)
     {
         string cleaned = StripCodeFences(rawJson);
-        var parsed = JsonSerializer.Deserialize<BusinessModelResult>(cleaned, ReadOpts);
 
-        if (parsed?.Elements is null || parsed.Elements.Count == 0)
+        using var doc = JsonDocument.Parse(cleaned);
+        if (!doc.RootElement.TryGetProperty("elements", out var elementsProp) ||
+            elementsProp.ValueKind != JsonValueKind.Array)
+        {
+            throw new InvalidOperationException($"Canvas-Einträge konnten nicht geparst werden. Rohdaten: {rawJson}");
+        }
+
+        var result = JsonSerializer.Deserialize<List<Gem_General_Result_Item>>(elementsProp.GetRawText(), ReadOpts);
+        if (result is null || result.Count == 0)
             throw new InvalidOperationException($"Canvas-Einträge konnten nicht geparst werden. Rohdaten: {rawJson}");
 
-        return parsed.Elements;
+        return result;
     }
 
     private static string StripCodeFences(string text)
@@ -135,11 +139,5 @@ public sealed class Gem_BMC_Profile
 
         int lastFence = t.LastIndexOf("```", StringComparison.Ordinal);
         return lastFence >= 0 ? t[..lastFence].Trim() : t;
-    }
-
-    private sealed class BusinessModelResult
-    {
-        [JsonPropertyName("elements")]
-        public List<Gem_BM_Elem> Elements { get; set; } = new();
     }
 }

@@ -12,13 +12,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AngleSharp" Version="1.11.1" />
+    <PackageReference Include="AngleSharp" Version="1.11.3" />
     <PackageReference Include="FFMpegCore" Version="6.0.0" />
     <PackageReference Include="MetadataExtractor" Version="2.10.0" />
-    <PackageReference Include="NAudio" Version="3.3.0" />
+    <PackageReference Include="NAudio" Version="3.4.0" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
     <PackageReference Include="theSTRIDEsPath.theCalendar" Version="0.26.344.1615" />
     <PackageReference Include="theSTRIDEsPath.theCharts" Version="0.26.340.759" />
+    <PackageReference Include="theSTRIDEsPath.theGeneration" Version="0.26.359.632" />
     <PackageReference Include="theSTRIDEsPath.theInteractDragDrop" Version="0.26.263.1544" />
   </ItemGroup>
 

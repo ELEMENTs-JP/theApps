@@ -64,6 +64,7 @@ namespace theInfrastructure
                     Typ = FieldTyp.Markdown,
                     CSS = "col-12 col-xl-6",
                     Description = "Der Nutzen des Produktes",
+                    IsDescription = true,
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
                 fields.Add(new Field()

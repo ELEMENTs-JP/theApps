@@ -10,6 +10,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using theInfrastructure;
+using static DuckDB.NET.Native.NativeMethods;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace theDatabase
@@ -789,6 +790,63 @@ namespace theDatabase
 
             return result;
         }
+
+        public async Task<IQueryResult> GetItem(Guid itemGUID, Guid masterGUID, string itemType)
+        {
+            IQueryResult result = new QueryResult { Status = "OK", Message = "" };
+
+            if (itemGUID == Guid.Empty || masterGUID == Guid.Empty || itemType == string.Empty)
+            {
+                result.Status = "FAIL";
+                result.Message = "Query not conform";
+                return result;
+            }
+
+            if (DatabaseExists == false)
+            {
+                result.Status = "FAIL";
+                result.Message = "Database not exists";
+                return result;
+            }
+
+            try
+            {
+                await using var ctx = GetContext();
+
+                //var item = await ctx.tbl_CON_Content
+                //    .AsNoTracking()
+                //    .FirstOrDefaultAsync(x =>
+                //        EF.Functions.Collate(x.GUID, "NOCASE") == query.GUID &&
+                //        EF.Functions.Collate(x.MasterGUID, "NOCASE") == query.MasterGUID);
+
+                var item = await ctx.tbl_CON_Content
+                            .AsNoTracking()
+                            .FirstOrDefaultAsync(x =>
+                                x.GUID.ToString().ToLower() == itemGUID.ToString().ToLower() &&
+                                x.ItemType.ToString().ToLower() == itemType.ToString().ToLower() &&
+                                x.MasterGUID.ToString().ToLower() == masterGUID.ToString().ToLower());
+
+                if (item != null)
+                {
+                    result.Items = new List<IDTO> { (IDTO)item };
+                }
+                else
+                {
+                    result.Items = new List<IDTO>();
+                }
+            }
+            catch (Exception ex)
+            {
+                result.Status = "FAIL";
+                result.Message = ex.Message;
+
+                System.Diagnostics.Debug.WriteLine($"FAIL: {ex.Message}");
+                Debugger.Break();
+            }
+
+            return result;
+        }
+
         public async Task<IQueryResult> Update(IDTO dto)
         {
             IQueryResult result = new QueryResult { Status = "OK", Message = "" };

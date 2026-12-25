@@ -1,0 +1,88 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+
+<div class="@CssClass" id="@_accordionId">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</div>
+
+@code {
+    private readonly string _accordionId = $"{typeof(Accordion).Name}_{Guid.NewGuid():N}";
+    private readonly List<AccordionItem> _items = new();
+    private IJSObjectReference? _jsModule;
+
+    [Inject]
+    private IJSRuntime JSRuntime { get; set; } = default!;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public bool AllowMultipleOpen { get; set; } = true;
+
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    internal string AccordionId => _accordionId;
+
+    internal void RegisterItem(AccordionItem item)
+    {
+        if (!_items.Contains(item))
+        {
+            _items.Add(item);
+        }
+    }
+
+    internal void UnregisterItem(AccordionItem item)
+    {
+        _items.Remove(item);
+    }
+
+    internal async Task NotifyItemOpenedAsync(AccordionItem openedItem)
+    {
+        if (AllowMultipleOpen)
+        {
+            return;
+        }
+
+        foreach (var item in _items)
+        {
+            if (item != openedItem && item.IsOpen)
+            {
+                await item.SetOpenStateAsync(false);
+            }
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var assemblyName = GetType().Assembly.GetName().Name ?? string.Empty;
+            var ns = GetType().Namespace ?? string.Empty;
+
+            var relativeNamespace = ns.Equals(assemblyName, StringComparison.Ordinal)
+                ? string.Empty
+                : ns.StartsWith($"{assemblyName}.", StringComparison.Ordinal)
+                    ? ns[(assemblyName.Length + 1)..]
+                    : ns;
+
+            var folderPath = relativeNamespace.Replace('.', '/');
+            var componentName = GetType().Name;
+
+            var modulePath = string.IsNullOrEmpty(folderPath)
+                ? $"./_content/{assemblyName}/{componentName}.razor.js"
+                : $"./_content/{assemblyName}/{folderPath}/{componentName}.razor.js";
+
+            try
+            {
+                _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", modulePath);
+            }
+            catch (JSException)
+            {
+                // Optionales Modul
+            }
+        }
+    }
+}

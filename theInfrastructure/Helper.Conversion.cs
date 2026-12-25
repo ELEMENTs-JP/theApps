@@ -1,0 +1,77 @@
+﻿using Microsoft.AspNetCore.Components;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using theGeneration;
+
+namespace theInfrastructure
+{
+    public static partial class Helper
+    {
+
+        public static List<IDTO> ToIDTO(this List<string> items)
+        {
+            List<IDTO> result = new();
+            foreach (string item in items)
+            {
+                DTO dto = new DTO();
+                dto.MasterGUID = Guid.NewGuid();
+                dto.GUID = Guid.NewGuid();
+                dto.Title = item;
+                dto.Content = item;
+                result.Add(dto);
+            }
+
+            return result;
+        }
+        public static List<IDTO> ToIDTO(this IEnumerable<string> items)
+        {
+            List<IDTO> result = new();
+            foreach (string item in items)
+            {
+                DTO dto = new DTO();
+                dto.MasterGUID = Guid.NewGuid();
+                dto.GUID = Guid.NewGuid();
+                dto.Title = item;
+                dto.Content = item;
+                result.Add(dto);
+            }
+
+            return result;
+        }
+
+        public static Gem_GeneralDTO ToGemDTO(this IDTO dto)
+        {
+            Gem_GeneralDTO newDTO = new();
+            newDTO.GUID = dto.GUID;
+            newDTO.Title = dto.Title;
+            newDTO.Content = dto.Content.ToSecureString();
+            newDTO.ItemType = dto.ItemType;
+
+            foreach (ItemProperty prop in dto.Properties)
+            {
+                Gem_ItemProperty newProp = new();
+                newProp.Property = prop.Property;
+                newProp.Value = prop.Value;
+
+                newDTO.Properties.Add(newProp);
+            }
+
+            return newDTO;
+        }
+        public static List<Gem_GeneralDTO> ToGemDTO(this List<IDTO> dtos)
+        {
+            List<Gem_GeneralDTO> items = new();
+
+
+            foreach (IDTO dto in dtos)
+            {
+                items.Add(dto.ToGemDTO());
+            }
+
+            return items;
+        }
+
+    }
+}

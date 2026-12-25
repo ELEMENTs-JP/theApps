@@ -2,8 +2,7 @@
 @using theControls.Detail
 @using theControls.Video
 
-@inject ISqlDatabaseService sql
-@inject ISecurityService sec
+@inherits BaseCtl
 
 @if (ItemType != null)
 {
@@ -90,10 +89,29 @@
     private IQueryContext Context { get; set; } = null;
     private IQueryContext RelatedContext { get; set; } = null;
 
+
+    protected override async Task OnInitializedAsync()
+    {
+        msg.OnMessage += MessageIncome;
+    }
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
 
+        await Init();
+    }
+
+    public async void MessageIncome(AppMessage msg)
+    {
+        if (msg.Id == "Item" && msg.Action == BusAction.Refresh)
+        {
+            // Update
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task Init()
+    {
         if (ItemType != null)
         {
             // Clear
@@ -129,7 +147,18 @@
             // Security
             IsSecure = Helper.ValidateVisibility(SecuredFeature.Item, ItemType, sec.User);
         }
-
-   
     }
+
+    public async new ValueTask DisposeAsync()
+    {
+        try
+        {
+            msg.OnMessage -= MessageIncome;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BoardComp : " + ex.Message);
+        }
+    }
+
 }

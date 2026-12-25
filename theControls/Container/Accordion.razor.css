@@ -1,0 +1,7 @@
+﻿.accordion-collapse.collapse:not(.show) {
+    display: none;
+}
+
+.accordion-collapse.show {
+    display: block;
+}

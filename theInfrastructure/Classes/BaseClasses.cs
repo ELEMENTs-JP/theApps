@@ -59,6 +59,12 @@ namespace theInfrastructure
             }
         }
 
+        public void SetContent(string content, IAppService app)
+        { }
+        public string GetContent(IAppService app)
+        {
+            return string.Empty;
+        }
         public string Description()
         {
             string description = this["Description"].ToSecureString();

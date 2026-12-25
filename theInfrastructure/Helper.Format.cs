@@ -25,21 +25,7 @@ namespace theInfrastructure
 
 
 
-        public static List<IDTO> ToIDTO(this List<string> items)
-        {
-            List<IDTO> result = new();
-            foreach (string item in items)
-            {
-                DTO dto = new DTO();
-                dto.MasterGUID = Guid.NewGuid();
-                dto.GUID = Guid.NewGuid();
-                dto.Title = item;
-                dto.Content = item;
-                result.Add(dto);
-            }
-
-            return result;
-        }
+      
         public static DateTime StartOfYear(this DateTime date)
         {
             return new DateTime(date.Year, 1, 1, 0, 0, 0, date.Kind);

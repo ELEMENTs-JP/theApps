@@ -1,0 +1,92 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+
+<div class="accordion-item p-2" id="@_itemId">
+    <h2 class="accordion-header">
+        <div class="accordion-button pointer p-1 @(IsOpen ? string.Empty : "collapsed")"
+             role="button"
+             tabindex="0"
+             aria-expanded="@IsOpen.ToString().ToLowerInvariant()"
+             aria-controls="@_collapseId"
+             @onclick="ToggleAsync">
+            @if (HeaderContent is not null)
+            {
+                @HeaderContent
+            }
+            else
+            {
+                @Title
+            }
+        </div>
+    </h2>
+    <div id="@_collapseId"
+         class="accordion-collapse collapse @(IsOpen ? "show" : string.Empty)"
+         data-bs-parent="@ParentSelector">
+        <div class="accordion-body border-top my-2">
+            @ChildContent
+        </div>
+    </div>
+</div>
+
+@code {
+    private readonly string _itemId = $"{typeof(AccordionItem).Name}_{Guid.NewGuid():N}";
+    private readonly string _collapseId = $"collapse_{Guid.NewGuid():N}";
+
+    [CascadingParameter]
+    private Accordion? ParentAccordion { get; set; }
+
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? HeaderContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsOpenChanged { get; set; }
+
+    private string? ParentSelector =>
+        ParentAccordion is not null && !ParentAccordion.AllowMultipleOpen
+            ? $"#{ParentAccordion.AccordionId}"
+            : null;
+
+    protected override void OnInitialized()
+    {
+        ParentAccordion?.RegisterItem(this);
+    }
+
+    internal async Task SetOpenStateAsync(bool open)
+    {
+        if (IsOpen == open)
+        {
+            return;
+        }
+
+        IsOpen = open;
+        if (IsOpenChanged.HasDelegate)
+        {
+            await IsOpenChanged.InvokeAsync(IsOpen);
+        }
+        StateHasChanged();
+    }
+
+    private async Task ToggleAsync()
+    {
+        var nextState = !IsOpen;
+        await SetOpenStateAsync(nextState);
+
+        if (nextState && ParentAccordion is not null)
+        {
+            await ParentAccordion.NotifyItemOpenedAsync(this);
+        }
+    }
+
+    public void Dispose()
+    {
+        ParentAccordion?.UnregisterItem(this);
+    }
+}

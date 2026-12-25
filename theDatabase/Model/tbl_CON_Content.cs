@@ -10,6 +10,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using theInfrastructure;
+using static GeminiService;
 
 namespace theDatabase
 {
@@ -100,6 +101,34 @@ namespace theDatabase
         [NotMapped]
         public string? RelationType { get; set; } = string.Empty; // IRelationDTO 
 
+        public void SetContent(string content, IAppService app)
+        {
+            IItemType? it = app.BuildItemType(this.ItemType).Result;
+            if (it != null)
+            {
+                IField? field = it.GetFields().Result.Find(se => se.IsDescription == true);
+                if (field != null)
+                {
+                    this[field.Column] = content;
+                }
+            }
+
+        }
+        public string GetContent(IAppService app)
+        {
+            IItemType? it = app.BuildItemType(this.ItemType).Result;
+            if (it != null)
+            {
+                IField? field = it.GetFields().Result.Find(se => se.IsDescription == true);
+                if (field != null)
+                {
+                    string content = this[field.Column];
+                    return content;
+                }
+            }
+
+            return string.Empty;
+        }
         public string Description()
         {
             string description = this["Description"].ToSecureString();

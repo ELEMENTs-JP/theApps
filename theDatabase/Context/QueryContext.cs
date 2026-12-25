@@ -1,12 +1,14 @@
 ﻿using NLog.Filters;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Text;
 using theInfrastructure;
 
 namespace theDatabase
 {
-    public class QueryContext : IQueryContext, IDisposable
+    public class QueryContext : IQueryContext, INotifyPropertyChanged, IDisposable
     {
         public Guid ID { get; set; } = Guid.NewGuid();
         public bool IsLoading { get; set; } = false;
@@ -18,7 +20,21 @@ namespace theDatabase
 
         public IItemType ItemType { get; set; } = null;
         public IDTO RelatedItem { get; set; } = null;
-        public IDTO Item { get; set; } = null;
+
+        private IDTO _item = null!;
+
+        public IDTO Item
+        {
+            get => _item;
+            set
+            {
+                if (ReferenceEquals(_item, value))
+                    return;
+
+                _item = value;
+                OnPropertyChanged();
+            }
+        }
         public List<string> Groups { get; set; } = new List<string>();
 
         public List<IField> Fields
@@ -379,6 +395,14 @@ namespace theDatabase
             {
                 System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BoardComp : " + ex.Message);
             }
+        }
+
+       
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+        { 
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName)); 
         }
     }
 }
