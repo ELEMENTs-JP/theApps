@@ -1,0 +1,416 @@
+﻿@using System.Globalization
+@using System.IO.Compression
+@using System.Xml.Linq
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@inject HttpClient Http
+@inject IJSRuntime JS
+@inherits BaseCtl
+
+<Canvas>
+    <Button>
+        TV
+    </Button>
+    <Content>
+        <div class="p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="hover pointer rounded p-1 px-1 border" @onclick="PreviousDayAsync">
+                        <i class="bi bi-chevron-left"></i>
+                    </div>
+                    <h3 class="mb-0">TV-Programm – @_selectedDate.ToString("dddd, dd. MMMM yyyy", new CultureInfo("de-DE"))</h3>
+                    <div class="hover pointer rounded p-1 px-1 border" @onclick="NextDayAsync">
+                        <i class="bi bi-chevron-right"></i>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    @if (!string.IsNullOrWhiteSpace(SelectedChannel?.IconUrl))
+                    {
+                        <img src="@SelectedChannel.IconUrl" alt="@SelectedChannel.DisplayName" class="tv-channel-logo" />
+                    }
+                    <select class="form-select form-select-sm" style="min-width: 220px;" @bind="_selectedChannelId">
+                        @foreach (var channel in _channels)
+                        {
+                            <option value="@channel.Id">@channel.DisplayName</option>
+                        }
+                    </select>
+                    <div class="hover pointer rounded p-1 px-1 border" @onclick="LoadTvGuideAsync">
+                        @(_isLoading ? "Lade..." : "Aktualisieren")
+                    </div>
+                </div>
+            </div>
+
+            @if (_isLoading)
+            {
+                <div class="alert alert-info">Lade aktuelles TV-Programm...</div>
+            }
+            else if (!string.IsNullOrEmpty(_errorMessage))
+            {
+                <div class="alert alert-danger">@_errorMessage</div>
+            }
+            else if (SelectedChannel is null)
+            {
+                <div class="alert alert-warning">Für das ausgewählte Datum wurden keine Sendungen gefunden.</div>
+            }
+            else
+            {
+                <div class="tv-table-wrapper rounded">
+                    <table class="table mb-0 tv-table">
+                        <thead>
+                            <tr>
+                                <th class="tv-sticky-th text-center">
+                                    <div class="d-inline-flex align-items-center gap-2">
+                                        @if (!string.IsNullOrWhiteSpace(SelectedChannel.IconUrl))
+                                        {
+                                            <img src="@SelectedChannel.IconUrl" alt="@SelectedChannel.DisplayName" class="tv-channel-logo" />
+                                        }
+                                        <span>@SelectedChannel.DisplayName</span>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (TvProgramVm item in SelectedChannel.Programs)
+                            {
+                                var isNowPlaying = item.Start <= DateTime.Now && item.Stop > DateTime.Now;
+                                <tr>
+                                    <td class="tv-cell align-top  @(isNowPlaying ? "bg-surface-secondary" : "")">
+                                        <div class="rounded p-2">
+                                            <div class="d-flex align-items-center border-bottom my-2 py-1">
+                                                <span class="fw-semibold flex-fill">@item.Title</span>
+                                                <span class="small text-muted mx-2">@item.Start.ToString("HH:mm") Uhr</span>
+                                                <span class="small text-muted mx-2">@item.DurationMinutes Min.</span>
+
+                                                <div class="btn-action pointer mx-2"
+                                                     @onclick="@(async e => { await CreateAppointment(item); })">
+                                                    <i class="bi bi-plus"></i>
+                                                </div>
+                                            </div>
+
+                                            <div class="d-flex gap-2 align-items-start">
+                                                @if (!string.IsNullOrWhiteSpace(item.IconUrl))
+                                                {
+                                                    <img src="@item.IconUrl" alt="@item.Title" class="tv-program-img rounded flex-shrink-0" loading="lazy" />
+                                                }
+                                                @if (!string.IsNullOrWhiteSpace(item.Description))
+                                                {
+                                                    <div class="small text-secondary tv-desc">
+                                                        @((MarkupString)item.Description)
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </Content>
+</Canvas>
+
+@code {
+    [Parameter]
+    public string FeedUrl { get; set; } = "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz";
+
+    [Parameter]
+    public HashSet<string> AllowedChannelIds { get; set; } = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "HGTV.de",
+        "SIXX.de",
+        "TELE.5.de",
+        "WELT.de",
+        "n-tv.de",
+        "Comedy.Central.de",
+        "ProSieben.MAXX.de",
+        "RTLZWEI.de",
+        "kabel.eins.de",
+        "TLC.de",
+        "VOX.de",
+        "DMAX.de",
+        "NITRO.de",
+        "RTL.de",
+        "SAT.1.de",
+        "ProSieben.de",
+        "SUPER.RTL.de",
+        "kabel.eins.Doku.de",
+        "Das.Erste.de",
+        "ZDF.de",
+        "ARTE.de",
+        "3sat.de",
+        "SAT.1.GOLD.de",
+        "RTLup.de",
+        "VOXup.de",
+        "Disney.Channel.de",
+        "DF1.de",
+        "DELUXE.MUSIC.de",
+        "ZDFneo.de",
+        "ONE.de",
+        "PHOENIX.de",
+        "SPORT1.de",
+        "KiKA.de",
+        "GEO.Television.de",
+        "Discovery.Channel.de",
+        "Animal.Planet.de",
+        "National.Geographic.de",
+        "Nat.Geo.WILD.de",
+        "History.de",
+        "Biography.Channel.de",
+        "SPIEGEL.Geschichte.de",
+        "MTV.de",
+        "NICK.de",
+        "Toggo.plus.de",
+        "Super.RTL.plus.de",
+        "RTL.Living.de",
+        "RTL.Crime.de",
+        "RTL.Passion.de",
+        "13th.Street.de",
+        "SYFY.de",
+        "AXN.de",
+        "DAZN.1.de",
+        "DAZN.2.de",
+        "EuroSport.1.de",
+        "EuroSport.2.de",
+        "Motorvision.TV.de",
+        "Tagesschau24.de",
+        "ARD.alpha.de",
+        "BR.Fernsehen.de",
+        "NDR.Fernsehen.de",
+        "WDR.Fernsehen.de",
+        "SWR.Fernsehen.de",
+        "MDR.Fernsehen.de",
+        "hr.fernsehen.de",
+        "rbb.Fernsehen.de"
+    };
+
+    private bool _isLoading = true;
+    private string? _errorMessage;
+    private string? _selectedChannelId;
+    private DateTime _selectedDate = DateTime.Today;
+    private List<TvChannelVm> _channels = new();
+    private IJSObjectReference? _module;
+
+    private TvChannelVm? SelectedChannel =>
+        _channels.FirstOrDefault(c => string.Equals(c.Id, _selectedChannelId, StringComparison.OrdinalIgnoreCase))
+        ?? _channels.FirstOrDefault();
+
+    protected override async Task OnInitializedAsync()
+    {
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadTvGuideAsync();
+            await InvokeAsync(this.StateHasChanged);
+        }
+    }
+
+    private async Task PreviousDayAsync()
+    {
+        _selectedDate = _selectedDate.AddDays(-1);
+        await LoadTvGuideAsync();
+    }
+
+    private async Task NextDayAsync()
+    {
+        _selectedDate = _selectedDate.AddDays(1);
+        await LoadTvGuideAsync();
+    }
+
+    private async Task LoadTvGuideAsync()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+        _channels.Clear();
+
+        try
+        {
+            using var response = await Http.GetAsync(FeedUrl, HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+
+            await using var rawStream = await response.Content.ReadAsStreamAsync();
+            XDocument doc;
+
+            if (FeedUrl.EndsWith(".gz", StringComparison.OrdinalIgnoreCase))
+            {
+                await using var gzipStream = new GZipStream(rawStream, CompressionMode.Decompress);
+                doc = await XDocument.LoadAsync(gzipStream, LoadOptions.None, CancellationToken.None);
+            }
+            else
+            {
+                doc = await XDocument.LoadAsync(rawStream, LoadOptions.None, CancellationToken.None);
+            }
+
+            var root = doc.Root;
+            if (root is null)
+            {
+                _errorMessage = "Die XML-Datei ist leer oder ungültig.";
+                return;
+            }
+
+            var channelDict = root.Elements("channel")
+                .Select(c => new
+                {
+                    Id = (string?)c.Attribute("id") ?? string.Empty,
+                    Name = (string?)c.Element("display-name") ?? string.Empty,
+                    IconUrl = NormalizeIconUrl((string?)c.Element("icon")?.Attribute("src"))
+                })
+                .Where(c => !string.IsNullOrEmpty(c.Id) &&
+                            (AllowedChannelIds.Count == 0 || AllowedChannelIds.Contains(c.Id)))
+                .ToDictionary(c => c.Id, c => new TvChannelVm
+                {
+                    Id = c.Id,
+                    DisplayName = string.IsNullOrWhiteSpace(c.Name) ? c.Id : c.Name,
+                    IconUrl = c.IconUrl
+                }, StringComparer.OrdinalIgnoreCase);
+
+            var dayStart = _selectedDate.Date;
+            var dayEnd = dayStart.AddDays(1);
+
+            foreach (var p in root.Elements("programme"))
+            {
+                var channelId = (string?)p.Attribute("channel");
+                if (channelId is null || !channelDict.TryGetValue(channelId, out var channel))
+                    continue;
+
+                var start = ParseXmlTvDate((string?)p.Attribute("start"));
+                var stop = ParseXmlTvDate((string?)p.Attribute("stop"));
+
+                if (start is null || stop is null)
+                    continue;
+
+                if (start.Value >= dayStart && start.Value < dayEnd)
+                {
+                    channel.Programs.Add(new TvProgramVm
+                    {
+                        Start = start.Value,
+                        Stop = stop.Value,
+                        Title = (string?)p.Element("title") ?? "Ohne Titel",
+                        Description = (string?)p.Element("desc") ?? string.Empty,
+                        IconUrl = NormalizeIconUrl((string?)p.Element("icon")?.Attribute("src"))
+                    });
+                }
+            }
+
+            _channels = channelDict.Values
+                .Where(c => c.Programs.Any())
+                .Select(c =>
+                {
+                    c.Programs = c.Programs.OrderBy(p => p.Start).ToList();
+                    return c;
+                })
+                .ToList();
+
+            if (_channels.Any() &&
+                (string.IsNullOrWhiteSpace(_selectedChannelId) ||
+                 !_channels.Any(c => string.Equals(c.Id, _selectedChannelId, StringComparison.OrdinalIgnoreCase))))
+            {
+                _selectedChannelId = _channels[0].Id;
+            }
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Fehler beim Laden der TV-Daten: {ex.Message}";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task CreateAppointment(TvProgramVm item)
+    {
+        IQueryParameter qp = QueryParameter.Default(item.Title);
+        qp.GUID = Guid.NewGuid();
+        qp.MasterGUID = sql.MasterGUID;
+        qp.ItemType = "Appointment";
+
+        IQueryResult result = await sql.Create(qp);
+
+        result = await sql.GetItem(qp);
+
+        IDTO appointment = result.Items.FirstOrDefault();
+        if (appointment != null)
+        {
+            appointment.Metadata.CreatedBy = sec.User.GUID;
+            appointment.Metadata.Creator = sec.User.Title;
+            appointment.Metadata.EditedBy = sec.User.GUID;
+            appointment.Metadata.Editor = sec.User.Title;
+
+            appointment["Date"] = item.Start.ToDateField();
+            appointment["Start"] = item.Start.ToTimeField();
+            appointment["Ende"] = item.Stop.ToTimeField();
+
+            appointment.SetContent(item.Description, base.appService);
+
+            await sql.Update(appointment);
+
+            msg.Publish("Info", BusAction.Info, "Termin erzeugt");
+        }
+    }
+
+    private static string? NormalizeIconUrl(string? rawUrl)
+    {
+        if (string.IsNullOrWhiteSpace(rawUrl))
+            return null;
+
+        var trimmed = rawUrl.Trim();
+        if (Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            return uri.ToString();
+        }
+
+        return null;
+    }
+
+    private static DateTime? ParseXmlTvDate(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+            return null;
+
+        var formats = new[]
+        {
+            "yyyyMMddHHmmss zzz",
+            "yyyyMMddHHmmss zzzz",
+            "yyyyMMddHHmmss"
+        };
+
+        var normalized = raw.Trim();
+        if (normalized.Length == 20 && (normalized[15] == '+' || normalized[15] == '-'))
+        {
+            normalized = normalized.Insert(18, ":");
+        }
+
+        if (DateTimeOffset.TryParseExact(normalized, formats, CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal, out var dto))
+        {
+            return dto.ToLocalTime().DateTime;
+        }
+
+        return null;
+    }
+
+    private sealed class TvChannelVm
+    {
+        public string Id { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
+        public string? IconUrl { get; set; }
+        public List<TvProgramVm> Programs { get; set; } = new();
+    }
+
+    private sealed class TvProgramVm
+    {
+        public DateTime Start { get; set; }
+        public DateTime Stop { get; set; }
+        public int DurationMinutes => Math.Max(0, (int)(Stop - Start).TotalMinutes);
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string? IconUrl { get; set; }
+    }
+}

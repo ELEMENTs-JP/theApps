@@ -18,7 +18,7 @@
 
     @if (string.IsNullOrEmpty(_summary))
     {
-        <div class="btn w-100" @onclick="LoadSummaryAsync">
+        <div class="btn btn-action w-100 mt-2" @onclick="LoadSummaryAsync">
             Zusammenfassung erstellen
         </div>
     }
@@ -45,6 +45,10 @@
             <div class="mt-2">
                 @((MarkupString)Markdown.ToHtml(_summary ?? string.Empty))
             </div>
+
+                <div class="btn btn-action w-100 mt-2" @onclick="@( async e => { await CreateNews(); })">
+                    Nachricht speichern...
+                </div>
         }
     </div>
 }
@@ -101,7 +105,7 @@
         await base.OnAfterRenderAsync(firstRender);
         if (firstRender)
         {
-     
+
         }
     }
 
@@ -198,6 +202,47 @@
         }
 
         return StripIntroLine(rawText);
+    }
+
+    private async Task CreateNews()
+    {
+        string title = this.NewsItem.Title;
+        string teaser = this.NewsItem.Description;
+        string content = this._summary;
+
+        string link = this.NewsItem.Link;
+        DateTime date = this.NewsItem.PublishDate;
+        string imgUrl = this.NewsItem.ImageUrl;
+
+        IQueryParameter qp = QueryParameter.Default(title);
+        qp.GUID = Guid.NewGuid();
+        qp.MasterGUID = sql.MasterGUID;
+        qp.ItemType = "News";
+
+        IQueryResult result = await sql.Create(qp);
+
+        result = await sql.GetItem(qp);
+
+        IDTO news = result.Items.FirstOrDefault();
+        if (news != null)
+        {
+            news.Metadata.CreatedBy = sec.User.GUID;
+            news.Metadata.Creator = sec.User.Title;
+            news.Metadata.EditedBy = sec.User.GUID;
+            news.Metadata.Editor = sec.User.Title;
+
+            news["Teaser"] = teaser;
+            news["Inhalt"] = content;
+            news.SetContent(content, base.appService);
+
+            news["Date"] = date.ToDateField();
+            news["Link"] = link;
+            news["ImageUrl"] = imgUrl;
+
+            await sql.Update(news);
+
+            msg.Publish("Info", BusAction.Info, "Nachricht erzeugt");
+        }
     }
 
     private static string StripIntroLine(string text)

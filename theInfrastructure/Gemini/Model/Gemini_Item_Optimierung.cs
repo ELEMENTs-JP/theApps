@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace theInfrastructure;
 
-public sealed record Gem_BM_Optimize_Request(
+public sealed record Gem_Item_Optimize_Request(
     string Title,
     string BusinessModelText,
     string Instructions,
@@ -19,8 +19,8 @@ public sealed record Gem_BM_Optimize_Request(
 
 
 
-public sealed class Gem_BM_Optimize_Profile
-    : IGeminiModelProfile<Gem_BM_Optimize_Request, List<Gem_General_Result_Item>>
+public sealed class Gem_Item_Optimize_Profile
+    : IGeminiModelProfile<Gem_Item_Optimize_Request, List<Gem_General_Result_Item>>
 {
     private static readonly JsonSerializerOptions ReadOpts = new()
     {
@@ -59,7 +59,7 @@ public sealed class Gem_BM_Optimize_Profile
         required = new[] { "optimizations" }
     };
 
-    public string BuildPrompt(Gem_BM_Optimize_Request input)
+    public string BuildPrompt(Gem_Item_Optimize_Request input)
     {
         int count = Math.Clamp(input.AlternativesCount, 1, 30);
         int words = Math.Clamp(input.WordsPerAlternative, 20, 500);
@@ -69,17 +69,17 @@ public sealed class Gem_BM_Optimize_Profile
         if (!string.IsNullOrWhiteSpace(input.Role))
             sb.AppendLine($"Rolle: {input.Role.Trim()}");
 
-        sb.AppendLine("Aufgabe: Optimiere das bestehende Geschäftsmodell und liefere konkrete, umsetzbare, vergleichbare Optimierungsvarianten auf Deutsch. Verwende hierbei das mitgelieferten Geschäftsmodell.");
-        sb.AppendLine($"Anzahl der Alternativen: genau {count}.");
-        sb.AppendLine($"Umfang je Alternative: ca. {words} Wörter.");
-        sb.AppendLine("Vergib für jeden Eintrag eine fortlaufende Nummer (nr ab 1), einen prägnanten Titel (titel), eine passende Kategorie (kategorie, z. B. Monetarisierung, Zielgruppe, Kanäle, Kostenstruktur, Wertversprechen) und eine Beschreibung (description).");
+        sb.AppendLine($"Aufgabe: Erstelle alternative Sachverhalte. Analysiere den gegenwärtigen Sachverhalt, extrahiere wesentliche Sachverhalte, füge weitere wesentliche Sachverhalte hinzu, stimme die Sachverhalte aufeinander ab, prüfe insgesamt auf Stimmigkeit und formuliere den Sachverhalt kompakt neu. ");
+        sb.AppendLine($"Anzahl der Alternativen: genau {count}. ");
+        sb.AppendLine($"Umfang je Alternative: ca. {words} Wörter. ");
+        sb.AppendLine("Vergib für jeden Eintrag eine fortlaufende Nummer (nr ab 1), einen prägnanten Titel (titel), eine passende Kategorie (kategorie, z. B. Monetarisierung, Zielgruppe, Kanäle, Kostenstruktur, Wertversprechen) und eine Beschreibung (description). ");
         sb.AppendLine();
 
         if (!string.IsNullOrWhiteSpace(input.Title))
             sb.AppendLine($"Titel: {input.Title.Trim()}");
 
         if (!string.IsNullOrWhiteSpace(input.BusinessModelText))
-            sb.AppendLine($"Aktuelles Geschäftsmodell: {input.BusinessModelText.Trim()}");
+            sb.AppendLine($"Aktueller Sachverhalt: {input.BusinessModelText.Trim()}");
 
         if (!string.IsNullOrWhiteSpace(input.Instructions))
             sb.AppendLine($"Anweisungen: {input.Instructions.Trim()}");

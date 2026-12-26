@@ -1,0 +1,48 @@
+﻿@if (!string.IsNullOrWhiteSpace(Url))
+{
+    <img src="@Url"
+         alt="@Alt"
+         loading="@Loading"
+         class="@CssClass"
+         style="@BuildStyle()" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Url { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Alt { get; set; } = string.Empty;
+
+    /// <summary>z. B. "600px", "80vw", "100%"</summary>
+    [Parameter]
+    public string? MaxWidth { get; set; } = "100%; ";
+
+    /// <summary>z. B. "400px", "70vh"</summary>
+    [Parameter]
+    public string? MaxHeight { get; set; } = "230px; ";
+
+    [Parameter]
+    public string Loading { get; set; } = "lazy";
+
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    private string BuildStyle()
+    {
+        var styles = new List<string>
+        {
+            "width: auto",
+            "height: auto",
+            "object-fit: contain"
+        };
+
+        if (!string.IsNullOrWhiteSpace(MaxWidth))
+            styles.Add($"max-width: {MaxWidth}");
+
+        if (!string.IsNullOrWhiteSpace(MaxHeight))
+            styles.Add($"max-height: {MaxHeight}");
+
+        return string.Join("; ", styles) + ";";
+    }
+}

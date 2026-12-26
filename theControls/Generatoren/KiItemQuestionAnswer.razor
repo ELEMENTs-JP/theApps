@@ -87,17 +87,6 @@
             <div class="alert alert-danger py-2" role="alert">@ErrorMessage</div>
         }
 
-        @if (IdentifiedCategories.Count > 0)
-        {
-            <div class="mb-2 small text-muted">
-                <strong class="me-1">Perspektiven:</strong>
-                @foreach (var cat in IdentifiedCategories)
-                {
-                    <span class="badge bg-secondary-subtle text-dark me-1">@cat</span>
-                }
-            </div>
-        }
-
         @if (Elemente.Count > 0)
         {
             <div class="d-flex align-items-center gap-1 pb-2 my-2 border-bottom">
@@ -108,7 +97,7 @@
                 </button>
 
                 <div class="border-start mx-2"></div>
-                <DropDown ValueChanged="@(e => { SelectedCategory = e; })" Label="Filter"
+                <DropDown ValueChanged="@(e => { SelectedCategory = e; })" Label="Perspektiven"
                           Items="@(Elemente.Select(x => x.Kategorie).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToIDTO())" />
 
                 <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" @onclick="CreateAll">

@@ -290,7 +290,9 @@ namespace theInfrastructure
         Password,
         Email,
         Url,
-        
+        ImageByUrl,
+
+
         DateTime,
         Date,
         Time,

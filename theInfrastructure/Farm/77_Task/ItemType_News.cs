@@ -23,8 +23,62 @@ namespace theInfrastructure
             // Fields 
             List<IField> Fields = new List<IField>();
 
-            Fields.Add(new Field() { Title = "Beschreibung", Typ = FieldTyp.HR });
-            Fields.Add(new Field() { Title = "Information", Typ = FieldTyp.TextArea, Column = "Information", CSS = " col-12 col-md-6 col-lg-12 ", OnDevice = DeviceDisplay.Desktop });
+            Fields.Add(new Field()
+            {
+                Title = "Teaser",
+                Typ = FieldTyp.Markdown,
+                Column = "Teaser",
+                CSS = " col-12 col-md-6 col-lg-6 ",
+                OnDevice = DeviceDisplay.Desktop,
+                OnDisplay = new() { Add = true, Edit = true, Related = false, Table = false }
+            });
+            Fields.Add(new Field()
+            {
+                Title = "Image",
+                Typ = FieldTyp.ImageByUrl,
+                Column = "ImageUrl",
+                CSS = " col-12 col-md-3 col-lg-3 ",
+                OnDevice = DeviceDisplay.Desktop,
+                OnDisplay = new() { Add = true, Edit = true, Related = false, Table = false }
+            });
+            Fields.Add(new Field()
+            {
+                Title = "Datum",
+                Typ = FieldTyp.Date,
+                Column = "Date",
+                CSS = " col-12 col-md-3 col-lg-3 ",
+                OnDevice = DeviceDisplay.Desktop,
+                OnDisplay = new() { Add = true, Edit = true, Related = false, Table = true }
+            });
+       
+
+
+
+
+            Fields.Add(new Field() { Title = "Zusammenfassung", Typ = FieldTyp.HR });
+            Fields.Add(new Field() 
+            { 
+                Title = "Nachricht", 
+                Typ = FieldTyp.Markdown, 
+                Column = "Inhalt", 
+                IsDescription = true,
+                CSS = " col-12 col-md-12 col-lg-12 ", 
+                OnDevice = DeviceDisplay.Desktop ,
+                OnDisplay = new() { Add = true, Edit = true, Related = false, Table = false }
+            });
+
+            Fields.Add(new Field() { Title = "Quelle und Verweise", Typ = FieldTyp.HR });
+            Fields.Add(new Field()
+            {
+                Title = "Quelle",
+                Typ = FieldTyp.Url,
+                Column = "Link",
+                CSS = " col-12 col-md-6 col-lg-6 ",
+                OnDevice = DeviceDisplay.Desktop,
+                OnDisplay = new() { Add = true, Edit = true, Related = false, Table = false }
+            });
+         
+          
 
             return Fields;
         }

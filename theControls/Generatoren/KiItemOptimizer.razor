@@ -4,7 +4,7 @@
 @inherits BaseCtl
 @inject GeminiApiService GeminiService
 
-<Canvas Title="Geschäftsmodell optimieren">
+<Canvas Title="optimieren">
     <Button>
         <span>optimieren<i class="bi bi-stars ps-2"></i></span>
     </Button>
@@ -13,7 +13,7 @@
         <label class="label p-2">Geschäftsmodell</label>
         <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
             <div class="p-1 fw-bold">@Item.Title</div>
-            <div class="p-1 text-muted">@GeschaeftsmodellText</div>
+            <div class="p-1 text-muted">@Text</div>
         </div>
 
         <TextBox Label="Anweisungen" Value="@Input"
@@ -96,7 +96,7 @@
                 </div>
 
                 <div class="border-start mx-2"></div>
-                <DropDown ValueChanged="@(e => { SelectedCategory = e; })" Label="Filter"
+                <DropDown ValueChanged="@(e => { SelectedCategory = e; })" Label="Perspektiven"
                           Items="@(Elemente.Select(x => x.Kategorie).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToIDTO())" />
 
 
@@ -146,7 +146,7 @@
     public EventCallback<Gem_General_Result_Item> OnItemClick { get; set; }
 
     private string ApiKey { get; set; } = string.Empty;
-    private string GeschaeftsmodellText { get; set; } = string.Empty;
+    private string Text { get; set; } = string.Empty;
     private string SelectedCategory { get; set; } = string.Empty;
 
     private string Input { get; set; } = "";
@@ -186,7 +186,7 @@
         if (Item is null)
             return Task.CompletedTask;
 
-        GeschaeftsmodellText = Item["Value"].ToSecureString();
+        Text = Item["Value"].ToSecureString();
 
         inScope = ParseScopeList("In-Scope");
         outofScope = ParseScopeList("Out-of-Scope");
@@ -223,9 +223,9 @@
             int alternativesCount = int.TryParse(AnzahlDerAlternativenVorschlaege, out var n) && n > 0 ? n : 5;
             int wordsPerAlternative = int.TryParse(AnzahlDerWoerterJeVorschlag, out var w) && w > 0 ? w : 80;
 
-            var payload = new Gem_BM_Optimize_Request(
+            var payload = new Gem_Item_Optimize_Request(
                 Title: Item.Title ?? string.Empty,
-                BusinessModelText: GeschaeftsmodellText,
+                BusinessModelText: Text,
                 Instructions: Input,
                 Role: Rolle,
                 Context: Kontext,
@@ -236,7 +236,7 @@
                 OutOfScope: outofScope.Select(x => x.Text!).ToList()
             );
 
-            var profile = new Gem_BM_Optimize_Profile();
+            var profile = new Gem_Item_Optimize_Profile();
 
             Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
         }

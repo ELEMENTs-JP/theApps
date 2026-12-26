@@ -1,0 +1,42 @@
+﻿.tv-table-wrapper {
+    max-height: 75vh;
+    overflow: auto;
+    position: relative;
+}
+
+.tv-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+.tv-sticky-th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    white-space: nowrap;
+}
+
+.tv-cell {
+    padding: 0.4rem;
+
+}
+
+.tv-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.tv-channel-logo {
+    height: 24px;
+    width: auto;
+    object-fit: contain;
+}
+
+.tv-program-img {
+    width: 120px;
+    height: 68px;
+    object-fit: cover;
+}

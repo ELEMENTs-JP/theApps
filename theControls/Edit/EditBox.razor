@@ -28,7 +28,7 @@
 
             </TextArea>
         }
-        else if(Field.Typ == FieldTyp.Markdown)
+        else if (Field.Typ == FieldTyp.Markdown)
         {
             <MarkdownEditor @key="@( "MarkdownEditor-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)"
                             Label="@Title" Description="@Description" Value="@Value"
@@ -184,7 +184,7 @@
                     }
                     else if (Field.Typ == FieldTyp.Approval)
                     {
-                        <ApprovalBox Item="@entry" />    
+                        <ApprovalBox Item="@entry" />
                     }
                     else
                     {
@@ -198,26 +198,26 @@
                 </ItemTemplate>
             </DropDown>
         }
-        else if(Field.Typ == FieldTyp.ListBox || Field.Typ == FieldTyp.CheckListBox)
+        else if (Field.Typ == FieldTyp.ListBox || Field.Typ == FieldTyp.CheckListBox)
         {
-            <ListBox @key="@( "CheckListBox-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)" 
-                        Label="@Title" Typ="@Field.Typ" LabelCSS="@Field.LabelCSS" Orientation="@Field.Orientation"
+            <ListBox @key="@( "CheckListBox-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)"
+                     Label="@Title" Typ="@Field.Typ" LabelCSS="@Field.LabelCSS" Orientation="@Field.Orientation"
                      Value="@Value" ValueChanged="@( async e => { onValueChanged(e); await Change(); await Save(); })" />
         }
         else if (Field.Typ == FieldTyp.ContentBox)
         {
             <EditorBox @key="@( "ContentBox-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)"
-                     Label="@Title" LabelCSS="@Field.LabelCSS"
-                     Value="@Value" ValueChanged="@( async e => { onValueChanged(e); await Change(); await Save(); })" />
+                       Label="@Title" LabelCSS="@Field.LabelCSS"
+                       Value="@Value" ValueChanged="@( async e => { onValueChanged(e); await Change(); await Save(); })" />
         }
-        else if(Field.Typ == FieldTyp.KeyResult)
+        else if (Field.Typ == FieldTyp.KeyResult)
         {
             <OkrMeasurement @key="@( "OkrMeasmBox-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)" Context="@Context"
                             ValueChanged="@( async e => { await Change(); await Save(); })" />
         }
         else if (Field.Typ == FieldTyp.Gewichtung)
         {
-            <ButtonSelectionBox @key="@( "WeightBox-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)" 
+            <ButtonSelectionBox @key="@( "WeightBox-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)"
                                 Label="@Title" Items="@Items" DisplayItemCount="5" Description="@Description"
                                 Value="@Value" ItemChanged="@( async e => { onValueChanged(e.Title); await Change(); await Save(); })" />
         }
@@ -255,6 +255,49 @@
                        Label="@Title" Description="@Description" Value="@Value" Format="@Field.Formatierung"
                        Extension="@Field.Extension" TextTruncate="@TextTruncate"
                        IsEditable="@IsEditable" />
+        }
+        else if (Field.Typ == FieldTyp.ImageByUrl)
+        {
+            <UrlImageBox @key="@( "TextBox-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)"
+                        Url="@Value" CssClass="rounded-2 mb-2 overflow-hidden" />
+
+            <TextBox @key="@( "TextBox-" + Context.ID + "-" + Field.Title + "-" + Context.Item.GUID)"
+                     Label="@( ((!string.IsNullOrEmpty(Value)) ? string.Empty : Title ) )" Description="@Description" Value="@Value" ShowLabel="@ShowLabel"
+                     LabelCSS="@Field.LabelCSS"
+                     ValueChanged="@(async e =>{ onValueChanged(e); await Change(); })"
+                     OnEnter="@(async e =>{ await Save(); })"
+                     Type="@FieldTyp.Url"
+                     Placeholder="@Field.Placeholder"
+                     CssClass="@CssClass"
+                     Min="@Min" Max="@Max" Step="@Step"
+                     Extension="@Field.Extension"
+                     IsEditable="@IsEditable">
+                <Inlay>
+                    @if (Field.Typ == FieldTyp.Search)
+                    {
+                        <SymbolIcon Symbol="@Icon.Search" />
+                    }
+                    @if (Field.Typ == FieldTyp.Url)
+                    {
+                        @if (ValidateHttpsUrl())
+                        {
+                            <SymbolIcon Symbol="@Icon.Link" CSS="hover pointer rounded-2 p-1"
+                                        OnClick="@( async e => {  await NavigateExt(); } )" />
+                        }
+                    }
+
+                </Inlay>
+                <Overlay>
+                    @if (Field.Typ != FieldTyp.Search)
+                    {
+                        <div class="hover pointer rounded-2 p-1" @onclick="Save">
+                            <SymbolIcon Symbol="@Icon.Check" />
+                        </div>
+                    }
+
+                </Overlay>
+            </TextBox>
+        
         }
         else
         {
@@ -389,17 +432,17 @@
         Value = onValueBinding();
     }
 
-    // Methods 
+    // Methods
     public async Task Init()
     {
         if (Context == null || Context.ItemType == null)
             return;
 
-        // Permissions 
+        // Permissions
         hasUpdatePermission = await sec.HasItemTypePermission(Context.ItemType, SecurityFunction.Update);
         this.IsEditable = hasUpdatePermission;
 
-        // LOad Items 
+        // LOad Items
         this.Items = await Helper.InitDropDown(Field, sql, appService);
 
         if (this.Field.Typ == FieldTyp.Gewichtung)
@@ -507,7 +550,7 @@
         return Context.Item;
     }
 
-    // Selection 
+    // Selection
     private async Task SelectAssign(IDTO dto)
     {
         // Assign
@@ -516,14 +559,14 @@
 
         msg.Publish("Assign", BusAction.Refresh);
 
-        // Load Relations 
+        // Load Relations
         List<IDTO> items = await Context.Item.GetRelatedItems(sql, Field.ItemType, Field.Association);
         string json = items.Select(se => se.Title).ToList().ToJson();
 
-        // Set Value 
+        // Set Value
         onValueChanged(json);
 
-        // Save 
+        // Save
         await Save();
     }
     private async Task SelectRemove(IDTO dto)
@@ -534,7 +577,7 @@
 
         msg.Publish("Remove", BusAction.Refresh);
 
-        // Load Relations 
+        // Load Relations
         List<IDTO> items = await Context.Item.GetRelatedItems(sql, Field.ItemType, Field.Association);
         string json = items.Select(se => se.Title).ToList().ToJson();
 
@@ -545,7 +588,7 @@
         await Save();
     }
     
-    // Helper 
+    // Helper
     private async Task NavigateExt()
     {
         if (this.Field.Typ == FieldTyp.Url)
@@ -583,8 +626,10 @@
     {
         try
         {
-            if(Context == null) return string.Empty;
-            if(Context.Item == null) return string.Empty;
+            if (Context == null)
+                return string.Empty;
+            if (Context.Item == null)
+                return string.Empty;
 
 
 

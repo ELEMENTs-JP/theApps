@@ -119,6 +119,7 @@ namespace theInfrastructure
                     Typ = FieldTyp.TextArea, 
                     Column = "Description", CSS = " col-12 col-md-12 col-lg-12 ", 
                     OnDevice = DeviceDisplay.Desktop,
+                    IsDescription = true,
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
             }
@@ -258,7 +259,10 @@ namespace theInfrastructure
                 { 
                     Title = "Agenda", Typ = FieldTyp.TextArea, 
                     Column = "Agenda", CSS = " col-12 col-md-6 col-lg-6 ", 
-                    OnDisplay = new FieldDisplay(true, true, false, false) });
+                    OnDisplay = new FieldDisplay(true, true, false, false),
+                    IsDescription = true,
+                });
+
 
 
                 Fields.Add(new Field()
