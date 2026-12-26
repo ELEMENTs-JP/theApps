@@ -240,26 +240,12 @@
                 Aufgabe: this.ItemType.KiConfiguration.ListConfig.Aufgabe
             );
 
-            string effectiveModelId = string.IsNullOrWhiteSpace(ModelId) ? "gemini-3.5-flash-lite" : ModelId;
+            IGeminiModelProfile<Gem_List_Entries_Generation_Request, List<Gem_General_Result_Item>> profile =
+      string.Equals(this.ItemType?.Name, "Customer", StringComparison.OrdinalIgnoreCase)
+          ? new Gem_CustomerListProfile()
+          : new Gem_BusinessModelListProfile();
 
-            if (string.Equals(this.ItemType?.Name, "Customer", StringComparison.OrdinalIgnoreCase))
-            {
-                var customerProfile = new Gem_CustomerListProfile
-                {
-                    ModelId = effectiveModelId
-                };
-
-                Elemente = await GeminiService.ExecuteAsync(customerProfile, payload, ApiKey);
-            }
-            else
-            {
-                var profile = new Gem_BusinessModelListProfile
-                {
-                    ModelId = effectiveModelId
-                };
-
-                Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
-            }
+            Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
         }
         catch (Exception ex)
         {

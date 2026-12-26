@@ -24,8 +24,12 @@ public sealed class Gem_BusinessModelListProfile
         PropertyNameCaseInsensitive = true
     };
 
-    public string ModelId { get; init; } = "gemini-3.5-flash-lite";
-    public double Temperature => 0.7;
+    public Gem_TransportConfig Transport { get; init; } = new(
+             ApiVersion: Gem_ApiVersion.V1,
+             ModelId: "gemini-3.5-flash-lite",
+             Temperature: 0.2,
+             UseGoogleSearch: false
+         );
 
     public object? ResponseSchema => new
     {

@@ -2,6 +2,8 @@
 @inject ISqlDatabaseService sql
 @inject ISecurityService sec
 @inject IMessagingBusService msg
+@inject IAppService app
+@inject NavigationManager nm
 @implements IAsyncDisposable
 @implements IBoard
 @inherits BaseBoardCtl
@@ -25,13 +27,16 @@
 
                 <DragCanvas Title="Backlog" TitleCSS="h3 text-muted" TItem="IDTO" CanvasId="Default" GroupName="Priorization" Height="320"
                             Items="@( Entries.Where(se => se.Data[ZoneParameter].ToSecureString() == "Default").ToList() )"
-                            OnItemDropped="HandleItemDropped">
+                            OnItemDropped="HandleItemDropped" >
                     <ItemTemplate>
                         <div class="d-flex border rounded p-2 bg-surface" style="width: 180px;">
                             <div class="pe-1">
-                                <SymbolIcon Symbol="Icon.Grib" Color="#fff" />
+                                <SymbolIcon Symbol="Icon.Grib" Color="#ffffff55" />
                             </div>
                             <div class="fw-bold flex-fill" style="font-size: 0.8rem;">@context.Data.Title</div>
+                            <div class="p-05" @onclick="@( e => { nm.NavToItem(app.AppByItemType(context.Data.ItemType).Result.Name, context.Data.ItemType, context.Data.GUID); })">
+                                <i class="bi bi-box-arrow-up-right text-muted  p-05 px-1 hover pointer rounded-1"></i>
+                            </div>
                         </div>
                     </ItemTemplate>
                 </DragCanvas>
@@ -47,9 +52,12 @@
                     <ItemTemplate>
                         <div class="d-flex rounded p-2 bg-surface" style="width: 180px;">
                             <div class="pe-1">
-                                <SymbolIcon Symbol="Icon.Grib" Color="#fff" />
+                                <SymbolIcon Symbol="Icon.Grib" Color="#ffffff55" />
                             </div>
                             <div class="fw-bold flex-fill" style="font-size: 0.8rem;">@context.Data.Title</div>
+                            <div class="p-05" @onclick="@( e => { nm.NavToItem(app.AppByItemType(context.Data.ItemType).Result.Name, context.Data.ItemType, context.Data.GUID); })">
+                                <i class="bi bi-box-arrow-up-right  text-muted p-05 px-1 hover pointer rounded-1"></i>
+                            </div>
                         </div>
                     </ItemTemplate>
                 </DragCanvas>
@@ -75,9 +83,12 @@
                     <ItemTemplate>
                         <div class="d-flex rounded p-2 bg-surface" style="width: 180px;">
                             <div class="pe-1">
-                                <SymbolIcon Symbol="Icon.Grib" Color="#fff" />
+                                <SymbolIcon Symbol="Icon.Grib" Color="#ffffff55" />
                             </div>
                             <div class="fw-bold flex-fill" style="font-size: 0.8rem;">@context.Data.Title</div>
+                            <div class="p-05" @onclick="@( e => { nm.NavToItem(app.AppByItemType(context.Data.ItemType).Result.Name, context.Data.ItemType, context.Data.GUID); })">
+                                <i class="bi bi-box-arrow-up-right text-muted  p-05 px-1 hover pointer rounded-1"></i>
+                            </div>
                         </div>
                     </ItemTemplate>
                 </DragCanvas>
@@ -95,9 +106,12 @@
                     <ItemTemplate>
                         <div class="d-flex rounded p-2 bg-surface" style="width: 180px;">
                             <div class="pe-1">
-                                <SymbolIcon Symbol="Icon.Grib" Color="#fff" />
+                                <SymbolIcon Symbol="Icon.Grib" Color="#ffffff55" />
                             </div>
                             <div class="fw-bold flex-fill" style="font-size: 0.8rem;">@context.Data.Title</div>
+                            <div class="p-05" @onclick="@( e => { nm.NavToItem(app.AppByItemType(context.Data.ItemType).Result.Name, context.Data.ItemType, context.Data.GUID); })">
+                                <i class="bi bi-box-arrow-up-right text-muted p-05 px-1 hover pointer rounded-1"></i>
+                            </div>
                         </div>
                     </ItemTemplate>
                 </DragCanvas>
@@ -115,12 +129,6 @@
             <td class="border-0 p-0 m-0 text-center" style="width:1.5rem;"></td>
         </tr>
     </table>
-
-@*     <div class="p-2" style="height:11rem;">
-
-     
-
-    </div> *@
 
 }
 

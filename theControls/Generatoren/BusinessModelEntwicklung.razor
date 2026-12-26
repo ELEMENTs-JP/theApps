@@ -235,10 +235,7 @@
                 OutOfScope: outofScope.Select(x => x.Text!).ToList()
             );
 
-            var profile = new Gem_BMC_Profile
-            {
-                ModelId = string.IsNullOrWhiteSpace(ModelId) ? "gemini-3.5-flash-lite" : ModelId
-            };
+            var profile = new Gem_BMC_Profile();
 
             Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
         }

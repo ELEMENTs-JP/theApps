@@ -41,8 +41,12 @@ public sealed class Gem_BMC_Profile
         "Revenue Streams"
     ];
 
-    public string ModelId { get; init; } = "gemini-3.5-flash-lite";
-    public double Temperature => 0.5;
+    public Gem_TransportConfig Transport { get; init; } = new(
+             ApiVersion: Gem_ApiVersion.V1,
+             ModelId: "gemini-3.5-flash-lite",
+             Temperature: 0.5,
+             UseGoogleSearch: false
+         );
 
     public object? ResponseSchema => new
     {

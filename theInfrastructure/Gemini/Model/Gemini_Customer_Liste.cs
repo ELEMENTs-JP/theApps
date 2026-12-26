@@ -11,9 +11,12 @@ public sealed class Gem_CustomerListProfile
         PropertyNameCaseInsensitive = true
     };
 
-    public string ModelId { get; init; } = "gemini-2.5-flash";
-    public double Temperature => 0.2;
-    public bool UseGoogleSearch => true;
+    public Gem_TransportConfig Transport { get; init; } = new(
+            ApiVersion: Gem_ApiVersion.V1Beta,
+            ModelId: "gemini-2.5-flash",
+            Temperature: 0.5,
+            UseGoogleSearch: true
+        );
 
     public object? ResponseSchema => null;
 
