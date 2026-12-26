@@ -45,12 +45,6 @@
         }
 
         List<IField> fields = await ItemType.GetFields();
-
-        if (this.ItemType.Name == "Objective")
-        {
-            string OK = "";    
-        }
-
         if (fields == null || !fields.Any())
         {
             isVisible = false;
@@ -64,11 +58,11 @@
             Start = Item[startColumn].ToSecureDateTime();
             StartColumn = startColumn;
         }
-        else if (Item.Metadata != null && Item.Metadata.CreatedAt != DateTime.MinValue)
-        {
-            Start = Item.Metadata.CreatedAt;
-            StartColumn = "Erstellt am";
-        }
+        // else if (Item.Metadata != null && Item.Metadata.CreatedAt != DateTime.MinValue)
+        // {
+        //     Start = Item.Metadata.CreatedAt;
+        //     StartColumn = "Erstellt am";
+        // }
 
         // 2. Enddatum ermitteln (Priorität: "End" -> "DueTo")
         string endColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.EndDate);

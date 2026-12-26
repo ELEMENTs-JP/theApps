@@ -292,6 +292,7 @@
                         Stop = stop.Value,
                         Title = (string?)p.Element("title") ?? "Ohne Titel",
                         Description = (string?)p.Element("desc") ?? string.Empty,
+                        Sender = channel.DisplayName,
                         IconUrl = NormalizeIconUrl((string?)p.Element("icon")?.Attribute("src"))
                     });
                 }
@@ -325,7 +326,8 @@
 
     private async Task CreateAppointment(TvProgramVm item)
     {
-        IQueryParameter qp = QueryParameter.Default(item.Title);
+        string title = item.Title + " - ("+ item.Sender +")";
+        IQueryParameter qp = QueryParameter.Default(title);
         qp.GUID = Guid.NewGuid();
         qp.MasterGUID = sql.MasterGUID;
         qp.ItemType = "Appointment";
@@ -411,6 +413,7 @@
         public int DurationMinutes => Math.Max(0, (int)(Stop - Start).TotalMinutes);
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
+        public string Sender { get; set; } = string.Empty; 
         public string? IconUrl { get; set; }
     }
 }
