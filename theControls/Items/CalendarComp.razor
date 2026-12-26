@@ -59,12 +59,13 @@
 
                 @if (View == "Monat")
                 {
-                    <CalendarMonthComp TItem="IDTO"
-                    Items="@Context.Items"
-                    DateSelector="@(dto => dto[dateColumn].ToSecureString().ToSecureDateTime())"
-                    TitleSelector="@(dto => dto.Title.ToSecureString())"
-                    OnItemClick="@(dto => nm.NavigateTo( $"/{appService.AppByItemType(dto.ItemType).Result.Name}/Item/{dto.ItemType}/{dto.GUID}"))"
-                    OnItemDeleted="@(async dto => await ItemDelete(dto))" />
+                    <CalendarMonthComp TItem="IDTO" Items="@Context.Items" 
+                                       OnDayClick="@( e => { CurrentDate = e; this.View = "Tag"; } )" 
+                                       OnWeekClick="@( e => { CurrentDate = e; this.View = "Woche"; } )"
+                                DateSelector="@(dto => dto[dateColumn].ToSecureString().ToSecureDateTime())"
+                                TitleSelector="@(dto => dto.Title.ToSecureString())"
+                                OnItemClick="@(dto => nm.NavigateTo( $"/{appService.AppByItemType(dto.ItemType).Result.Name}/Item/{dto.ItemType}/{dto.GUID}"))"
+                            OnItemDeleted="@(async dto => await ItemDelete(dto))" />
 
                 }
                 else if (View == "Woche")
