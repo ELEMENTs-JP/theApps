@@ -1,4 +1,5 @@
-﻿@inject IAppService appService
+﻿@using static theCalendar.Calendar.CalendarSingleDayCTL<theInfrastructure.IDTO>
+@inject IAppService appService
 @inject ISqlDatabaseService sql
 @inject ISecurityService sec
 @inject IMessagingBusService msg
@@ -15,8 +16,8 @@
         <Frame Border="true">
             <Header>
                 <Header PreTitle="Calendar" Title="@Title"
-                               SubTitle="@("Typ " + ItemType.Typ.ToSecureString())"
-                               Description="@ItemType.Description" />
+                        SubTitle="@("Typ " + ItemType.Typ.ToSecureString())"
+                        Description="@ItemType.Description" />
             </Header>
             <Controls>
                 <div class="d-flex align-items-center">
@@ -27,14 +28,15 @@
                             OnFilter="@( async e => { await Context.Search(); })" />
 
                  
+                 
                     <ButtonSelectionBox Value="@View" ItemChanged="@(e => { View = e.ID; })"
-                        DisplayItemCount="5" ShowSwitchMessage="false"
+                                        DisplayItemCount="5" ShowSwitchMessage="false"
                                         Items="@(new List<IDTO>() {
-                                            new DTO() { ID = "Monat", Title = "Monat" },
-                                            new DTO() { ID = "Woche", Title = "Woche" },
-                                            new DTO() { ID = "Tag", Title = "Tag" },
-                                            new DTO() { ID = "Planner", Title = "Planner" },
-                                            new DTO() { ID = "Year", Title = "Jahr" }} )" />
+                        new DTO() { ID = "Monat", Title = "Monat" },
+                        new DTO() { ID = "Woche", Title = "Woche" },
+                        new DTO() { ID = "Tag", Title = "Tag" },
+                        new DTO() { ID = "Planner", Title = "Planner" },
+                        new DTO() { ID = "Year", Title = "Jahr" }} )" />
 
                 </div>
             </Controls>
@@ -53,53 +55,66 @@
                     <AddArea ItemType="@ItemType" CSS="me-2"
                              OnItemAdded="@( async e => { await Context.Search(); })" />
 
+                    @if (View == "Woche" || View == "Tag")
+                    {
+                        
+                        <div class="vr mx-3"></div>
+                        <ButtonSelectionBox Value="@this.TimeScale.ToSecureString()"
+                                            ItemChanged="@( async e => { await SetTimeScale(e.ID); })"
+                                            DisplayItemCount="5" ShowSwitchMessage="false"
+                                            Items="@(new List<IDTO>() {
+                    new DTO() { ID = "Hour", Title = "Stunde" },
+                    new DTO() { ID = "Minutes30", Title = "30 min." },
+                    new DTO() { ID = "Minutes15", Title = "15. min" }} )" />
+
+                    }
+
                 }
             </Related>
             <Content>
 
                 @if (View == "Monat")
                 {
-                    <CalendarMonthComp TItem="IDTO" Items="@Context.Items" 
-                                       OnDayClick="@( e => { CurrentDate = e; this.View = "Tag"; } )" 
+                    <CalendarMonthComp TItem="IDTO" Items="@Context.Items"
+                                       OnDayClick="@( e => { CurrentDate = e; this.View = "Tag"; } )"
                                        OnWeekClick="@( e => { CurrentDate = e; this.View = "Woche"; } )"
-                                DateSelector="@(dto => dto[dateColumn].ToSecureString().ToSecureDateTime())"
-                                TitleSelector="@(dto => dto.Title.ToSecureString())"
-                                OnItemClick="@(dto => nm.NavigateTo( $"/{appService.AppByItemType(dto.ItemType).Result.Name}/Item/{dto.ItemType}/{dto.GUID}"))"
-                            OnItemDeleted="@(async dto => await ItemDelete(dto))" />
+                                       DateSelector="@(dto => dto[dateColumn].ToSecureString().ToSecureDateTime())"
+                                       TitleSelector="@(dto => dto.Title.ToSecureString())"
+                                       OnItemClick="@(dto => nm.NavigateTo( $"/{appService.AppByItemType(dto.ItemType).Result.Name}/Item/{dto.ItemType}/{dto.GUID}"))"
+                                       OnItemDeleted="@(async dto => await ItemDelete(dto))" />
 
                 }
                 else if (View == "Woche")
                 {
-                    <CalendarWeekComp TItem="IDTO"
-                    Items="@Context.Items"
-                    ShowWeekend="@showWeekendSetting"
-                    DateSelector="@(item => item[dateColumn].ToSecureDateTime())"
-                    StartSelector="@(item => item["Start"].ToSecureDateTime().TimeOfDay)"
-                    EndSelector="@(item => item["Ende"].ToSecureDateTime().TimeOfDay)"
-                    TitleSelector="@(item => item.Title)"
-                    OnItemClick="@(item => nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID))"
-                    OnCreateAppointment="@CreateRedirect" />
+                    <CalendarWeekComp TItem="IDTO" TimeScale="@TimeScale" Items="@Context.Items"
+                                      ShowWeekend="@showWeekendSetting" SlotHeightPx="50"
+                                      DateSelector="@(item => item[dateColumn].ToSecureDateTime())"
+                                      StartSelector="@(item => item["Start"].ToSecureDateTime().TimeOfDay)"
+                                      EndSelector="@(item => item["Ende"].ToSecureDateTime().TimeOfDay)"
+                                      TitleSelector="@(item => item.Title)"
+                                      OnItemClick="@(item => nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID))"
+                                      OnCreateAppointment="@CreateRedirect" />
                 }
                 else if (View == "Tag")
                 {
-                    <CalendarDayComp TItem="IDTO" 
-                    Items="@Context.Items" CurrentDate="@CurrentDate"
-                    DateSelector="@(item => item[dateColumn].ToSecureDateTime().Date)"
-                    StartSelector="@(item => item["Start"].ToSecureDateTime().TimeOfDay)"
-                    EndSelector="@(item => item["Ende"].ToSecureDateTime().TimeOfDay)"
-                    TitleSelector="@(item => item.Title)"
-                    OnItemClick="@(item => nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name,item.ItemType, item.GUID))"
-                    OnCreateAppointment="@CreateRedirect" />
+                    <CalendarDayComp TItem="IDTO" TimeScale="@TimeScale" SlotHeightPx="50"
+                                     Items="@Context.Items" CurrentDate="@CurrentDate"
+                                     DateSelector="@(item => item[dateColumn].ToSecureDateTime().Date)"
+                                     StartSelector="@(item => item["Start"].ToSecureDateTime().TimeOfDay)"
+                                     EndSelector="@(item => item["Ende"].ToSecureDateTime().TimeOfDay)"
+                                     TitleSelector="@(item => item.Title)"
+                                     OnItemClick="@(item => nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name,item.ItemType, item.GUID))"
+                                     OnCreateAppointment="@CreateRedirect" />
                 }
                 else if (View == "Planner")
                 {
                     <Planner TItem="IDTO" Year="@CurrentDate.Year"
-                    Items="@Context.Items" CSS=""
-                    TitleSelector="@(item => item.Title)"
-                    OnEventClick="@(item => nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID))"
-                    AgendaSelector="@(item => item.Content)"
-                    StartDateSelector="@(item => GetStartDate(item))"
-                    EndDateSelector="@(item => GetEndDate(item))">
+                             Items="@Context.Items" CSS=""
+                             TitleSelector="@(item => item.Title)"
+                             OnEventClick="@(item => nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID))"
+                             AgendaSelector="@(item => item.Content)"
+                             StartDateSelector="@(item => GetStartDate(item))"
+                             EndDateSelector="@(item => GetEndDate(item))">
                         <ItemTemplate Context="item">
                             <div class="bg-secondary text-white rounded p-1 mb-1 text-truncate small">
                                 <strong>@item.Title</strong>
@@ -167,6 +182,12 @@
 
     [Parameter]
     public string View { get; set; } = "Monat";
+
+    [Parameter]
+    public int SlotHeightPx { get; set; } = 60;
+
+    [Parameter]
+    public CalendarTimeScale TimeScale { get; set; } = CalendarTimeScale.Minutes15;
 
     [Parameter]
     public string Date { get; set; } = "";
@@ -299,4 +320,33 @@
         }
 
     }
+
+    private async Task SetTimeScale(string scale)
+    {
+        switch (scale)
+        {
+            case "Hour":
+                {
+                    TimeScale = CalendarTimeScale.Hour;
+                    break;
+                }
+            case "Minutes30":
+                {
+                    TimeScale = CalendarTimeScale.Minutes30;
+                    break;
+                }
+            case "Minutes15":
+                {
+                    TimeScale = CalendarTimeScale.Minutes15;
+                    break;
+                }
+            default:
+                {
+                    TimeScale = CalendarTimeScale.Minutes15;
+                    break;
+                }
+        }
+        
+    }
+
 }
