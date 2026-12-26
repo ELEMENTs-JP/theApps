@@ -32,6 +32,7 @@ namespace theInfrastructure
             ItemTypes.Add(new ItemType_Audio());
             ItemTypes.Add(new ItemType_Image());
             ItemTypes.Add(new ItemType_File());
+            ItemTypes.Add(new ItemType_QA());
             ItemTypes.Add(new ItemType_Link());
             ItemTypes.Add(new ItemType_News());
             ItemTypes.Add(new ItemType_Reminder());

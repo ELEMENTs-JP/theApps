@@ -1,11 +1,12 @@
-﻿@using theControls.BookCreator
+﻿@using System.Diagnostics
+@using theControls.BookCreator
 @inherits BaseCtl
 
 @if (appService.KIConfiguration.IsGeminiActive == true)
 {
     @if (ItemType != null)
     {
-        <div class="d-flex">
+        <div class="p-1">
             @if (Context != null && Context.Item != null)
             {
                 @if (ItemType.Name.ToLower() == "Storyline".ToLower())
@@ -23,15 +24,25 @@
       
                 @if (this.ItemType.KiConfiguration.DeveloperConfig.IsItemDeveloperActive)
                 {
-                    <BusinessModelEntwicklung Item="@Context.Item.ToGemDTO()"
-                                              OnItemClick="@( async e => { await AssignElement(e); })" />
+                    <KiItemEntwicklung ItemType="@this.ItemType" Item="@Context.Item.ToGemDTO()"
+                                       OnItemClick="@( async e => { await AssignElement(e, this.ItemType.KiConfiguration.DeveloperConfig.ToCreateAndAssignItemType); })" />
+                    <div class="small text-muted px-2">Eintrag weiter entwickeln</div>
                 }
               
                 @if (this.ItemType.KiConfiguration.OptimizerConfig.IsItemOptimizerActive)
                 {
-                    <div class="vr"></div>
-                    <BusinessModelOptimizer Item="@Context.Item.ToGemDTO()"
+                    <div class="my-2"></div>
+                    <KiItemOptimizer ItemType="@this.ItemType" Item="@Context.Item.ToGemDTO()"
                                             OnItemClick="@( async e => { await UpdateElement(e); })" />
+                    <div class="small text-muted px-2">Eintrag optimieren</div>
+                }
+
+                @if (this.ItemType.KiConfiguration.QAConfig.IsItemQAActive)
+                {
+                    <div class="my-2"></div>
+                    <KiItemQuestionAnswer ItemType="@this.ItemType" Item="@Context.Item.ToGemDTO()"
+                                          OnItemClick="@( async e => { await AssignElement(e, "QA", AssociationTyp.Default); })" />
+                    <div class="small text-muted px-2">Fragen zum Eintrag beantworten</div>
                 }
             }
        
@@ -57,6 +68,18 @@
     [Parameter]
     public IQueryContext Context { get; set; }
 
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        msg.OnMessage += OnMessageRun;
+    }
+    public async void OnMessageRun(AppMessage message)
+    {
+        if (message.Id == "EditBox" && message.Action == BusAction.Refresh)
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+    }
     private async Task UpdateElement(Gem_General_Result_Item item)
     {
         // Item
@@ -71,16 +94,24 @@
         msg.Publish("Item", BusAction.Refresh);
         msg.Publish("Info", BusAction.Info, $"Eintrag \"{item.Titel}\" aktualisiert");
     }
-    private async Task AssignElement(Gem_General_Result_Item item)
+    private async Task AssignElement(Gem_General_Result_Item item, string ToCreateAndAssignItemType, AssociationTyp association = AssociationTyp.Connection)
     {
-        // Item
+        // Item 
         if (Context.Item is null)
             return;
 
+        // ItemType 
+        if (string.IsNullOrEmpty(ToCreateAndAssignItemType))
+        {
+            Debugger.Break();
+            return;
+        }
+
+        // 
         IQueryParameter c = QueryParameter.Default(item.Titel + " (" + item.Kategorie + ")");
         c.GUID = Guid.NewGuid();
         c.MasterGUID = sql.MasterGUID;
-        c.ItemType = "Element";
+        c.ItemType = ToCreateAndAssignItemType;
 
         IQueryResult result = await sql.Create(c);
         result = await sql.GetItem(c);
@@ -92,7 +123,7 @@
             newItem.SetContent(item.Description, appService);
 
             await sql.Update(newItem);
-            Context.Item.Assign(sql, newItem, AssociationTyp.Connection);
+            Context.Item.Assign(sql, newItem, association);
         }
 
         msg.Publish("Assign", BusAction.Refresh);
@@ -127,5 +158,17 @@
 
     [Parameter]
     public EventCallback OnRefresh { get; set; }
+
+    public async new ValueTask DisposeAsync()
+    {
+        try
+        {
+            msg.OnMessage -= OnMessageRun;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BusinessModelOptimizer : " + ex.Message);
+        }
+    }
 
 }

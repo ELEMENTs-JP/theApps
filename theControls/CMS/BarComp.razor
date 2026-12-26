@@ -19,6 +19,10 @@
                         <SymbolIcon Symbol="@it.Icon" Size="24" />
                     </ToolTip>
                 }
+                else if (it.HtmlIcon != string.Empty)
+                {
+                    @(((MarkupString)it.HtmlIcon))    
+                }
                 else
                 {
                     @it.ToString()

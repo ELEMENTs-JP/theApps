@@ -69,11 +69,6 @@
 
             <ItemMetadataModal Item="@Context.Item" ItemType="@Context.ItemType" />
         </Related>
-        <Menu>
-
-            <GeneralTextGenerator ItemType="@ItemType" Context="@Context" Typ="Item" />
-
-        </Menu>
         <Content>
             <TabEditViews ItemType="@this.ItemType" Context="@Context">
                 <Content>
@@ -95,19 +90,39 @@
                     }
 
                     <div class="row g-0">
-                        <div class="@(this.ItemType.IsPathElement ? "col-12 col-md-9 p-1" : "col-12 p-1")">
+                        <div class="@(ValidatePartialView() ? "col-12 col-md-9 p-1" : "col-12 p-1")">
                             <EditFields Fields="@Fields" Context="@Context" />
                         </div>
 
-                        @if (this.ItemType.IsPathElement)
+                        @if (this.IsPartialView)
                         {
                             <div class="col-12 col-md-3 p-2">
-                                <div class="bg-surface-secondary border rounded p-1">
-                                    <div class="fw-bold p-2 mx-2 border-bottom">
-                                        <i class="bi bi-bar-chart-steps me-1"></i>
-                                        the STRIDEs Path</div>
-                                    <EditFields Fields="@Field.DefaultFields(DefaultFieldTypes.Performance)" Context="@Context" />
-                                </div>
+
+                                @if (this.ItemType.KiConfiguration.DeveloperConfig.IsItemDeveloperActive ||
+                                        this.ItemType.KiConfiguration.OptimizerConfig.IsItemOptimizerActive ||
+                                            this.ItemType.KiConfiguration.QAConfig.IsItemQAActive)
+                                {
+                                    <div class="bg-surface-secondary border rounded p-1 mb-2">
+                                        <div class="fw-bold p-2 mx-1 border-bottom">
+                                            <i class="bi bi-stars me-1"></i>
+                                            KI
+                                        </div>
+                                        
+                                        <GeneralTextGenerator ItemType="@ItemType" Context="@Context" Typ="Item" />
+
+                                    </div>
+                                }
+
+                                @if (this.ItemType.IsPathElement)
+                                {
+                                    <div class="bg-surface-secondary border rounded p-1">
+                                        <div class="fw-bold p-2 mx-2 border-bottom">
+                                            <i class="bi bi-bar-chart-steps me-1"></i>
+                                            the STRIDEs Path
+                                        </div>
+                                        <EditFields Fields="@Field.DefaultFields(DefaultFieldTypes.Performance)" Context="@Context" />
+                                    </div>
+                                }
                             </div>
                         }
                     </div>
@@ -150,6 +165,8 @@
     private List<IDTO> RelatedItems { get; set; } = new();
     bool hasUpdatePermission { get; set; } = true;
 
+    bool IsPartialView { get; set; } = false;
+
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
@@ -176,6 +193,20 @@
     [Parameter]
     public EventCallback<string> ItemDeleted { get; set; }
 
+    private bool ValidatePartialView()
+    {
+        IsPartialView = false;
+
+        if (this.ItemType.IsPathElement ||
+                this.ItemType.KiConfiguration.DeveloperConfig.IsItemDeveloperActive ||
+                    this.ItemType.KiConfiguration.OptimizerConfig.IsItemOptimizerActive ||
+                        this.ItemType.KiConfiguration.QAConfig.IsItemQAActive)
+        {
+            IsPartialView = true;
+        }
+
+        return IsPartialView;
+    }
     private async Task ValidateParents()
     {
         if (ItemType == null)

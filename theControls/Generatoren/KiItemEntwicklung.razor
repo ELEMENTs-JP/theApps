@@ -1,0 +1,289 @@
+﻿@using System.Text.Json
+@using theInfrastructure
+
+@inherits BaseCtl
+@inject GeminiApiService GeminiService
+
+<Canvas Title="@ItemType.KiConfiguration.DeveloperConfig.Title">
+    <Button>
+        <span>entwickeln<i class="bi bi-stars ps-2"></i></span>
+    </Button>
+    <Content>
+            
+        <label class="label p-2">Eintrag weiter entwickeln</label>
+        <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
+            <div class="p-1 fw-bold">@Item.Title</div>
+            <div class="p-1 text-muted">@GeschaeftsmodellText</div>
+        </div>
+
+        <TextBox Label="Anweisungen" Value="@Input"
+                 ValueChanged="@(e => { Input = e; })" />
+
+        <TextArea Label="Kontext" Value="@Kontext"
+                 ValueChanged="@(e => { Kontext = e; })" />
+
+        <div class="row g-0">
+            <div class="col-6 p-1">
+                <TextBox Label="Rolle" Value="@Rolle"
+                         Placeholder="Formuliere eine Rolle mit der Gemini die Aufgabe betrachten soll..."
+                         ValueChanged="@(e => { Rolle = e; })" />
+            </div>
+            <div class="col-6 p-1">
+                <TextBox Label="Stichworte" Value="@Stichworte"
+                         Placeholder="Stichworte"
+                         ValueChanged="@(e => { Stichworte = e; })" />
+            </div>
+       
+        </div>
+
+        <div class="row g-0 p-1 border-top mt-2">
+            <div class="col-6 p-1">
+                <label class="label text-success">In-Scope</label>
+                @foreach (var item in inScope)
+                {
+                    <div class="d-flex align-items-center gap-2 py-1 overflow-hidden">
+                        <span class="text-truncate text-muted">@item.Text</span>
+                    </div>
+                }
+            </div>
+            <div class="col-6 p-1">
+                <label class="label text-danger">Out-of-Scope</label>
+                @foreach (var item in outofScope)
+                {
+                    <div class="d-flex align-items-center gap-2 py-1 overflow-hidden">
+                        <span class="text-truncate text-muted">@item.Text</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="row g-0 p-1 border-top mb-2">
+            <div class="col-6 p-1">
+                <TextBox Label="Anzahl der Alternativen" Type="FieldTyp.Integer"
+                         Value="@AnzahlDerEintraegeJeKategorie"
+                         ValueChanged="@(e => { AnzahlDerEintraegeJeKategorie = e; })" />
+            </div>
+            <div class="col-6 p-1">
+                <TextBox Label="Anzahl der Wörter" Type="FieldTyp.Integer"
+                         Value="@AnzahlDerWoerterJeEintrag"
+                         ValueChanged="@(e => { AnzahlDerWoerterJeEintrag = e; })" />
+            </div>
+        </div>
+
+        @if (IsLoading)
+        {
+            <div class="my-2 mb-4 w-100 alert alert-info py-2">
+                Ich arbeite... oder tue zumindest so...
+            </div>
+        }
+        else
+        {
+            <button type="button" class="btn btn-primary my-2 mb-4 w-100" @onclick="GenerateBusinessModel">
+                Generieren
+            </button>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+        {
+            <div class="alert alert-danger py-2" role="alert">@ErrorMessage</div>
+        }
+             
+
+        @if (Elemente.Count > 0)
+        {
+            <div class="d-flex align-items-center gap-1 pb-2 my-2 border-bottom">
+                <div class="btn btn-sm @(string.IsNullOrEmpty(SelectedCategory) ? "btn-dark" : "btn-outline-secondary")"
+                        @onclick="@(() => SelectedCategory = string.Empty)">
+                    Alle (@Elemente.Count)
+                </div>
+                    
+                <div class="border-start mx-2"></div>
+                <DropDown ValueChanged="@(e => { SelectedCategory = e; })" Label="Filter"
+                          Items="@( Elemente.Select(x => x.Kategorie).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToIDTO())" />
+
+                <div class="btn btn-sm" @onclick="@( async e => { await CreateAll(); })">
+                    alle erstellen und zuordnen
+                </div>
+            </div>
+        }
+
+        <div @* class="overflow-y-auto" style="max-height:44rem;" *@>
+            @foreach (var story in FilteredElemente)
+            {
+                <div class="row g-0 d-flex align-items-center p-1 mb-2 border-bottom">
+                    <div class="col-auto p-1 fw-bold">
+                        @story.Nr
+                    </div>
+                    <div class="col p-1 fw-bold">
+                        @story.Titel
+                    </div>
+                    <div class="col-auto p-1 px-3 text-secondary small">
+                        @story.Kategorie
+                    </div>
+                    <div class="col-auto p-1">
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                @onclick="@(async () => await OnItemClick.InvokeAsync(story))">
+                            verwenden
+                        </button>
+                    </div>
+                    <div class="col-12 p-1 small">
+                        @story.Description
+                    </div>
+                </div>
+            }
+        </div>
+              
+    </Content>
+</Canvas>
+
+
+@code {
+    [Parameter]
+    public Gem_GeneralDTO Item { get; set; } = default!;
+
+    [Parameter]
+    public IItemType ItemType { get; set; }
+
+    [Parameter]
+    public string ModelId { get; set; } = "gemini-3.5-flash-lite";
+
+    private string ApiKey { get; set; } = string.Empty;
+    private string GeschaeftsmodellText { get; set; } = string.Empty;
+    private string SelectedCategory { get; set; } = string.Empty;
+
+    private string Input { get; set; } = "";
+    private string AnzahlDerEintraegeJeKategorie { get; set; } = "5";
+    private string AnzahlDerWoerterJeEintrag { get; set; } = "80";
+    private string Stichworte { get; set; } = string.Empty;
+    private string Rolle { get; set; } = string.Empty;
+    private string Kontext { get; set; } = string.Empty;
+
+    private string ErrorMessage { get; set; } = string.Empty;
+    private bool IsLoading { get; set; }
+
+    private List<Gem_General_Result_Item> Elemente { get; set; } = new();
+    private List<Gem_CheckBoxItemEntry> inScope = new();
+    private List<Gem_CheckBoxItemEntry> outofScope = new();
+
+    private IEnumerable<Gem_General_Result_Item> FilteredElemente =>
+        string.IsNullOrWhiteSpace(SelectedCategory)
+            ? Elemente
+            : Elemente.Where(x => string.Equals(x.Kategorie, SelectedCategory, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        msg.OnMessage += OnMessageRun;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        ApiKey = appService.KIConfiguration.GeminiApiKey;
+        await Init();
+    }
+
+    private Task Init()
+    {
+        if (Item is null)
+            return Task.CompletedTask;
+
+        GeschaeftsmodellText = Item["Value"].ToSecureString();
+
+        Input = this.ItemType.KiConfiguration.DeveloperConfig.Input;
+
+        inScope = ParseScopeList("In-Scope");
+        outofScope = ParseScopeList("Out-of-Scope");
+
+        return Task.CompletedTask;
+    }
+
+    private List<Gem_CheckBoxItemEntry> ParseScopeList(string fieldName)
+    {
+        try
+        {
+            string raw = Item[fieldName].ToSecureString();
+            return (JsonSerializer.Deserialize<List<Gem_CheckBoxItemEntry>>(raw, Helper.JsonOption) ?? new())
+                .Where(x => x != null && !string.IsNullOrWhiteSpace(x.Text))
+                .ToList();
+        }
+        catch
+        {
+            return new();
+        }
+    }
+
+    private async Task GenerateBusinessModel()
+    {
+        if (Item is null)
+            return;
+
+        ErrorMessage = string.Empty;
+        SelectedCategory = string.Empty;
+        IsLoading = true;
+
+        try
+        {
+            int entriesPerCategory = int.TryParse(AnzahlDerEintraegeJeKategorie, out var n) && n > 0 ? n : 5;
+            int wordsPerEntry = int.TryParse(AnzahlDerWoerterJeEintrag, out var w) && w > 0 ? w : 80;
+
+            var payload = new Gem_BM_Request(
+                Item: Item,
+                BusinessModelText: GeschaeftsmodellText,
+                Instructions: Input,
+                Role: Rolle,
+                Context: Kontext,
+                Keywords: Stichworte,
+                EntriesPerCategory: entriesPerCategory,
+                WordsPerEntry: wordsPerEntry,
+                InScope: inScope.Select(x => x.Text!).ToList(),
+                OutOfScope: outofScope.Select(x => x.Text!).ToList()
+            );
+
+            var profile = new Gem_BMC_Profile();
+
+            Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+            Elemente = new();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    [Parameter]
+    public EventCallback<Gem_General_Result_Item> OnItemClick { get; set; }
+    private async Task CreateAll()
+    {
+        foreach (var story in FilteredElemente)
+        {
+            await OnItemClick.InvokeAsync(story);
+        }
+    }
+
+
+    public async void OnMessageRun(AppMessage message)
+    {
+        if (message.Id == "EditBox" && message.Action == BusAction.Refresh)
+        {
+            await Init();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public async new ValueTask DisposeAsync()
+    {
+        try
+        {
+            msg.OnMessage -= OnMessageRun;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BusinessModelGenerator : " + ex.Message);
+        }
+    }
+}

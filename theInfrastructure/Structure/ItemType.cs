@@ -173,6 +173,10 @@ namespace theInfrastructure
                 { 
                     ItemTypes.Add(new ItemType_Comment());
                 }
+                if (this.Name != "QA")
+                {
+                    ItemTypes.Add(new ItemType_QA());
+                }
                 if (this.Name != "Note")
                 {
                     
@@ -183,8 +187,6 @@ namespace theInfrastructure
                     ItemTypes.Add(new ItemType_News());
                 }
             }
-
-
 
             return ItemTypes;
         }

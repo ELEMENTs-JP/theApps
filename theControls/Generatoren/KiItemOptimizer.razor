@@ -4,12 +4,12 @@
 @inherits BaseCtl
 @inject GeminiApiService GeminiService
 
-<Canvas Title="Geschäftsmodell entwickeln">
+<Canvas Title="Geschäftsmodell optimieren">
     <Button>
-        <span>entwickeln<i class="bi bi-stars ps-2"></i></span>
+        <span>optimieren<i class="bi bi-stars ps-2"></i></span>
     </Button>
     <Content>
-            
+
         <label class="label p-2">Geschäftsmodell</label>
         <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
             <div class="p-1 fw-bold">@Item.Title</div>
@@ -20,7 +20,7 @@
                  ValueChanged="@(e => { Input = e; })" />
 
         <TextArea Label="Kontext" Value="@Kontext"
-                 ValueChanged="@(e => { Kontext = e; })" />
+                  ValueChanged="@(e => { Kontext = e; })" />
 
         <div class="row g-0">
             <div class="col-6 p-1">
@@ -33,7 +33,6 @@
                          Placeholder="Stichworte"
                          ValueChanged="@(e => { Stichworte = e; })" />
             </div>
-       
         </div>
 
         <div class="row g-0 p-1 border-top mt-2">
@@ -60,13 +59,13 @@
         <div class="row g-0 p-1 border-top mb-2">
             <div class="col-6 p-1">
                 <TextBox Label="Anzahl der Alternativen" Type="FieldTyp.Integer"
-                         Value="@AnzahlDerEintraegeJeKategorie"
-                         ValueChanged="@(e => { AnzahlDerEintraegeJeKategorie = e; })" />
+                         Value="@AnzahlDerAlternativenVorschlaege"
+                         ValueChanged="@(e => { AnzahlDerAlternativenVorschlaege = e; })" />
             </div>
             <div class="col-6 p-1">
                 <TextBox Label="Anzahl der Wörter" Type="FieldTyp.Integer"
-                         Value="@AnzahlDerWoerterJeEintrag"
-                         ValueChanged="@(e => { AnzahlDerWoerterJeEintrag = e; })" />
+                         Value="@AnzahlDerWoerterJeVorschlag"
+                         ValueChanged="@(e => { AnzahlDerWoerterJeVorschlag = e; })" />
             </div>
         </div>
 
@@ -87,27 +86,24 @@
         {
             <div class="alert alert-danger py-2" role="alert">@ErrorMessage</div>
         }
-             
 
         @if (Elemente.Count > 0)
         {
             <div class="d-flex align-items-center gap-1 pb-2 my-2 border-bottom">
                 <div class="btn btn-sm @(string.IsNullOrEmpty(SelectedCategory) ? "btn-dark" : "btn-outline-secondary")"
-                        @onclick="@(() => SelectedCategory = string.Empty)">
+                     @onclick="@(() => SelectedCategory = string.Empty)">
                     Alle (@Elemente.Count)
                 </div>
-                    
+
                 <div class="border-start mx-2"></div>
                 <DropDown ValueChanged="@(e => { SelectedCategory = e; })" Label="Filter"
-                          Items="@( Elemente.Select(x => x.Kategorie).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToIDTO())" />
+                          Items="@(Elemente.Select(x => x.Kategorie).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToIDTO())" />
 
-                <div class="btn btn-sm" @onclick="@( async e => { await CreateAll(); })">
-                    alle erstellen und zuordnen
-                </div>
+
             </div>
         }
 
-        <div @* class="overflow-y-auto" style="max-height:44rem;" *@>
+        <div>
             @foreach (var story in FilteredElemente)
             {
                 <div class="row g-0 d-flex align-items-center p-1 mb-2 border-bottom">
@@ -132,25 +128,30 @@
                 </div>
             }
         </div>
-              
+
     </Content>
 </Canvas>
-
 
 @code {
     [Parameter]
     public Gem_GeneralDTO Item { get; set; } = default!;
 
     [Parameter]
+    public IItemType ItemType { get; set; }
+
+    [Parameter]
     public string ModelId { get; set; } = "gemini-3.5-flash-lite";
+
+    [Parameter]
+    public EventCallback<Gem_General_Result_Item> OnItemClick { get; set; }
 
     private string ApiKey { get; set; } = string.Empty;
     private string GeschaeftsmodellText { get; set; } = string.Empty;
     private string SelectedCategory { get; set; } = string.Empty;
 
-    private string Input { get; set; } = "Erstelle ein Geschäftsmodell auf Basis des Business Modell Canvas.";
-    private string AnzahlDerEintraegeJeKategorie { get; set; } = "5";
-    private string AnzahlDerWoerterJeEintrag { get; set; } = "80";
+    private string Input { get; set; } = "";
+    private string AnzahlDerAlternativenVorschlaege { get; set; } = "5";
+    private string AnzahlDerWoerterJeVorschlag { get; set; } = "80";
     private string Stichworte { get; set; } = string.Empty;
     private string Rolle { get; set; } = string.Empty;
     private string Kontext { get; set; } = string.Empty;
@@ -219,23 +220,23 @@
 
         try
         {
-            int entriesPerCategory = int.TryParse(AnzahlDerEintraegeJeKategorie, out var n) && n > 0 ? n : 5;
-            int wordsPerEntry = int.TryParse(AnzahlDerWoerterJeEintrag, out var w) && w > 0 ? w : 80;
+            int alternativesCount = int.TryParse(AnzahlDerAlternativenVorschlaege, out var n) && n > 0 ? n : 5;
+            int wordsPerAlternative = int.TryParse(AnzahlDerWoerterJeVorschlag, out var w) && w > 0 ? w : 80;
 
-            var payload = new Gem_BM_Request(
-                Item: Item,
+            var payload = new Gem_BM_Optimize_Request(
+                Title: Item.Title ?? string.Empty,
                 BusinessModelText: GeschaeftsmodellText,
                 Instructions: Input,
                 Role: Rolle,
                 Context: Kontext,
                 Keywords: Stichworte,
-                EntriesPerCategory: entriesPerCategory,
-                WordsPerEntry: wordsPerEntry,
+                AlternativesCount: alternativesCount,
+                WordsPerAlternative: wordsPerAlternative,
                 InScope: inScope.Select(x => x.Text!).ToList(),
                 OutOfScope: outofScope.Select(x => x.Text!).ToList()
             );
 
-            var profile = new Gem_BMC_Profile();
+            var profile = new Gem_BM_Optimize_Profile();
 
             Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
         }
@@ -250,15 +251,6 @@
         }
     }
 
-    [Parameter]
-    public EventCallback<Gem_General_Result_Item> OnItemClick { get; set; }
-    private async Task CreateAll()
-    {
-        foreach (var story in FilteredElemente)
-        {
-            await OnItemClick.InvokeAsync(story);
-        }
-    }
 
 
     public async void OnMessageRun(AppMessage message)
@@ -278,7 +270,7 @@
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BusinessModelGenerator : " + ex.Message);
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BusinessModelOptimizer : " + ex.Message);
         }
     }
 }

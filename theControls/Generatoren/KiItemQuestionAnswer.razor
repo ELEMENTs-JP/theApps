@@ -2,18 +2,18 @@
 @using theInfrastructure
 
 @inherits BaseCtl
+@implements IAsyncDisposable
 @inject GeminiApiService GeminiService
 
-<Canvas Title="Geschäftsmodell optimieren">
+<Canvas Title="@QaTitle">
     <Button>
-        <span>optimieren<i class="bi bi-stars ps-2"></i></span>
+        <span>@QaTitle<i class="bi bi-stars ps-2"></i></span>
     </Button>
     <Content>
-
-        <label class="label p-2">Geschäftsmodell</label>
+        <label class="label p-2">@QaTitle</label>
         <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
-            <div class="p-1 fw-bold">@Item.Title</div>
-            <div class="p-1 text-muted">@GeschaeftsmodellText</div>
+            <div class="p-1 fw-bold">@Item?.Title</div>
+            <div class="p-1 text-muted">@Text</div>
         </div>
 
         <TextBox Label="Anweisungen" Value="@Input"
@@ -58,14 +58,14 @@
 
         <div class="row g-0 p-1 border-top mb-2">
             <div class="col-6 p-1">
-                <TextBox Label="Anzahl der Alternativen" Type="FieldTyp.Integer"
-                         Value="@AnzahlDerAlternativenVorschlaege"
-                         ValueChanged="@(e => { AnzahlDerAlternativenVorschlaege = e; })" />
+                <TextBox Label="Anzahl der Perspektiven" Type="FieldTyp.Integer"
+                         Value="@Anzahl_Perspektiven"
+                         ValueChanged="@(e => { Anzahl_Perspektiven = e; })" />
             </div>
             <div class="col-6 p-1">
                 <TextBox Label="Anzahl der Wörter" Type="FieldTyp.Integer"
-                         Value="@AnzahlDerWoerterJeVorschlag"
-                         ValueChanged="@(e => { AnzahlDerWoerterJeVorschlag = e; })" />
+                         Value="@Anzahl_Woerter"
+                         ValueChanged="@(e => { Anzahl_Woerter = e; })" />
             </div>
         </div>
 
@@ -77,7 +77,7 @@
         }
         else
         {
-            <button type="button" class="btn btn-primary my-2 mb-4 w-100" @onclick="GenerateBusinessModel">
+            <button type="button" class="btn btn-primary my-2 mb-4 w-100" @onclick="BeantworteDieFragen">
                 Generieren
             </button>
         }
@@ -87,19 +87,33 @@
             <div class="alert alert-danger py-2" role="alert">@ErrorMessage</div>
         }
 
+        @if (IdentifiedCategories.Count > 0)
+        {
+            <div class="mb-2 small text-muted">
+                <strong class="me-1">Perspektiven:</strong>
+                @foreach (var cat in IdentifiedCategories)
+                {
+                    <span class="badge bg-secondary-subtle text-dark me-1">@cat</span>
+                }
+            </div>
+        }
+
         @if (Elemente.Count > 0)
         {
             <div class="d-flex align-items-center gap-1 pb-2 my-2 border-bottom">
-                <div class="btn btn-sm @(string.IsNullOrEmpty(SelectedCategory) ? "btn-dark" : "btn-outline-secondary")"
-                     @onclick="@(() => SelectedCategory = string.Empty)">
+                <button type="button"
+                        class="btn btn-sm @(string.IsNullOrEmpty(SelectedCategory) ? "btn-dark" : "btn-outline-secondary")"
+                        @onclick="@(() => SelectedCategory = string.Empty)">
                     Alle (@Elemente.Count)
-                </div>
+                </button>
 
                 <div class="border-start mx-2"></div>
                 <DropDown ValueChanged="@(e => { SelectedCategory = e; })" Label="Filter"
                           Items="@(Elemente.Select(x => x.Kategorie).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToIDTO())" />
 
-
+                <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" @onclick="CreateAll">
+                    alle erstellen und zuordnen
+                </button>
             </div>
         }
 
@@ -107,11 +121,8 @@
             @foreach (var story in FilteredElemente)
             {
                 <div class="row g-0 d-flex align-items-center p-1 mb-2 border-bottom">
-                    <div class="col-auto p-1 fw-bold">
-                        @story.Nr
-                    </div>
                     <div class="col p-1 fw-bold">
-                        @story.Titel
+                        @story.Titel <small class="text-muted ms-1">(@story.Nr)</small>
                     </div>
                     <div class="col-auto p-1 px-3 text-secondary small">
                         @story.Kategorie
@@ -128,7 +139,6 @@
                 </div>
             }
         </div>
-
     </Content>
 </Canvas>
 
@@ -137,18 +147,20 @@
     public Gem_GeneralDTO Item { get; set; } = default!;
 
     [Parameter]
-    public string ModelId { get; set; } = "gemini-3.5-flash-lite";
+    public IItemType ItemType { get; set; } = default!;
 
     [Parameter]
     public EventCallback<Gem_General_Result_Item> OnItemClick { get; set; }
 
+    private string QaTitle => ItemType?.KiConfiguration?.QAConfig?.Title ?? "QA Generator";
+
     private string ApiKey { get; set; } = string.Empty;
-    private string GeschaeftsmodellText { get; set; } = string.Empty;
+    private string Text { get; set; } = string.Empty;
     private string SelectedCategory { get; set; } = string.Empty;
 
-    private string Input { get; set; } = "Optimiere das dargestellte Geschäftsmodell.";
-    private string AnzahlDerAlternativenVorschlaege { get; set; } = "5";
-    private string AnzahlDerWoerterJeVorschlag { get; set; } = "80";
+    private string Input { get; set; } = string.Empty;
+    private string Anzahl_Perspektiven { get; set; } = "3";
+    private string Anzahl_Woerter { get; set; } = "50";
     private string Stichworte { get; set; } = string.Empty;
     private string Rolle { get; set; } = string.Empty;
     private string Kontext { get; set; } = string.Empty;
@@ -156,6 +168,7 @@
     private string ErrorMessage { get; set; } = string.Empty;
     private bool IsLoading { get; set; }
 
+    private List<string> IdentifiedCategories { get; set; } = new();
     private List<Gem_General_Result_Item> Elemente { get; set; } = new();
     private List<Gem_CheckBoxItemEntry> inScope = new();
     private List<Gem_CheckBoxItemEntry> outofScope = new();
@@ -174,7 +187,10 @@
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
+
+        // Api Key 
         ApiKey = appService.KIConfiguration.GeminiApiKey;
+
         await Init();
     }
 
@@ -183,10 +199,16 @@
         if (Item is null)
             return Task.CompletedTask;
 
-        GeschaeftsmodellText = Item["Value"].ToSecureString();
+        // Parent // Related 
+        Text = Item["Value"].ToSecureString();
 
-        inScope = ParseScopeList("In-Scope");
-        outofScope = ParseScopeList("Out-of-Scope");
+        // Configuration 
+        this.Input = ItemType?.KiConfiguration?.QAConfig?.Input ?? "Was ist hierfür notwendig?";
+        this.Rolle = ItemType?.KiConfiguration?.QAConfig?.Role ?? "Fachexperte";
+        this.Anzahl_Perspektiven = ItemType?.KiConfiguration?.QAConfig?.Anzahl_Perspektiven.ToSecureString();
+        this.Anzahl_Woerter = ItemType?.KiConfiguration?.QAConfig?.Anzahl_Woerter.ToSecureString();
+        this.inScope = ParseScopeList("In-Scope");
+        this.outofScope = ParseScopeList("Out-of-Scope");
 
         return Task.CompletedTask;
     }
@@ -206,41 +228,48 @@
         }
     }
 
-    private async Task GenerateBusinessModel()
+    private async Task BeantworteDieFragen()
     {
         if (Item is null)
             return;
 
         ErrorMessage = string.Empty;
         SelectedCategory = string.Empty;
+        IdentifiedCategories = new();
         IsLoading = true;
 
         try
         {
-            int alternativesCount = int.TryParse(AnzahlDerAlternativenVorschlaege, out var n) && n > 0 ? n : 5;
-            int wordsPerAlternative = int.TryParse(AnzahlDerWoerterJeVorschlag, out var w) && w > 0 ? w : 80;
+            int entriesPerCategory = int.TryParse(Anzahl_Perspektiven, out var n) && n > 0 ? n : 5;
+            int wordsPerEntry = int.TryParse(Anzahl_Woerter, out var w) && w > 0 ? w : 80;
 
-            var payload = new Gem_BM_Optimize_Request(
-                Title: Item.Title ?? string.Empty,
-                BusinessModelText: GeschaeftsmodellText,
+            var payload = new Gem_QA_Request(
+                Item: Item,
+                QuestionText: Text,
                 Instructions: Input,
                 Role: Rolle,
                 Context: Kontext,
                 Keywords: Stichworte,
-                AlternativesCount: alternativesCount,
-                WordsPerAlternative: wordsPerAlternative,
+                AlternativesPerCategory: entriesPerCategory,
+                WordsPerAnswer: wordsPerEntry,
                 InScope: inScope.Select(x => x.Text!).ToList(),
                 OutOfScope: outofScope.Select(x => x.Text!).ToList()
             );
 
-            var profile = new Gem_BM_Optimize_Profile();
+            var profile = new Gem_QA_Profile();
+            var mapped = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
 
-            Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
+            Elemente = mapped.Select(m => m.Item).ToList();
+            IdentifiedCategories = mapped
+                .SelectMany(m => m.IdentifiedCategories)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
         catch (Exception ex)
         {
             ErrorMessage = ex.Message;
             Elemente = new();
+            IdentifiedCategories = new();
         }
         finally
         {
@@ -248,9 +277,15 @@
         }
     }
 
+    private async Task CreateAll()
+    {
+        foreach (var story in FilteredElemente.ToList())
+        {
+            await OnItemClick.InvokeAsync(story);
+        }
+    }
 
-
-    public async void OnMessageRun(AppMessage message)
+    private async void OnMessageRun(AppMessage message)
     {
         if (message.Id == "EditBox" && message.Action == BusAction.Refresh)
         {
@@ -259,7 +294,7 @@
         }
     }
 
-    public async new ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         try
         {
@@ -267,7 +302,9 @@
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BusinessModelOptimizer : " + ex.Message);
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : QAChatGenerator : " + ex.Message);
         }
+
+        return ValueTask.CompletedTask;
     }
 }

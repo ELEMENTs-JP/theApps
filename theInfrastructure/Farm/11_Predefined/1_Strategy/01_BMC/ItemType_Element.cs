@@ -20,6 +20,9 @@ namespace theInfrastructure
 
             // Related ItemTypes for Search 
             //RelatedItemTypes = new() { new() { ItemType = "Feature" }, new() { ItemType = "Epic" } };
+
+            // KI 
+            this.KiConfiguration = Helper.GetKiConfig(this.Name);
         }
 
         // Views 
@@ -42,39 +45,17 @@ namespace theInfrastructure
             // Fields 
             List<IField> fields = new List<IField>();
 
-            //if(view == "Definition" )
-            //{
-            //    fields.Add(new Field()
-            //    {
-            //        Column = "Inhalt",
-            //        Title = "Inhalt",
-            //        Typ = FieldTyp.ContentBox,
-            //        CSS = "col-12",
-            //        Description = "Die Definition des Produktes",
-            //        OnDisplay = new FieldDisplay(true, true, false, false),
-            //    });
-            //}
-
             if (view == "" || view == "init")
             {
                 fields.Add(new Field()
                 {
                     Column = "Value",
-                    Title = "Nutzen",
+                    Title = "Beschreibung",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Der Nutzen des Produktes",
+                    CSS = "col-12 col-xl-12",
+                    Description = "Die Beschreibung des Elements des Geschäftsmodells",
                     IsDescription = true,
-                    OnDisplay = new FieldDisplay(true, true, false, false),
-                });
-                fields.Add(new Field()
-                {
-                    Column = "USP",
-                    Title = "USP",
-                    Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Das Einzigartigkeitsargument",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
+                    OnDisplay = new() { Edit = true, Add= true, Table= false, Related= false },
                 });
 
                 fields.Add(new Field()
@@ -88,7 +69,7 @@ namespace theInfrastructure
                 {
                     Column = "In-Scope",
                     Title = "In-Scope",
-                    Typ = FieldTyp.CheckListBox,
+                    Typ = FieldTyp.ListBox,
                     CSS = "col-12 col-lg-6",
                     Description = "Was ist abgedeckt.",
                     OnDisplay = new FieldDisplay(true, false, false, false),
@@ -99,7 +80,7 @@ namespace theInfrastructure
                 {
                     Column = "Out-of-Scope",
                     Title = "Out-of-Scope",
-                    Typ = FieldTyp.CheckListBox,
+                    Typ = FieldTyp.ListBox,
                     CSS = "col-12 col-lg-6",
                     Description = "Was ist nicht abgedeckt.",
                     OnDisplay = new FieldDisplay(true, false, false, false),
