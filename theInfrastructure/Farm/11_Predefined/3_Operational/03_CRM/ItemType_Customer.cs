@@ -23,9 +23,10 @@ namespace theInfrastructure
             
             // KI Config 
             this.KiConfiguration.ListConfig.IsListGeneratorActive = true;
-            this.KiConfiguration.ListConfig.Input = "Recherchiere im Internet nach bayerischen Handwerkern die potenziell Bedarf an IT haben.";
             this.KiConfiguration.ListConfig.Title = "Kunden recherchieren";
+            this.KiConfiguration.ListConfig.Description = "Dieser Generator recherchiert Websites im Internet und erstellt eine Liste mit potenziellen Adressen.";
             this.KiConfiguration.ListConfig.Kontext = "Die Kundenrecherche soll innerhalb von Bayern geschehen.";
+            this.KiConfiguration.ListConfig.Input = "Recherchiere im Internet nach bayerischen Handwerkern die potenziell Bedarf an IT haben.";
             this.KiConfiguration.ListConfig.Role = "Account, Vertriebsmitarbeiter";
             this.KiConfiguration.ListConfig.Aufgabe = "Recherchiere im Internet und erstelle eine flache Liste von potenziellen Handwerksunternehmen die verhältnismäßig klein sind";
         }

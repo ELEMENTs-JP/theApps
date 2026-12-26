@@ -18,37 +18,26 @@ namespace theInfrastructure
 
         [JsonPropertyName("description")]
         public string Description { get; set; } = string.Empty;
+
+        // Erweiterte Felder (u. a. für ItemType == "Customer")
+        [JsonPropertyName("strasse_haus_nr")]
+        public string StrasseHausNr { get; set; } = string.Empty;
+
+        [JsonPropertyName("plz_stadt")]
+        public string PlzStadt { get; set; } = string.Empty;
+
+        [JsonPropertyName("ansprechpartner")]
+        public string Ansprechpartner { get; set; } = string.Empty;
+
+        [JsonPropertyName("website")]
+        public string Website { get; set; } = string.Empty;
+
+        [JsonPropertyName("mail")]
+        public string Mail { get; set; } = string.Empty;
     }
 
-    //public sealed class Gem_BM_Elem
-    //{
-    //    [JsonPropertyName("nr")]
-    //    public int Nr { get; set; }
 
-    //    [JsonPropertyName("titel")]
-    //    public string Titel { get; set; } = string.Empty;
 
-    //    [JsonPropertyName("kategorie")]
-    //    public string Kategorie { get; set; } = string.Empty;
-
-    //    [JsonPropertyName("description")]
-    //    public string Description { get; set; } = string.Empty;
-    //}
-
-    //public sealed class Gem_BusinessModelListItem
-    //{
-    //    [JsonPropertyName("nr")]
-    //    public int Nr { get; set; }
-
-    //    [JsonPropertyName("titel")]
-    //    public string Titel { get; set; } = string.Empty;
-
-    //    [JsonPropertyName("kategorie")]
-    //    public string Kategorie { get; set; } = string.Empty;
-
-    //    [JsonPropertyName("description")]
-    //    public string Description { get; set; } = string.Empty;
-    //}
 
 
 

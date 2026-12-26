@@ -112,3 +112,19 @@ public sealed class Gem_BusinessModelListProfile
         public List<Gem_General_Result_Item> Items { get; set; } = new();
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

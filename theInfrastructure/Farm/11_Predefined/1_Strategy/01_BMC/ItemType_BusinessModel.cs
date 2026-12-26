@@ -71,7 +71,7 @@ namespace theInfrastructure
                     Column = "Value",
                     Title = "Nutzen",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
+                    CSS = "col-12 col-xl-12",
                     Description = "Der Nutzen des Produktes",
                     IsDescription = true,
                     OnDisplay = new FieldDisplay(true, true, false, false),
@@ -81,7 +81,7 @@ namespace theInfrastructure
                     Column = "USP",
                     Title = "USP",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
+                    CSS = "col-12 col-xl-12",
                     Description = "Das Einzigartigkeitsargument",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });

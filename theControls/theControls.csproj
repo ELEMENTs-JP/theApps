@@ -19,7 +19,7 @@
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
     <PackageReference Include="theSTRIDEsPath.theCalendar" Version="0.26.344.1615" />
     <PackageReference Include="theSTRIDEsPath.theCharts" Version="0.26.340.759" />
-    <PackageReference Include="theSTRIDEsPath.theGeneration" Version="0.26.359.632" />
+    <PackageReference Include="theSTRIDEsPath.theGeneration" Version="0.26.360.551" />
     <PackageReference Include="theSTRIDEsPath.theInteractDragDrop" Version="0.26.359.1640" />
   </ItemGroup>
 

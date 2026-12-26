@@ -1,5 +1,6 @@
 ﻿@using System.Text.Json
 @using theInfrastructure
+@using theGeneration
 
 @inherits BaseCtl
 @inject GeminiApiService GeminiService
@@ -87,26 +88,73 @@
         <div>
             @foreach (var item in FilteredElemente)
             {
-                <div class="row g-0 d-flex align-items-center p-1 mb-2 border-bottom">
-                    <div class="col-auto p-1 fw-bold">
-                        @item.Nr
+                @if (this.ItemType.Name == "Customer")
+                {
+                    var absaetze = SplitDescriptionParagraphs(item.Description);
+
+                    <div class="row g-0 d-flex align-items-center p-1 mb-2 border-bottom">
+                        <div class="col p-1 fw-bold">
+                            @item.Titel <span class="text-muted">(@item.Nr)</span>
+                        </div>
+                        <div class="col-auto p-1 px-3 text-secondary small">
+                            @item.Kategorie
+                        </div>
+                        <div class="col-auto p-1">
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                    @onclick="@(async () => await OnItemClick.InvokeAsync(item))">
+                                erstellen
+                            </button>
+                        </div>
+                     
+                        <div class="col-12"></div>
+                        <div class="col-6 p-1 small">
+                            @item.StrasseHausNr
+                        </div>
+                        <div class="col-6 p-1 small">
+                            @item.PlzStadt
+                        </div>
+                        <div class="col-6 p-1 small">
+                            @item.Ansprechpartner
+                        </div>
+                        <div class="col-6 p-1 small">
+                            <a href="@item.Website" target="_blank">@item.Website</a>
+                        </div>
+                        <div class="col-12 p-1 small">
+                            @item.Mail
+                        </div>
+
+                        <div class="col-12 p-1 small">
+                            @foreach (var absatz in absaetze)
+                            {
+                                <p class="mb-1 text-muted">@absatz</p>
+                            }
+                        </div>
+
                     </div>
-                    <div class="col p-1 fw-bold">
-                        @item.Titel
+                }
+                else
+                {
+                    <div class="row g-0 d-flex align-items-center p-1 mb-2 border-bottom">
+                        <div class="col-auto p-1 fw-bold">
+                            @item.Nr
+                        </div>
+                        <div class="col p-1 fw-bold">
+                            @item.Titel
+                        </div>
+                        <div class="col-auto p-1 px-3 text-secondary small">
+                            @item.Kategorie
+                        </div>
+                        <div class="col-auto p-1">
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                    @onclick="@(async () => await OnItemClick.InvokeAsync(item))">
+                                erstellen
+                            </button>
+                        </div>
+                        <div class="col-12 p-1 small">
+                            @item.Description
+                        </div>
                     </div>
-                    <div class="col-auto p-1 px-3 text-secondary small">
-                        @item.Kategorie
-                    </div>
-                    <div class="col-auto p-1">
-                        <button type="button" class="btn btn-sm btn-outline-primary"
-                                @onclick="@(async () => await OnItemClick.InvokeAsync(item))">
-                            erstellen
-                        </button>
-                    </div>
-                    <div class="col-12 p-1 small">
-                        @item.Description
-                    </div>
-                </div>
+                }
             }
         </div>
 
@@ -126,7 +174,7 @@
     private string ApiKey { get; set; } = string.Empty;
     private string SelectedCategory { get; set; } = string.Empty;
 
-    private string Input { get; set; } = "Erstelle vielfältige Geschäftsmodelle auf Basis des Business Model Canvas.";
+    private string Input { get; set; } = "";
     private string AnzahlDerZuErstellendenEintraege { get; set; } = "7";
     private string AnzahlDerWoerterJeEintrag { get; set; } = "120";
     private string Stichworte { get; set; } = string.Empty;
@@ -161,6 +209,16 @@
 
     private Task Init() => Task.CompletedTask;
 
+    private static IReadOnlyList<string> SplitDescriptionParagraphs(string? description)
+    {
+        if (string.IsNullOrWhiteSpace(description))
+            return Array.Empty<string>();
+
+        return description
+            .Replace("\r\n", "\n")
+            .Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
     private async Task GenerateEntries()
     {
         ErrorMessage = string.Empty;
@@ -182,12 +240,26 @@
                 Aufgabe: this.ItemType.KiConfiguration.ListConfig.Aufgabe
             );
 
-            var profile = new Gem_BusinessModelListProfile
-            {
-                ModelId = string.IsNullOrWhiteSpace(ModelId) ? "gemini-3.5-flash-lite" : ModelId
-            };
+            string effectiveModelId = string.IsNullOrWhiteSpace(ModelId) ? "gemini-3.5-flash-lite" : ModelId;
 
-            Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
+            if (string.Equals(this.ItemType?.Name, "Customer", StringComparison.OrdinalIgnoreCase))
+            {
+                var customerProfile = new Gem_CustomerListProfile
+                {
+                    ModelId = effectiveModelId
+                };
+
+                Elemente = await GeminiService.ExecuteAsync(customerProfile, payload, ApiKey);
+            }
+            else
+            {
+                var profile = new Gem_BusinessModelListProfile
+                {
+                    ModelId = effectiveModelId
+                };
+
+                Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
+            }
         }
         catch (Exception ex)
         {
