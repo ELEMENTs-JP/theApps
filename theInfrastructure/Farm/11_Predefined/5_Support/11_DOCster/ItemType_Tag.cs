@@ -36,8 +36,30 @@ namespace theInfrastructure
             // Fields 
             List<IField> Fields = new List<IField>();
 
+          
+
             // Description 
             Fields.AddRange(Field.DefaultFields(DefaultFieldTypes.Description));
+
+
+            Fields.Add(new Field()
+            {
+                Title = "Struktur",
+                Typ = FieldTyp.HR,
+                Column = "-s-",
+                CSS = " col-12 ",
+                OnDisplay = new() { Add = false, Edit = true, Table = false, Related = false },
+            });
+            Fields.Add(new Field()
+            {
+                Title = "Haupteintrag",
+                Typ = FieldTyp.CheckBox,
+                Column = "IsMainItem",
+                CSS = " col-12 col-md-12 col-lg-12  col-xl-12 ",
+                TrueText = "Haupteintrag",
+                FalseText = "Nebeneintrag",
+                OnDisplay = new() { Add = false, Edit = true, Table = false, Related = false },
+            });
 
             return Fields;
         }

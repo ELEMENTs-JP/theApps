@@ -37,7 +37,7 @@
                     }
                     else
                     {
-                        <AddFast ItemType="@ItemType" OnItemAdded="@( e => { })" />
+                        <AddFast ItemType="@ItemType" OnItemAdded="@( e => {  e["IsMainItem"] = "true"; e.Save(sql); })" />
                     }
 
                 </Bottom>

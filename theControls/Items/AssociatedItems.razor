@@ -21,6 +21,12 @@
         </Related>
         <Content>
 
+            @if (!string.IsNullOrEmpty(this._errorMessage))
+            {
+                <div class="border border-muted text-muted rounded-2 m-4 p-2">
+                    @_errorMessage
+                </div>    
+            }
 
             @if (isLoading)
             {
@@ -31,28 +37,35 @@
             else
             {
                 
-            <div class="overflow-y-auto" style="max-height:21rem;">
-                @foreach (string group in Groups.OrderBy(se => se))
-                {
-                    <div class="small fw-bold px-2 p-1 border-bottom mt-2">
-                        @group
-                    </div>
-
-                    @foreach (IDTO dto in Items.Where(se => se.ItemType == group).OrderBy(se => se.Title))
+                <div class="overflow-y-auto" style="max-height:33rem;">
+                    @foreach (string group in Groups.OrderBy(se => se))
                     {
-                            <ListItem @key="@dto.GUID"  Item="@dto" ExtendedView="true" ItemCSS="px-1"
-                                RelatedItem="@this.Item"  IsRelated="@( (Item != null) )"
-                                ItemType="@( appService.BuildItemType(dto.ItemType).Result )"
-                                OnDisconnect="@( async e => { await RemoveItem(dto);} )" />
-                    }
-                }
-            </div>
+                        <div class="small fw-bold px-2 p-1 border-bottom mt-2">
+                            @group
+                        </div>
 
+                        @foreach (IDTO dto in Items.Where(se => se.ItemType == group).OrderBy(se => se.Title))
+                        {
+                            <ListItem @key="@dto.GUID" Item="@dto" ExtendedView="true" ItemCSS="px-1"
+                                      RelatedItem="@this.Item" IsRelated="@( (Item != null) )"
+                                      ItemType="@( appService.BuildItemType(dto.ItemType).Result )"
+                                      OnDisconnect="@( async e => { await RemoveItem(dto);} )" />
+                        }
+
+                        @foreach (IDTO dto in SearchItems.Where(se => se.ItemType == group).OrderBy(se => se.Title))
+                        {
+                            <ListItem @key="@dto.GUID" Item="@dto" ExtendedView="true" ItemCSS="px-1"
+                                      RelatedItem="@this.Item" IsRelated="@( (Item != null) )" IsToAssign="true"
+                                      ItemType="@( appService.BuildItemType(dto.ItemType).Result )"
+                                      OnDisconnect="@( async e => { await RemoveItem(dto);} )" />
+                        }
+                    }
+                </div>
             }
 
         </Content>
         <Bottom>
-            <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center justify-content-between gap-3">
                 @if (ItemType != null && ItemType.RelatedItemTypes.Any())
                 {
                     <div>
@@ -65,6 +78,19 @@
                 <div class="text-muted small">
                     <small class="pe-2">Einträge:</small><strong>@Items.Count</strong>
                 </div>
+
+                @if (this.ItemType?.ExcludedItemTypes.Count() >= 1)
+                {
+                    <div class="d-flex align-items-center text-muted mx-3">
+                        <div class="bg-deep border rounded-2 mx-1" 
+                            style="width:9px; height:9px;" title="exkludierte ItemTypes"></div>
+                        @foreach (ItemTypeRelation exit in this.ItemType?.ExcludedItemTypes)
+                        {
+                            <small class="text-muted mx-1" title="@( exit.ItemType + " wird nicht angezeigt" )">@exit.ItemType</small>
+                        }
+                    </div>
+                }
+
             </div>
         </Bottom>
     </Frame>
@@ -73,6 +99,7 @@
 @code {
 
     bool isLoading { get; set; } = true;
+    private string _errorMessage { get; set; } = "";
 
     [Parameter]
     public AssociationTyp Association { get; set; } = AssociationTyp.Connection;
@@ -81,9 +108,10 @@
     public string CSS { get; set; } = string.Empty;
 
     [Parameter]
-    public IDTO Item { get; set; } // Related Item // 
+    public IDTO Item { get; set; } // Related Item //
     private IItemType ItemType { get; set; }
     List<IDTO> Items { get; set; } = new();
+    List<IDTO> SearchItems { get; set; } = new();
 
     List<string> Groups { get; set; } = new();
     IDTO SelectedItem { get; set; }
@@ -105,7 +133,7 @@
 
     private async void OnMessageRun(AppMessage msg)
     {
-        if (msg.Action == BusAction.Refresh &&  (msg.Id == "Assign" || msg.Id == "Remove"))
+        if (msg.Action == BusAction.Refresh && (msg.Id == "Assign" || msg.Id == "Remove"))
         {
             await Search();
             await InvokeAsync(StateHasChanged);
@@ -114,24 +142,34 @@
 
     private async Task Search(string matchcode = "")
     {
-        // ItemType 
+        // ItemType
         if (ItemType == null)
             return;
 
         // Loading 
         isLoading = true;
+        _errorMessage = string.Empty;
 
         Groups.Clear();
         Items.Clear();
+        SearchItems.Clear();
 
-        // Query 
+        if (!string.IsNullOrEmpty(matchcode) && matchcode.Length < 3)
+        {
+            // Loading 
+            _errorMessage = "Es werden mind. 3 Buchstaben benötigt";
+            isLoading = false;
+            return;
+        }
+
+        // Query
         IQueryParameter query = new QueryParameter();
         query.MasterGUID = SqlDbService.GeneralMasterGUID;
         query.ItemType = "Search";
 
         List<IDTO> locals = new();
 
-        // Connections : default 
+        // Connections : default
         IQueryResult result = await sql.GetRelatedItems(Item, "", Association);
         locals = result.Items.DistinctBy(se => se.GUID).ToList();
 
@@ -144,7 +182,7 @@
 
         Items.AddRange(locals);
 
-        // Associations 
+        // Associations
         result = await sql.GetRelatedItems(Item, "", AssociationTyp.Association);
         locals = result.Items.DistinctBy(se => se.GUID).ToList();
 
@@ -157,44 +195,56 @@
 
         Items.AddRange(locals);
 
-        // Check Allowed ItemTypes 
+        // Check Allowed ItemTypes
         if (ItemType.RelatedItemTypes.Count() >= 1)
         {
             int removes = Items.KeepByItemTypes(ItemType.RelatedItemTypes);
         }
-        // Check To Remove ItemTypes 
+        // Check To Remove ItemTypes
         if (ItemType.ExcludedItemTypes.Count() >= 1)
         {
             int removes = Items.RemoveByItemTypes(ItemType.ExcludedItemTypes);
         }
 
-        // Distinct 
+        // Distinct
         Items = Items.DistinctBy(se => se.GUID).ToList();
 
-        // Gruppierung 
+        // Gruppierung
         Groups = Items.Select(se => se.ItemType).Distinct().ToList();
 
 
-        // Global Search Search 
-        // if (Items.Count() == 0)
-        // {
-        //     if (!string.IsNullOrEmpty(matchcode))
-        //     {
-        //         Items = await searchService.Search(matchcode);
+        // Global Search Search
+        if (Items.Count() == 0)
+        {
+            if (!string.IsNullOrEmpty(matchcode))
+            {
+                SearchItems = await searchService.Search(matchcode);
 
-        //         if (Items.Count() >= 1)
-        //         {
-        //             // Distinct
-        //             Items = Items.DistinctBy(se => se.GUID).ToList();
+                if (SearchItems.Count() >= 1)
+                {
+                    // Distinct
+                    SearchItems = SearchItems.DistinctBy(se => se.GUID).ToList();
 
-        //             // Gruppierung
-        //             Groups = Items.Select(se => se.ItemType).Distinct().ToList();
+                    // Keep Included ItemTypes 
+                    if (this.ItemType.RelatedItemTypes.Count() >= 1)
+                    {
+                        SearchItems.KeepByItemTypes(this.ItemType.RelatedItemTypes);
+                    }
+
+                    // Remove excluded Items 
+                    if (this.ItemType.ExcludedItemTypes.Count() >= 1)
+                    {
+                        SearchItems.RemoveByItemTypes(this.ItemType.ExcludedItemTypes);
+                    }
+
+                    // Gruppierung 
+                    Groups = SearchItems.Select(se => se.ItemType).Distinct().ToList();
                     
-        //         }
-        //     }
-        // }
+                }
+            }
+        }
 
-        // Loading 
+        // Loading
         isLoading = false;
     }
  

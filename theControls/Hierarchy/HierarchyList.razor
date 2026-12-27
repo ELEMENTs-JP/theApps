@@ -5,7 +5,7 @@
     @if (Context.ItemType != null && Context.ItemType.GetFields().Result != null)
     {
         <div class="overflow-y-auto">
-        @foreach (IDTO item in Context.Items)
+        @foreach (IDTO item in Context.Items.Where(se => se["IsMainItem"].ToSecureBool() == true))
         {
             <HierarchyItem Item="@item" ItemType="@ItemType" Mode="@Mode" />
         }

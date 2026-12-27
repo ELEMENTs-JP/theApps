@@ -112,10 +112,9 @@
             </div>
         }
 
-        @if (IsRelated)
+        @if (IsRelated == true && IsToAssign == false)
         {
             <div class="col-auto p-05" title="@( Item["Sort"].ToSecureString() )">
-
                 <AssociationIcon Association="@( Item.RelationType.ToEnumOrDefault<AssociationTyp>())" />
             </div>
 
@@ -133,6 +132,14 @@
                                 OnClick="@( async  e => { await Disconnect(); })" />
                 </div>
             }
+        }
+
+        @if (IsRelated == true && IsToAssign)
+        {
+            <div class="col-auto p-05">
+                <SymbolIcon Symbol="Icon.Connect" CSS="pointer hover rounded p-05"
+                            OnClick="@( async  e => { await Connect(); })" />
+            </div>
         }
 
         @if (hasDeletePermission && ShowDelete)
@@ -181,6 +188,9 @@
 
     [Parameter]
     public bool ShowDelete { get; set; } = false;
+
+    [Parameter]
+    public bool IsToAssign { get; set; } = false; // Legt fest ob dieser Eintrag zum "hinzufügen / connecten" angezeigt wird. 
 
     [Parameter]
     public bool ExtendedView { get; set; } = false;

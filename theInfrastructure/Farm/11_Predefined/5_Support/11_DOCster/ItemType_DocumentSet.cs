@@ -59,23 +59,13 @@ namespace theInfrastructure
             {
                 fields.Add(new Field()
                 {
-                    Column = "Value",
-                    Title = "Nutzen",
+                    Column = "Inhalt",
+                    Title = "Inhalt",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
+                    CSS = "col-12 col-xl-12",
                     Description = "Der Nutzen des Produktes",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
+                    OnDisplay = new() { Add =true, Edit =true, Table = false, Related = false },
                 });
-                fields.Add(new Field()
-                {
-                    Column = "USP",
-                    Title = "USP",
-                    Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Das Einzigartigkeitsargument",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
-                });
-
                 fields.Add(new Field()
                 {
                     Column = "-s-",
@@ -119,7 +109,7 @@ namespace theInfrastructure
                     Title = "Veröffentlichung",
                     Typ = FieldTyp.Date,
                     CSS = "col-12 col-lg-4",
-                    Description = "Wann wurd, wurde das Produkt veröffentlicht?",
+                    Description = "Datum der Veröffentlichung",
                 });
 
                 fields.Add(new Field()
@@ -129,18 +119,16 @@ namespace theInfrastructure
                     Typ = FieldTyp.Select,
                     ItemType = "User",
                     CSS = "col-12 col-lg-4",
-                    Description = "Wer ist der Owner dieses Produktes?",
+                    Description = "Wer ist der Owner",
                 });
 
                 fields.Add(new Field()
                 {
                     Column = "Typ",
                     Title = "Typ",
-                    Typ = FieldTyp.DropDown,
+                    Typ = FieldTyp.Text,
                     CSS = "col-12 col-lg-4",
-                    Description = "Typ des Produktes?",
-                    DefaultValue = "Cloud",
-                    Items = new List<string>() { "Cloud", "Local", "Service" },
+                    Description = "Typ"
                 });
             }
             

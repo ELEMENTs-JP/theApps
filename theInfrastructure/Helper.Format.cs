@@ -12,7 +12,36 @@ namespace theInfrastructure
 {
     public static partial class Helper
     {
+        public static string ToAcronym(this string input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+                return string.Empty;
 
+            if (input.Length <= 9)
+                return input;
+
+            ReadOnlySpan<char> span = input.AsSpan();
+            char[] buffer = new char[span.Length];
+            int count = 0;
+            bool isWordStart = true;
+
+            for (int i = 0; i < span.Length; i++)
+            {
+                char c = span[i];
+
+                if (char.IsWhiteSpace(c))
+                {
+                    isWordStart = true;
+                }
+                else if (isWordStart)
+                {
+                    buffer[count++] = char.ToUpperInvariant(c);
+                    isWordStart = false;
+                }
+            }
+
+            return new string(buffer, 0, count);
+        }
         public static string ToJson(this List<string> items)
         {
             return JsonSerializer.Serialize(items);
@@ -25,7 +54,7 @@ namespace theInfrastructure
 
 
 
-      
+
         public static DateTime StartOfYear(this DateTime date)
         {
             return new DateTime(date.Year, 1, 1, 0, 0, 0, date.Kind);
@@ -74,7 +103,7 @@ namespace theInfrastructure
             return result;
         }
 
-        public static void ToPropertyName(this string? value,ref string target, [CallerArgumentExpression(nameof(target))] string? targetExpression = null)
+        public static void ToPropertyName(this string? value, ref string target, [CallerArgumentExpression(nameof(target))] string? targetExpression = null)
         {
             if (string.IsNullOrEmpty(value) && !string.IsNullOrWhiteSpace(targetExpression))
             {
@@ -376,9 +405,9 @@ namespace theInfrastructure
             Items.Add(new DTO() { ID = "#a1a5ab", Title = "hellgrau", ["Hex"] = "#a1a5ab" });
             Items.Add(new DTO() { ID = "#626976", Title = "grau", ["Hex"] = "#626976" });
             Items.Add(new DTO() { ID = "#444a55", Title = "dunkelgrau", ["Hex"] = "#444a55" });
-            
+
             Items.Add(new DTO() { ID = "#182433", Title = "schwarz", ["Hex"] = "#182433" });
-            
+
             Items.Add(new DTO() { ID = "#8914a5", Title = "violett", ["Hex"] = "#8914a5" });
             Items.Add(new DTO() { ID = "var(--tblr-red)", Title = "rot", ["Hex"] = "#f01515" }); // #c11515
             Items.Add(new DTO() { ID = "var(--tblr-orange)", Title = "orange", ["Hex"] = "#f76707" }); // #f76707
@@ -994,7 +1023,7 @@ namespace theInfrastructure
                         break;
                     }
             }
-            
+
             return input;
         }
         public static string ToFormat(this string input, TextFormat format)

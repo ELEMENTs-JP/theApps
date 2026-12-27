@@ -237,7 +237,7 @@ namespace theDatabase
 
                 if (result.Items.Count >= 1)
                 {
-                   Item = result.Items.FirstOrDefault();
+                    Item = result.Items.FirstOrDefault();
                 }
 
                 IsLoading = false;
@@ -297,7 +297,7 @@ namespace theDatabase
             //query.MasterGUID = SqlDbService.GeneralMasterGUID;
             //query.ItemType = ItemType.Name;
             _items = await sqlService.GetChildren(RelatedItem, itemType); // , ast
-        
+
 
             IsLoading = false;
 
@@ -324,7 +324,7 @@ namespace theDatabase
             //query.MasterGUID = SqlDbService.GeneralMasterGUID;
             //query.ItemType = ItemType.Name;
             _items = await sqlService.GetParents(RelatedItem, itemType); // , ast
-            
+
 
             IsLoading = false;
 
@@ -364,29 +364,49 @@ namespace theDatabase
             if (sqlService == null)
                 return;
 
+            IDTO _localItem = default;
+
+            if (this.Item != null)
+            {
+                _localItem = this.Item;
+            }
             if (this.Item == null)
             {
-                throw new Exception("Missing Item");
+                if (this.RelatedItem != null)
+                {
+                    _localItem = this.RelatedItem;
+                }
+                if (this.RelatedItem == null)
+                {
+                    throw new Exception("Missing Item");
+                }
             }
 
-            if (ast == AssociationTyp.Association ||
-                ast == AssociationTyp.Default ||
-                ast == AssociationTyp.Children ||
-                ast == AssociationTyp.Parallels ||
-                ast == AssociationTyp.Related)
+            if (_localItem != null)
             {
-                // Item = Parent, dto = Child 
-                await sqlService.Assign(this.Item, dto, ast);
-            }
-            else if (ast == AssociationTyp.Parents)
-            {
-                // DTO = Parent, Item = Child 
-                await sqlService.Assign(dto, this.Item, ast);
-            }
-            else
-            {
-                // NULL 
-                throw new Exception("Keine Association");
+                if (ast == AssociationTyp.Association ||
+                    ast == AssociationTyp.Default)
+                {
+                    // ASSIGN: Item = Parent, dto = Child 
+                    await sqlService.Assign(_localItem, dto, ast);
+                }
+                else if (ast == AssociationTyp.Children ||
+                    ast == AssociationTyp.Parallels ||
+                    ast == AssociationTyp.Related)
+                {
+                    // ASSIGN: Item = Parent, dto = Child 
+                    await sqlService.Assign(_localItem, dto, ast);
+                }
+                else if (ast == AssociationTyp.Parents)
+                {
+                    // DTO = Parent, Item = Child 
+                    await sqlService.Assign(dto, _localItem, ast);
+                }
+                else
+                {
+                    // NULL 
+                    throw new Exception("Keine Association");
+                }
             }
         }
         public async Task Remove(IDTO dto)
@@ -452,12 +472,12 @@ namespace theDatabase
             }
         }
 
-       
+
 
         public event PropertyChangedEventHandler? PropertyChanged;
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-        { 
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName)); 
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

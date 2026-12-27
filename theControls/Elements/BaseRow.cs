@@ -123,12 +123,30 @@ namespace theControls.Elements
             await Context.Remove(Item);
 
             // Message
-            AppMessage am = new AppMessage("ID", BusAction.Refresh, "Datensatz verbunden");
+            AppMessage am = new AppMessage("ID", BusAction.Refresh, "Datensatz weggeordnet");
             msg.Publish(am);
 
             if (OnDisconnect.HasDelegate)
             {
                 await OnDisconnect.InvokeAsync(Item);
+            }
+        }
+        public async Task Connect()
+        {
+            if (Context == null)
+            {
+                return;
+            }
+
+            await Context.Assign(Item);
+
+            // Message
+            AppMessage am = new AppMessage("ID", BusAction.Refresh, "Datensatz verbunden und zugeordnet");
+            msg.Publish(am);
+
+            if (OnConnect.HasDelegate)
+            {
+                await OnConnect.InvokeAsync(Item);
             }
         }
 
