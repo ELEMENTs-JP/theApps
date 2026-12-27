@@ -1,4 +1,16 @@
 ﻿
+
+
+
+
+
+
+
+
+
+
+
+
 window.initTooltips = function () {
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     tooltipTriggerList.forEach(function (el) {

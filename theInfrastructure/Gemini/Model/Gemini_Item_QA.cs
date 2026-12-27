@@ -14,6 +14,8 @@ public sealed record Gem_QA_Request(
     string Keywords,
     int AlternativesPerCategory,
     int WordsPerAnswer,
+    string Aufgabe,
+    string Unteraufgabe,
     IReadOnlyList<string> InScope,
     IReadOnlyList<string> OutOfScope
 );
@@ -93,8 +95,7 @@ public sealed class Gem_QA_Profile : IGeminiModelProfile<Gem_QA_Request, List<Ge
         if (!string.IsNullOrWhiteSpace(input.Role))
             sb.AppendLine($"Rolle: {input.Role.Trim()}");
 
-        sb.AppendLine("Aufgabe: Beantworte die folgende Frage aus verschiedenen, sinnvoll passenden Perspektiven/Kategorien.");
-        sb.AppendLine("Identifiziere und konstruiere die Kategorien zuerst selbstständig anhand der Frage und des Kontexts (z. B. Strategisch, Rechtlich, Finanziell, Technisch, Risiko, Kunde).");
+        sb.AppendLine($"Aufgabe: {input.Aufgabe} , {input.Unteraufgabe}");
 
         if (!string.IsNullOrWhiteSpace(input.Instructions))
             sb.AppendLine($"Zusätzliche Anweisungen: {input.Instructions.Trim()}");

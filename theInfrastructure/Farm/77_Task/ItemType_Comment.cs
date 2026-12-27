@@ -22,7 +22,16 @@ namespace theInfrastructure
             // Fields 
             List<IField> Fields = new List<IField>();
 
-            Fields.Add(new Field() { Title = "Comment", Typ = FieldTyp.TextArea, Column = "Comment", CSS = " col-12 col-md-6 col-lg-12 ", OnDevice = DeviceDisplay.Desktop });
+            Fields.Add(
+                new Field() 
+                { 
+                    Title = "Comment", 
+                    Typ = FieldTyp.TextArea, 
+                    Column = "Comment", 
+                    IsDescription = true,
+                    CSS = " col-12 col-md-12 col-lg-12 ", 
+                    OnDevice = DeviceDisplay.Desktop 
+                });
 
             return Fields;
         }

@@ -17,6 +17,11 @@
             <div class="p-1 text-muted">@this.ItemType.KiConfiguration.ListConfig.Description</div>
         </div>
 
+        <label class="label p-2">Parameter</label>
+        <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
+            <div class="p-1 text-muted">Aufgabe: @ItemType.KiConfiguration.ListConfig.Aufgabe</div>
+        </div>
+
         <TextBox Label="Anweisungen" Value="@Input"
                  ValueChanged="@(e => { Input = e; })" />
 
@@ -162,8 +167,6 @@
 </Canvas>
 
 @code {
-    [Parameter]
-    public string ModelId { get; set; } = "gemini-3.5-flash-lite";
 
     [Parameter]
     public IItemType ItemType { get; set; }
@@ -175,8 +178,8 @@
     private string SelectedCategory { get; set; } = string.Empty;
 
     private string Input { get; set; } = "";
-    private string AnzahlDerZuErstellendenEintraege { get; set; } = "7";
-    private string AnzahlDerWoerterJeEintrag { get; set; } = "120";
+    private string AnzahlDerZuErstellendenEintraege { get; set; } = "5";
+    private string AnzahlDerWoerterJeEintrag { get; set; } = "80";
     private string Stichworte { get; set; } = string.Empty;
     private string Rolle { get; set; } = string.Empty;
     private string Kontext { get; set; } = string.Empty;
@@ -200,14 +203,15 @@
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
+
+        // API Key 
         ApiKey = appService.KIConfiguration.GeminiApiKey;
+
+        // Konfiguration 
         this.Input = this.ItemType.KiConfiguration.ListConfig.Input;
         this.Kontext = this.ItemType.KiConfiguration.ListConfig.Kontext;
         this.Rolle = this.ItemType.KiConfiguration.ListConfig.Role;
-        await Init();
     }
-
-    private Task Init() => Task.CompletedTask;
 
     private static IReadOnlyList<string> SplitDescriptionParagraphs(string? description)
     {
@@ -243,7 +247,7 @@
             IGeminiModelProfile<Gem_List_Entries_Generation_Request, List<Gem_General_Result_Item>> profile =
       string.Equals(this.ItemType?.Name, "Customer", StringComparison.OrdinalIgnoreCase)
           ? new Gem_CustomerListProfile()
-          : new Gem_BusinessModelListProfile();
+          : new Gem_List_Profile();
 
             Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
         }
@@ -270,7 +274,6 @@
     {
         if (message.Id == "EditBox" && message.Action == BusAction.Refresh)
         {
-            await Init();
             await InvokeAsync(StateHasChanged);
         }
     }

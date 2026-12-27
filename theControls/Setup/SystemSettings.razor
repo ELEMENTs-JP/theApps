@@ -69,11 +69,7 @@ appService.Configuration.Save();     })" />
                                           loc.Configuration.Save(); })" />
 
 
-        @*         <LanguageSelector Value="@loc.Configuration.Sprache"
-                                              ValueChanged="@(e => {
-                                                loc.Configuration.Sprache = e.ID;
-                                                loc.Configuration.Save();
-                                            })" /> *@
+      
         <div class="border-bottom my-2"></div>
 
         <DropDown Label="Währung" Value="@loc.Configuration.Currency"
@@ -81,12 +77,7 @@ appService.Configuration.Save();     })" />
                   IDChanged="@(e => { loc.Configuration.Currency = e;
                                           loc.Configuration.Save(); })" />
 
-        @*      <CurrencySelector Value="@loc.Configuration.Currency"
-                                              ValueChanged="@(e =>
-                                                                                          {
-                                                                                              loc.Configuration.Currency = e.ID;
-                                                                                              loc.Configuration.Save();
-                                                                                          })" /> *@
+       
     </div>
 </div>
 

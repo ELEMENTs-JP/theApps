@@ -11,12 +11,12 @@ public sealed record Gem_Item_Optimize_Request(
     string Role,
     string Context,
     string Keywords,
+    string Aufgabe,
     int AlternativesCount,
     int WordsPerAlternative,
     IReadOnlyList<string> InScope,
     IReadOnlyList<string> OutOfScope
 );
-
 
 
 public sealed class Gem_Item_Optimize_Profile
@@ -69,7 +69,7 @@ public sealed class Gem_Item_Optimize_Profile
         if (!string.IsNullOrWhiteSpace(input.Role))
             sb.AppendLine($"Rolle: {input.Role.Trim()}");
 
-        sb.AppendLine($"Aufgabe: Erstelle alternative Sachverhalte. Analysiere den gegenwärtigen Sachverhalt, extrahiere wesentliche Sachverhalte, füge weitere wesentliche Sachverhalte hinzu, stimme die Sachverhalte aufeinander ab, prüfe insgesamt auf Stimmigkeit und formuliere den Sachverhalt kompakt neu. ");
+        sb.AppendLine($"Aufgabe: {input.Aufgabe} ");
         sb.AppendLine($"Anzahl der Alternativen: genau {count}. ");
         sb.AppendLine($"Umfang je Alternative: ca. {words} Wörter. ");
         sb.AppendLine("Vergib für jeden Eintrag eine fortlaufende Nummer (nr ab 1), einen prägnanten Titel (titel), eine passende Kategorie (kategorie, z. B. Monetarisierung, Zielgruppe, Kanäle, Kostenstruktur, Wertversprechen) und eine Beschreibung (description). ");

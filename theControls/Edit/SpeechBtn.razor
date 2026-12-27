@@ -1,0 +1,168 @@
+﻿@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@if (_isSupported)
+{
+    <div class="d-flex">
+        <div class="@ButtonClass"
+                title="@(_isSpeaking ? StopTitle : PlayTitle)"
+                aria-label="@(_isSpeaking ? StopTitle : PlayTitle)"
+                disabled="@(string.IsNullOrWhiteSpace(Text))"
+                @onclick="ToggleSpeechAsync">
+            @if (_isSpeaking)
+            {
+                <i class="bi bi-stop-fill" aria-hidden="true"></i>
+            }
+            else
+            {
+                <i class="bi bi-volume-up-fill" aria-hidden="true"></i>
+            }
+        </div>
+
+        @if (_isSpeaking)
+        {
+            <div class="@ButtonClass"
+                    title="@(_isPaused ? ResumeTitle : PauseTitle)"
+                    aria-label="@(_isPaused ? ResumeTitle : PauseTitle)"
+                    @onclick="TogglePauseAsync">
+                @if (_isPaused)
+                {
+                    <i class="bi bi-play-fill" aria-hidden="true"></i>
+                }
+                else
+                {
+                    <i class="bi bi-pause-fill" aria-hidden="true"></i>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Language { get; set; } = "de-DE";
+
+    [Parameter]
+    public string ButtonClass { get; set; } = "btn-action pointer";
+
+    [Parameter]
+    public string PlayTitle { get; set; } = "Vorlesen";
+
+    [Parameter]
+    public string StopTitle { get; set; } = "Stopp";
+
+    [Parameter]
+    public string PauseTitle { get; set; } = "Pause";
+
+    [Parameter]
+    public string ResumeTitle { get; set; } = "Fortsetzen";
+
+    private IJSObjectReference? _jsModule;
+    private DotNetObjectReference<SpeechBtn>? _dotNetRef;
+    private bool _isSupported;
+    private bool _isSpeaking;
+    private bool _isPaused;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        var assemblyName = GetType().Assembly.GetName().Name ?? string.Empty;
+        var ns = GetType().Namespace ?? string.Empty;
+
+        var relativeNamespace = ns.Equals(assemblyName, StringComparison.Ordinal)
+            ? string.Empty
+            : ns.StartsWith($"{assemblyName}.", StringComparison.Ordinal)
+                ? ns[(assemblyName.Length + 1)..]
+                : ns;
+
+        var folderPath = relativeNamespace.Replace('.', '/');
+        var modulePath = string.IsNullOrEmpty(folderPath)
+            ? $"./_content/{assemblyName}/SpeechBtn.razor.js"
+            : $"./_content/{assemblyName}/{folderPath}/SpeechBtn.razor.js";
+
+        try
+        {
+            _jsModule = await JS.InvokeAsync<IJSObjectReference>("import", modulePath);
+            _dotNetRef = DotNetObjectReference.Create(this);
+            _isSupported = await _jsModule.InvokeAsync<bool>("isSpeechSupported");
+        }
+        catch (JSException)
+        {
+            _isSupported = false;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ToggleSpeechAsync()
+    {
+        if (!_isSupported || _jsModule is null || string.IsNullOrWhiteSpace(Text))
+            return;
+
+        if (_isSpeaking)
+        {
+            await _jsModule.InvokeVoidAsync("stopSpeech");
+            _isSpeaking = false;
+            _isPaused = false;
+        }
+        else
+        {
+            _isSpeaking = true;
+            _isPaused = false;
+            await _jsModule.InvokeVoidAsync("startSpeech", Text, Language, _dotNetRef);
+        }
+    }
+
+    private async Task TogglePauseAsync()
+    {
+        if (!_isSupported || _jsModule is null || !_isSpeaking)
+            return;
+
+        if (_isPaused)
+        {
+            await _jsModule.InvokeVoidAsync("resumeSpeech");
+            _isPaused = false;
+        }
+        else
+        {
+            await _jsModule.InvokeVoidAsync("pauseSpeech");
+            _isPaused = true;
+        }
+    }
+
+    [JSInvokable]
+    public Task OnSpeechEndedAsync()
+    {
+        _isSpeaking = false;
+        _isPaused = false;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_jsModule is not null)
+            {
+                if (_isSpeaking)
+                {
+                    await _jsModule.InvokeVoidAsync("stopSpeech");
+                }
+                await _jsModule.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // Browser-Verbindung wurde bereits getrennt
+        }
+        finally
+        {
+            _dotNetRef?.Dispose();
+        }
+    }
+}

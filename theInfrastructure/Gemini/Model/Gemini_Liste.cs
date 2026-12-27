@@ -5,18 +5,16 @@ using System.Text.Json.Serialization;
 namespace theInfrastructure;
 
 public sealed record Gem_List_Entries_Generation_Request(
-    string Instructions,
-    string Role,
-    string Context,
-    string Keywords,
-    int Count,
-    int WordsPerItem,
-    string Aufgabe
+   string Instructions,
+   string Role,
+   string Context,
+   string Keywords,
+   int Count,
+   int WordsPerItem,
+   string Aufgabe
 );
 
-
-
-public sealed class Gem_BusinessModelListProfile
+public sealed class Gem_List_Profile
     : IGeminiModelProfile<Gem_List_Entries_Generation_Request, List<Gem_General_Result_Item>>
 {
     private static readonly JsonSerializerOptions ReadOpts = new()

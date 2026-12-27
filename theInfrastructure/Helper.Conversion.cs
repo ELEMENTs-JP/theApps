@@ -41,12 +41,12 @@ namespace theInfrastructure
             return result;
         }
 
-        public static Gem_GeneralDTO ToGemDTO(this IDTO dto)
+        public static Gem_GeneralDTO ToGemDTO(this IDTO dto, IAppService appService)
         {
             Gem_GeneralDTO newDTO = new();
             newDTO.GUID = dto.GUID;
             newDTO.Title = dto.Title;
-            newDTO.Content = dto.Content.ToSecureString();
+            newDTO.Content = dto.GetContent(appService).ToSecureString();
             newDTO.ItemType = dto.ItemType;
 
             foreach (ItemProperty prop in dto.Properties)
@@ -60,14 +60,14 @@ namespace theInfrastructure
 
             return newDTO;
         }
-        public static List<Gem_GeneralDTO> ToGemDTO(this List<IDTO> dtos)
+        public static List<Gem_GeneralDTO> ToGemDTO(this List<IDTO> dtos, IAppService appService)
         {
             List<Gem_GeneralDTO> items = new();
 
 
             foreach (IDTO dto in dtos)
             {
-                items.Add(dto.ToGemDTO());
+                items.Add(dto.ToGemDTO(appService));
             }
 
             return items;

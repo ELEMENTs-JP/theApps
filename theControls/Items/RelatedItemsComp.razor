@@ -1,6 +1,7 @@
-﻿
+﻿@using System.Diagnostics
+@using theControls.Generatoren
 
-@inject ISqlDatabaseService sql
+@inherits BaseCtl
 
 @if (RelatedItem != null && ItemType != null)
 {
@@ -22,11 +23,31 @@
         <Related>
             <div class="hstack align-items-center">
              
+                @if (ItemType.KiConfiguration.RelatedConfig.IsTasksKiActive && this.ItemType.Name == "Task")
+                {
+                    @* --- Related Configuration --- *@
+                    <KiTasksItems ItemType="@this.ItemType" Item="@RelatedItem.ToGemDTO(appService)"
+                                  OnItemClick="@(async e => {  await AssignRelatedItem(e.Item1, "Task", AssociationTyp.Children);  })" />
+                    
+                    <div class="vr mx-1"></div>
+                }
+                @if (sec.Configuration.DevelopmentMode == true && this.ItemType.Name == "Comment")
+                {
+                    @* --- Related Configuration --- *@
+                    <KiCommentItems Item="@RelatedItem.ToGemDTO(appService)"
+                            OnItemClick="@(async e => { await AssignRelatedItem(e.Item1, "Comment", AssociationTyp.Default); })" />
+                    
+                    <div class="vr mx-1"></div>
+                }
 
                 <ConnectComp ItemType="@ItemType" RelatedItem="@RelatedItem" 
                     Association="@this.Association" ButtonTitle=""
                      OnConnected="@( async e => { await OnConnect.InvokeAsync(e); })" />
+
                 <div class="vr mx-1"></div>
+                
+                
+                
 
                 @if (Helper.FileBoxVisibility(this.ItemType.Typ))
                 {
@@ -44,7 +65,7 @@
         </Related>
         <Content>
             <ItemsList ItemType="@ItemType" RelatedItem="@RelatedItem" ItemCSS=" p-1 "
-                OnDelete="@( async e => { await OnDelete.InvokeAsync(e); })"
+                       OnDelete="@( async e => { await OnDelete.InvokeAsync(e); })" IsEditable="@IsEditable"
                 OnDisconnect="@( async e => { await OnDisconnect.InvokeAsync(e); })"
                             Association="@this.Association" />
         </Content>
@@ -77,6 +98,9 @@
     [Parameter]
     public string CSS { get; set; } = string.Empty;
 
+    [Parameter]
+    public bool IsEditable { get; set; } = true;
+
     IItemType ItemType { get; set; }  // Related ItemType // Parent ItemType 
 
     [Parameter]
@@ -92,7 +116,6 @@
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-
     }
     protected override async Task OnParametersSetAsync()
     {
@@ -106,7 +129,6 @@
         {
             ItemType = null;    
         }
-
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -116,6 +138,43 @@
         {
             // this.StateHasChanged();
         }
+    }
+
+    private async Task AssignRelatedItem(Gem_General_Result_Item item, string ToCreateAndAssignItemType, AssociationTyp association)
+    {
+        // Item
+        if (RelatedItem is null)
+            return;
+
+        // ItemType
+        if (string.IsNullOrEmpty(ToCreateAndAssignItemType))
+        {
+            Debugger.Break();
+            return;
+        }
+
+        //
+        IQueryParameter c = QueryParameter.Default(item.Titel + " (" + item.Kategorie + ")");
+        c.GUID = Guid.NewGuid();
+        c.MasterGUID = sql.MasterGUID;
+        c.ItemType = ToCreateAndAssignItemType;
+
+        IQueryResult result = await sql.Create(c);
+        result = await sql.GetItem(c);
+
+        IDTO newItem = result.Items.FirstOrDefault();
+        if (newItem != null)
+        {
+            newItem.Title = item.Titel + " (" + item.Kategorie + ")";
+            newItem.SetContent(item.Description, appService);
+
+            await sql.Update(newItem);
+            RelatedItem.Assign(sql, newItem, association);
+        }
+
+        msg.Publish("Assign", BusAction.Refresh);
+        msg.Publish("Info", BusAction.Info, $"Eintrag \"{item.Titel}\" zugeordnet");
+        
     }
 
     [Parameter]

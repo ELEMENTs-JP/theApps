@@ -16,6 +16,9 @@ namespace theInfrastructure
             this.Order = 1;
             this.IsPathElement = true;
             Description = "Mit einer Aufgabe erfassen und verwalten Sie alle relevanten operativen Daten Ihres Projekts, wodurch Sie Informationsverluste vermeiden, den manuellen Abstimmungsaufwand im Team spürbar reduzieren und jederzeit eine verlässliche Datenbasis für fundierte unternehmerische Entscheidungen sowie effiziente Prozessabläufe schaffen.";
+
+            // Ki Configuration 
+            this.KiConfiguration = Helper.GetKiConfig(this.Name);
         }
 
         // Views 
@@ -27,7 +30,7 @@ namespace theInfrastructure
             // Views.Add(new EditView() { Name = "Priorization", Title = "Priorization", Typ = "", Description = "" });
             Views.Add(new EditView() { Name = "Ownership", Title = "Ownership", Typ = "", Description = "" });
             Views.Add(new EditView() { Name = "Estimation", Title = "Estimation", Typ = "", Description = "" });
-            Views.Add(new EditView() { Name = "Checks", Title = "Validierung", Typ = "", Description = "" });
+            //Views.Add(new EditView() { Name = "Checks", Title = "Validierung", Typ = "", Description = "" });
 
             return Views;
         }
@@ -37,28 +40,28 @@ namespace theInfrastructure
             // Fields 
             List<IField> Fields = new List<IField>();
 
-            if (view == "Checks")
-            {
-                Fields.Add(new Field()
-                {
-                    Title = "Notizen",
-                    Typ = FieldTyp.ListBox,
-                    Column = "Notizen",
-                    Description = ".",
-                    CSS = " col-12",
-                    OnDisplay = new FieldDisplay(false, false, false, false),
-                });
+            //if (view == "Checks")
+            //{
+            //    Fields.Add(new Field()
+            //    {
+            //        Title = "Notizen",
+            //        Typ = FieldTyp.ListBox,
+            //        Column = "Notizen",
+            //        Description = ".",
+            //        CSS = " col-12",
+            //        OnDisplay = new FieldDisplay(false, false, false, false),
+            //    });
 
-                Fields.Add(new Field()
-                {
-                    Title = "Notizen",
-                    Typ = FieldTyp.CheckListBox,
-                    Column = "Notizen",
-                    Description = ".",
-                    CSS = " col-12",
-                    OnDisplay = new FieldDisplay(false, false, false, false),
-                });
-            }
+            //    Fields.Add(new Field()
+            //    {
+            //        Title = "Notizen",
+            //        Typ = FieldTyp.CheckListBox,
+            //        Column = "Notizen",
+            //        Description = ".",
+            //        CSS = " col-12",
+            //        OnDisplay = new FieldDisplay(false, false, false, false),
+            //    });
+            //}
 
             if (view == "Estimation")
             {
@@ -152,9 +155,10 @@ namespace theInfrastructure
                 {
                     Title = "Aufgabe",
                     Description = "Beschreibt die inhaltliche Aufgabe.",
-                    Typ = FieldTyp.TextArea,
+                    Typ = FieldTyp.Markdown,
+                    IsDescription = true,
                     Column = "Description",
-                    CSS = " col-12 col-md-6 col-lg-6 ",
+                    CSS = " col-12 col-md-12 col-lg-12 ",
                     OnDevice = DeviceDisplay.Desktop,
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
@@ -164,7 +168,7 @@ namespace theInfrastructure
                     Description = "Beschreibt das erwartete Ergebnis.",
                     Typ = FieldTyp.TextArea,
                     Column = "Result",
-                    CSS = " col-12 col-md-6 col-lg-6 ",
+                    CSS = " col-12 col-md-12 col-lg-12 ",
                     OnDevice = DeviceDisplay.Desktop,
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });

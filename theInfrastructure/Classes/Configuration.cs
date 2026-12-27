@@ -74,6 +74,7 @@ namespace theInfrastructure
         public bool AllowDauerhafteAnmeldung { get; set; } = true;
         public bool FocusOnRegister { get; set; } = false;
         public bool Chat { get; set; } = true;
+        public bool DevelopmentMode { get; set; } = false;
 
         public void Save()
         {

@@ -23,7 +23,7 @@
                            Items="@Context.Items">
             <ItemTemplate Context="item">
                 <ListItem @key="@item.GUID" ItemType="@ItemType" Item="@item" RelatedItem="@RelatedItem" 
-                            ExtendedView="@ExtendedView" ItemCSS="@ItemCSS"
+                            ExtendedView="@ExtendedView" ItemCSS="@ItemCSS" IsEditable="@IsEditable"
                           OnConnect="@( async e => { await OnConnect.InvokeAsync(e); })"
                           OnDelete="@( async e => { await OnDelete.InvokeAsync(e); })"
                           OnUpdate="@( async e => { await OnUpdate.InvokeAsync(e); })"
@@ -62,6 +62,9 @@
 
     [Parameter]
     public bool ShowID { get; set; } = true;
+
+    [Parameter]
+    public bool IsEditable { get; set; } = false;
 
     [Parameter]
     public string Title { get; set; } = string.Empty;

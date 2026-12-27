@@ -5,13 +5,14 @@ using theGeneration;
 
 namespace theInfrastructure;
 
-public sealed record Gem_BM_Request(
+public sealed record Gem_DEV_Request(
     Gem_GeneralDTO Item,
-    string BusinessModelText,
+    string Text,
     string Instructions,
     string Role,
     string Context,
     string Keywords,
+    string Aufgabe,
     int EntriesPerCategory,
     int WordsPerEntry,
     IReadOnlyList<string> InScope,
@@ -20,26 +21,26 @@ public sealed record Gem_BM_Request(
 
 
 
-public sealed class Gem_BMC_Profile
-    : IGeminiModelProfile<Gem_BM_Request, List<Gem_General_Result_Item>>
+public sealed class Gem_DEV_Profile
+    : IGeminiModelProfile<Gem_DEV_Request, List<Gem_General_Result_Item>>
 {
     private static readonly JsonSerializerOptions ReadOpts = new()
     {
         PropertyNameCaseInsensitive = true
     };
 
-    private static readonly string[] CanvasCategories =
-    [
-        "Key Partners",
-        "Key Activities",
-        "Key Resources",
-        "Value Propositions",
-        "Customer Relationships",
-        "Channels",
-        "Customer Segments",
-        "Cost Structure",
-        "Revenue Streams"
-    ];
+    //private static readonly string[] CanvasCategories =
+    //[
+    //    "Key Partners",
+    //    "Key Activities",
+    //    "Key Resources",
+    //    "Value Propositions",
+    //    "Customer Relationships",
+    //    "Channels",
+    //    "Customer Segments",
+    //    "Cost Structure",
+    //    "Revenue Streams"
+    //];
 
     public Gem_TransportConfig Transport { get; init; } = new(
              ApiVersion: Gem_ApiVersion.V1,
@@ -73,25 +74,25 @@ public sealed class Gem_BMC_Profile
         required = new[] { "elements" }
     };
 
-    public string BuildPrompt(Gem_BM_Request input)
+    public string BuildPrompt(Gem_DEV_Request input)
     {
         var sb = new StringBuilder();
 
         if (!string.IsNullOrWhiteSpace(input.Role))
             sb.AppendLine($"Rolle: {input.Role.Trim()}");
 
-        sb.AppendLine("Erstelle Einträge für das Business Model Canvas auf Deutsch.");
+        sb.AppendLine($"Aufgabe: {input.Aufgabe}");
         sb.AppendLine($"Erstelle genau {Math.Max(1, input.EntriesPerCategory)} einzelne Einträge pro Kategorie.");
         sb.AppendLine($"Jeder Eintrag soll ca. {Math.Max(20, input.WordsPerEntry)} Wörter umfassen.");
-        sb.AppendLine($"Kategorien: {string.Join(", ", CanvasCategories)}.");
+        //sb.AppendLine($"Kategorien: {string.Join(", ", CanvasCategories)}.");
         sb.AppendLine();
 
         string title = input.Item?.Title ?? string.Empty;
         if (!string.IsNullOrWhiteSpace(title))
             sb.AppendLine($"Titel: {title}");
 
-        if (!string.IsNullOrWhiteSpace(input.BusinessModelText))
-            sb.AppendLine($"Geschäftsmodell: {input.BusinessModelText}");
+        if (!string.IsNullOrWhiteSpace(input.Text))
+            sb.AppendLine($"Geschäftsmodell: {input.Text}");
 
         if (!string.IsNullOrWhiteSpace(input.Context))
             sb.AppendLine($"Kontext: {input.Context.Trim()}");
@@ -121,12 +122,12 @@ public sealed class Gem_BMC_Profile
         if (!doc.RootElement.TryGetProperty("elements", out var elementsProp) ||
             elementsProp.ValueKind != JsonValueKind.Array)
         {
-            throw new InvalidOperationException($"Canvas-Einträge konnten nicht geparst werden. Rohdaten: {rawJson}");
+            throw new InvalidOperationException($"Einträge konnten nicht geparst werden. Rohdaten: {rawJson}");
         }
 
         var result = JsonSerializer.Deserialize<List<Gem_General_Result_Item>>(elementsProp.GetRawText(), ReadOpts);
         if (result is null || result.Count == 0)
-            throw new InvalidOperationException($"Canvas-Einträge konnten nicht geparst werden. Rohdaten: {rawJson}");
+            throw new InvalidOperationException($"Einträge konnten nicht geparst werden. Rohdaten: {rawJson}");
 
         return result;
     }

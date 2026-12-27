@@ -2,10 +2,10 @@
 @inherits BaseCtl
 
 <div class="border-bottom">
-    <h1 class="h1">Testedaten erzeugen</h1>
+    <h1 class="h1">Entwicklungs- und Testkonfiguration</h1>
 </div>
 
-<div class="row g-0 align-items-center">
+<div class="row g-0 align-items-center border-top py-1">
     <div class="col p-2">
         <strong>Testdaten erzeugen</strong>
     </div>
@@ -17,7 +17,7 @@
 </div>
 
 
-<div class="row g-0 align-items-center">
+<div class="row g-0 align-items-center border-top py-1">
     <div class="col p-2">
         <strong>MessageBox texten</strong>
     </div>
@@ -25,6 +25,19 @@
         <div class="btn btn-primary" @onclick="SendMessage">
             Nachricht verschicken...
         </div>
+    </div>
+</div>
+
+<div class="row g-0 align-items-center border-top py-1">
+    <div class="col p-2">
+        <strong>Entwicklermodus</strong>
+    </div>
+    <div class="col-auto p-2">
+        
+        <CheckBox Label="Entwicklungsmodus" Value="@base.sec.Configuration.DevelopmentMode.ToSecureString()"
+                  ValueChanged="@(e => { base.sec.Configuration.DevelopmentMode = e.ToSecureBool();
+                      base.sec.Configuration.Save(); })" />
+
     </div>
 </div>
 

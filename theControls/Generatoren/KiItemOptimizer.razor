@@ -4,16 +4,21 @@
 @inherits BaseCtl
 @inject GeminiApiService GeminiService
 
-<Canvas Title="optimieren">
+<Canvas Title="Inhaltsoptimierung">
     <Button>
-        <span>optimieren<i class="bi bi-stars ps-2"></i></span>
+        <span>Optimierung<i class="bi bi-stars ps-2"></i></span>
     </Button>
     <Content>
 
-        <label class="label p-2">Geschäftsmodell</label>
+        <label class="label p-2">Optimierung des Eintrags</label>
         <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
-            <div class="p-1 fw-bold">@Item.Title</div>
+            <div class="p-1 fw-bold">@( ItemType.Title + ": " + Item.Title)</div>
             <div class="p-1 text-muted">@Text</div>
+        </div>
+
+        <label class="label p-2">Parameter</label>
+        <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
+            <div class="p-1 text-muted">Aufgabe: @ItemType.KiConfiguration.OptimizerConfig.Aufgabe</div>
         </div>
 
         <TextBox Label="Anweisungen" Value="@Input"
@@ -186,7 +191,7 @@
         if (Item is null)
             return Task.CompletedTask;
 
-        Text = Item["Value"].ToSecureString();
+        Text = Item.Content.ToSecureString();
 
         inScope = ParseScopeList("In-Scope");
         outofScope = ParseScopeList("Out-of-Scope");
@@ -230,6 +235,7 @@
                 Role: Rolle,
                 Context: Kontext,
                 Keywords: Stichworte,
+                Aufgabe: ItemType.KiConfiguration.OptimizerConfig.Aufgabe,
                 AlternativesCount: alternativesCount,
                 WordsPerAlternative: wordsPerAlternative,
                 InScope: inScope.Select(x => x.Text!).ToList(),

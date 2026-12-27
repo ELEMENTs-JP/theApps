@@ -21,6 +21,17 @@ namespace theInfrastructure
             List<IField> Fields = new List<IField>();
 
             Fields.Add(new Field() { Title = "Beschreibung", Typ = FieldTyp.HR });
+
+            Fields.Add(new Field()
+            {
+                Title = "Frage",
+                Typ = FieldTyp.Text,
+                Column = "Frage",
+                CSS = " col-12 col-md-12 col-lg-12 col-xl-12 ",
+                OnDisplay = new() { Add = true, Edit = true, Table = false, Related = false },
+                OnDevice = DeviceDisplay.Desktop
+            });
+
             Fields.Add(new Field() 
             { 
                 Title = "Antwort", 
@@ -28,7 +39,7 @@ namespace theInfrastructure
                 Column = "Note", 
                 IsDescription = true,
                 CSS = " col-12 col-md-12 col-lg-12 col-xl-12 ", 
-                OnDisplay = new() { Add = false, Edit = true, Related = false, Table = false },
+                OnDisplay = new() { Add = false, Edit = true, Table = false, Related = false },
                 OnDevice = DeviceDisplay.Desktop 
             });
 

@@ -20,6 +20,8 @@ namespace theInfrastructure
 
             // Related ItemTypes for Search 
             RelatedItemTypes = new() { new() { ItemType = "Milestone" }, new() { ItemType = "Task" } };
+
+            this.KiConfiguration = Helper.GetKiConfig(this.Name);
         }
 
         // Views 
@@ -63,7 +65,8 @@ namespace theInfrastructure
                     Title = "Inhalt",
                     Typ = FieldTyp.Markdown,
                     CSS = "col-12",
-                    Description = "Inhalt des Meilensteins",
+                    IsDescription = true,
+                    Description = "Inhalt des Projektes",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
 

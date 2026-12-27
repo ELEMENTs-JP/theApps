@@ -1,7 +1,7 @@
 ﻿
 
 
-<div class="d-flex align-items-center hover rounded pointer px-2 p-1" data-bs-toggle="offcanvas"
+<div class="d-flex align-items-center hover rounded pointer px-1 p-05 @ButtonCSS" data-bs-toggle="offcanvas"
      data-bs-target="@("#" + ID)">
     @Button
 </div>
@@ -31,6 +31,9 @@
 
     [Parameter]
     public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ButtonCSS { get; set; } = string.Empty;
 
 
     [Parameter]

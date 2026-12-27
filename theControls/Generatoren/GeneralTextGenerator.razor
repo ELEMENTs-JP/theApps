@@ -24,15 +24,17 @@
       
                 @if (this.ItemType.KiConfiguration.DeveloperConfig.IsItemDeveloperActive)
                 {
-                    <KiItemEntwicklung ItemType="@this.ItemType" Item="@Context.Item.ToGemDTO()"
-                                       OnItemClick="@( async e => { await AssignElement(e, this.ItemType.KiConfiguration.DeveloperConfig.ToCreateAndAssignItemType); })" />
+                    <KiItemEntwicklung ItemType="@this.ItemType" Item="@Context.Item.ToGemDTO(appService)"
+                                       OnItemClick="@( async e => { await AssignElement(e.Item1, 
+                                this.ItemType.KiConfiguration.DeveloperConfig.ToCreateAndAssignItemType, 
+                                            e.Item2); })" />
                     <div class="small text-muted px-2">Eintrag weiter entwickeln</div>
                 }
               
                 @if (this.ItemType.KiConfiguration.OptimizerConfig.IsItemOptimizerActive)
                 {
                     <div class="my-2"></div>
-                    <KiItemOptimizer ItemType="@this.ItemType" Item="@Context.Item.ToGemDTO()"
+                    <KiItemOptimizer ItemType="@this.ItemType" Item="@Context.Item.ToGemDTO(appService)"
                                             OnItemClick="@( async e => { await UpdateElement(e); })" />
                     <div class="small text-muted px-2">Eintrag optimieren</div>
                 }
@@ -40,8 +42,8 @@
                 @if (this.ItemType.KiConfiguration.QAConfig.IsItemQAActive)
                 {
                     <div class="my-2"></div>
-                    <KiItemQuestionAnswer ItemType="@this.ItemType" Item="@Context.Item.ToGemDTO()"
-                                          OnItemClick="@( async e => { await AssignElement(e, "QA", AssociationTyp.Default); })" />
+                    <KiItemQuestionAnswer ItemType="@this.ItemType" Item="@Context.Item.ToGemDTO(appService)"
+                                          OnItemClick="@( async e => { await AssignElement(e.Item1, "QA", e.Item2, AssociationTyp.Default); })" />
                     <div class="small text-muted px-2">Fragen zum Eintrag beantworten</div>
                 }
             }
@@ -94,7 +96,9 @@
         msg.Publish("Item", BusAction.Refresh);
         msg.Publish("Info", BusAction.Info, $"Eintrag \"{item.Titel}\" aktualisiert");
     }
-    private async Task AssignElement(Gem_General_Result_Item item, string ToCreateAndAssignItemType, AssociationTyp association = AssociationTyp.Connection)
+    private async Task AssignElement(Gem_General_Result_Item item, 
+                            string ToCreateAndAssignItemType, string Input,
+                                AssociationTyp association = AssociationTyp.Connection)
     {
         // Item 
         if (Context.Item is null)
@@ -121,6 +125,11 @@
         {
             newItem.Title = item.Titel + " (" + item.Kategorie + ")";
             newItem.SetContent(item.Description, appService);
+
+            if (ToCreateAndAssignItemType == "QA" && !string.IsNullOrEmpty(Input))
+            {
+                newItem["Frage"] = Input;
+            }
 
             await sql.Update(newItem);
             Context.Item.Assign(sql, newItem, association);

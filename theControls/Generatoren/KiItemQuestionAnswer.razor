@@ -16,6 +16,12 @@
             <div class="p-1 text-muted">@Text</div>
         </div>
 
+        <label class="label p-2">Parameter</label>
+        <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
+            <div class="p-1 text-muted">Aufgabe: @ItemType.KiConfiguration.QAConfig.Aufgabe</div>
+            <div class="p-1 text-muted">Unteraufgabe:  @ItemType.KiConfiguration.QAConfig.Unteraufgabe</div>
+        </div>
+
         <TextBox Label="Anweisungen" Value="@Input"
                  ValueChanged="@(e => { Input = e; })" />
 
@@ -25,7 +31,7 @@
         <div class="row g-0">
             <div class="col-6 p-1">
                 <TextBox Label="Rolle" Value="@Rolle"
-                         Placeholder="Formuliere eine Rolle mit der Gemini die Aufgabe betrachten soll..."
+                         Placeholder="Formuliere eine Rolle mit der Gemini die Frage beantworten soll..."
                          ValueChanged="@(e => { Rolle = e; })" />
             </div>
             <div class="col-6 p-1">
@@ -117,8 +123,11 @@
                         @story.Kategorie
                     </div>
                     <div class="col-auto p-1">
+                        <SpeechBtn Text="@story.Description" />
+                    </div>
+                    <div class="col-auto p-1">
                         <button type="button" class="btn btn-sm btn-outline-primary"
-                                @onclick="@(async () => await OnItemClick.InvokeAsync(story))">
+                                @onclick="@(async () => await OnItemClick.InvokeAsync((story,this.Input)))">
                             verwenden
                         </button>
                     </div>
@@ -139,14 +148,17 @@
     public IItemType ItemType { get; set; } = default!;
 
     [Parameter]
-    public EventCallback<Gem_General_Result_Item> OnItemClick { get; set; }
+    public EventCallback<(Gem_General_Result_Item, string)> OnItemClick { get; set; }
 
     private string QaTitle => ItemType?.KiConfiguration?.QAConfig?.Title ?? "QA Generator";
 
     private string ApiKey { get; set; } = string.Empty;
+
+    // Parameter 
     private string Text { get; set; } = string.Empty;
     private string SelectedCategory { get; set; } = string.Empty;
 
+    // Konfiguration 
     private string Input { get; set; } = string.Empty;
     private string Anzahl_Perspektiven { get; set; } = "3";
     private string Anzahl_Woerter { get; set; } = "50";
@@ -154,6 +166,7 @@
     private string Rolle { get; set; } = string.Empty;
     private string Kontext { get; set; } = string.Empty;
 
+    // Internal 
     private string ErrorMessage { get; set; } = string.Empty;
     private bool IsLoading { get; set; }
 
@@ -188,14 +201,14 @@
         if (Item is null)
             return Task.CompletedTask;
 
-        // Parent // Related 
-        Text = Item["Value"].ToSecureString();
-
         // Configuration 
         this.Input = ItemType?.KiConfiguration?.QAConfig?.Input ?? "Was ist hierfür notwendig?";
         this.Rolle = ItemType?.KiConfiguration?.QAConfig?.Role ?? "Fachexperte";
         this.Anzahl_Perspektiven = ItemType?.KiConfiguration?.QAConfig?.Anzahl_Perspektiven.ToSecureString();
         this.Anzahl_Woerter = ItemType?.KiConfiguration?.QAConfig?.Anzahl_Woerter.ToSecureString();
+
+        // Parameter 
+        Text = Item.Content.ToSecureString();
         this.inScope = ParseScopeList("In-Scope");
         this.outofScope = ParseScopeList("Out-of-Scope");
 
@@ -239,6 +252,8 @@
                 Role: Rolle,
                 Context: Kontext,
                 Keywords: Stichworte,
+                Aufgabe: ItemType?.KiConfiguration.QAConfig.Aufgabe,
+                Unteraufgabe: ItemType?.KiConfiguration.QAConfig.Unteraufgabe,
                 AlternativesPerCategory: entriesPerCategory,
                 WordsPerAnswer: wordsPerEntry,
                 InScope: inScope.Select(x => x.Text!).ToList(),
@@ -270,7 +285,7 @@
     {
         foreach (var story in FilteredElemente.ToList())
         {
-            await OnItemClick.InvokeAsync(story);
+            await OnItemClick.InvokeAsync((story, this.Input));
         }
     }
 
