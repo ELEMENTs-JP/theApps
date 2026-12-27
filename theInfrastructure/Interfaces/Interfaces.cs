@@ -165,6 +165,9 @@ namespace theInfrastructure
         Task<IQueryResult> GetRelatedItems(
             IDTO dto, string ItemType, AssociationTyp Typ = AssociationTyp.Association);
 
+        Task<List<IDTO>> GetChildren(IDTO dto, string ItemType);
+        Task<List<IDTO>> GetParents(IDTO dto, string ItemType);
+
     }
     public interface IQueryResult
     {
@@ -216,6 +219,8 @@ namespace theInfrastructure
         // Helper 
         Task<List<IDTO>> GetRelatedItems(ISqlDatabaseService sql,
               string ItemType, AssociationTyp typ = AssociationTyp.Children);
+        Task<List<IDTO>> GetChildren(ISqlDatabaseService sql, string ItemType);
+        Task<List<IDTO>> GetParents(ISqlDatabaseService sql, string ItemType);
         void Assign(ISqlDatabaseService sql, IDTO dtoToAssign, AssociationTyp typ = AssociationTyp.Children);
         Task Remove(ISqlDatabaseService sql, IDTO dtoToRemove);
         Task Save(ISqlDatabaseService sql);

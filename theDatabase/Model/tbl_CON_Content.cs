@@ -235,6 +235,18 @@ namespace theDatabase
             await sql.Remove(parent, dtoToRemove);
         }
 
+        public async Task<List<IDTO>> GetChildren(ISqlDatabaseService sql, string ItemType)
+        {
+            IDTO related = this as IDTO;
+            return await sql.GetChildren(related, ItemType);
+        }
+        public async Task<List<IDTO>> GetParents(ISqlDatabaseService sql, string ItemType)
+        {
+            IDTO related = this as IDTO;
+            return await sql.GetParents(related, ItemType);
+        }
+
+
         public async Task Save(ISqlDatabaseService sql)
         {
             IDTO item = this as IDTO;

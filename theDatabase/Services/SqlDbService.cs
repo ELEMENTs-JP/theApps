@@ -790,7 +790,6 @@ namespace theDatabase
 
             return result;
         }
-
         public async Task<IQueryResult> GetItem(Guid itemGUID, Guid masterGUID, string itemType)
         {
             IQueryResult result = new QueryResult { Status = "OK", Message = "" };
@@ -846,7 +845,6 @@ namespace theDatabase
 
             return result;
         }
-
         public async Task<IQueryResult> Update(IDTO dto)
         {
             IQueryResult result = new QueryResult { Status = "OK", Message = "" };
@@ -942,7 +940,6 @@ namespace theDatabase
 
             return result;
         }
-
         public async Task<IQueryResult> ChangeItemType(IDTO dto, string newItemType)
         {
             IQueryResult result = new QueryResult { Status = "OK", Message = "" };
@@ -1019,9 +1016,7 @@ namespace theDatabase
 
             return info;
         }
-
-        // Helper 
-        private async Task<List<IDTO>> GetChildren(IDTO dto, string ItemType, AssociationTyp typ)
+        public async Task<List<IDTO>> GetChildren(IDTO dto, string ItemType) 
         {
             List<IDTO> resultList = new List<IDTO>();
 
@@ -1033,8 +1028,7 @@ namespace theDatabase
                                    join content in ctx.tbl_CON_Content
                                      on relation.ChildGUID equals content.GUID // Definiert die Child Beziehung 
                                    where relation.ParentGUID == dto.GUID // Definiert die von Oben abwärts Richtung 
-                                      && content.ItemType == ItemType
-                                      && (relation.RelationType == typ.ToSecureEnumString())
+                                      && content.ItemType == ItemType // && (relation.RelationType == typ.ToSecureEnumString())
                                    select new
                                    {
                                        Content = content,
@@ -1061,7 +1055,7 @@ namespace theDatabase
 
             return resultList;
         }
-        private async Task<List<IDTO>> GetParents(IDTO dto, string ItemType, AssociationTyp typ)
+        public async Task<List<IDTO>> GetParents(IDTO dto, string ItemType) 
         {
             List<IDTO> resultList = new List<IDTO>();
             try
@@ -1072,8 +1066,7 @@ namespace theDatabase
                                    join content in ctx.tbl_CON_Content
                                      on relation.ParentGUID equals content.GUID
                                    where relation.ChildGUID == dto.GUID
-                                      && content.ItemType == ItemType
-                                      && (relation.RelationType == typ.ToSecureEnumString())
+                                      && content.ItemType == ItemType // && (relation.RelationType == typ.ToSecureEnumString())
                                    select new
                                    {
                                        Content = content,
@@ -1100,7 +1093,7 @@ namespace theDatabase
         }
 
 
-
+        // Helper 
         public async Task<List<IDTO>> GetAll(IDTO dto, string ItemType, AssociationTyp typ)
         {
             // Result List
@@ -1236,8 +1229,6 @@ namespace theDatabase
         }
 
 
-
-
         public async Task<List<IDTO>> GetAll_ohneChunks(IDTO dto, string ItemType, AssociationTyp typ)
         {
             List<IDTO> resultList = new List<IDTO>();
@@ -1311,152 +1302,8 @@ namespace theDatabase
 
             return resultList.DistinctBy(se => se.GUID).ToList();
         }
-        private async Task<List<IDTO>> GetAll_obsolete_old(IDTO dto, string ItemType, AssociationTyp typ)
-        {
-            List<IDTO> resultList = new List<IDTO>();
-
-            try
-            {
-                using SQLDbContext ctx = GetContext();
-
-                var query = await (from content in ctx.tbl_CON_Content
-
-                                       // Suche Relationen, wo Content das Parent ist und dto.GUID das Child
-                                   join pr in ctx.tbl_TEC_Relation
-                                     on new { Parent = content.GUID, Child = dto.GUID }
-                                 equals new { Parent = pr.ParentGUID, Child = pr.ChildGUID } into parentRelations
-                                   from pr in parentRelations.DefaultIfEmpty()
-
-                                       // Suche Relationen, wo Content das Child ist und dto.GUID das Parent
-                                   join cr in ctx.tbl_TEC_Relation
-                                     on new { Child = content.GUID, Parent = dto.GUID }
-                                 equals new { Child = cr.ChildGUID, Parent = cr.ParentGUID } into childRelations
-                                   from cr in childRelations.DefaultIfEmpty()
-
-                                       // Es dürfen nur Einträge geladen werden, die mindestens eine Treffer-Relation haben
-                                   where (pr != null || cr != null)
-                                      && (string.IsNullOrEmpty(ItemType) || content.ItemType == ItemType)
-
-                                   select new
-                                   {
-                                       Content = content,
-                                       RelationType = pr != null ? pr.RelationType : cr.RelationType
-                                   }).Distinct().ToListAsync();
-
-                foreach (var item in query)
-                {
-                    if (item.Content is IDTO dtoItem)
-                    {
-                        dtoItem.RelationType = item.RelationType;
-                        resultList.Add(dtoItem);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-
-            }
-
-            return resultList.DistinctBy(se => se.GUID).ToList();
-        }
-        public async Task<List<IDTO>> GetAll_obsolete_new(IDTO dto, string ItemType, AssociationTyp typ)
-        {
-            List<IDTO> resultList = new List<IDTO>();
-
-            try
-            {
-                using SQLDbContext ctx = GetContext();
-
-                bool ignoreRelationType = typ == AssociationTyp.NULL;
-                string relationTypeString = typ.ToString();
-
-                var query = await (from content in ctx.tbl_CON_Content.AsNoTracking()
-
-                                       // Parent-Suche (Content = Parent, dto = Child)
-                                   join pr in ctx.tbl_TEC_Relation.AsNoTracking().Where(se => ignoreRelationType || se.RelationType == relationTypeString)
-                                     on new { Parent = content.GUID, Child = dto.GUID }
-                                 equals new { Parent = pr.ParentGUID, Child = pr.ChildGUID } into parentRelations
-                                   from pr in parentRelations.DefaultIfEmpty()
-
-                                       // Child-Suche (Content = Child, dto = Parent)
-                                   join cr in ctx.tbl_TEC_Relation.AsNoTracking().Where(se => ignoreRelationType || se.RelationType == relationTypeString)
-                                     on new { Child = content.GUID, Parent = dto.GUID }
-                                 equals new { Child = cr.ChildGUID, Parent = cr.ParentGUID } into childRelations
-                                   from cr in childRelations.DefaultIfEmpty()
-
-                                       // Filter: Mindestens eine RelationTreffer & ItemType-Prüfung
-                                   where (pr != null || cr != null)
-                                      && (string.IsNullOrEmpty(ItemType) || content.ItemType == ItemType)
-
-                                   select new
-                                   {
-                                       Content = content,
-                                       RelationType = pr != null ? pr.RelationType : cr.RelationType
-                                   }).Distinct().ToListAsync();
-
-                foreach (var item in query)
-                {
-                    if (item.Content is IDTO dtoItem)
-                    {
-                        dtoItem.RelationType = item.RelationType;
-                        resultList.Add(dtoItem);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"FAIL: {ex.Message}");
-                Debugger.Break();
-            }
-
-            return resultList.DistinctBy(se => se.GUID).ToList();
-        }
-
-        //public async Task<IQueryResult> GetRelatedItemsObsolete(IDTO dto, string ItemType,
-        //                    AssociationTyp Typ = AssociationTyp.Association)
-        //{
-        //    IQueryResult info = new QueryResult { Status = "OK", Message = "" };
-        //    // Helper.DirectionByAssociation(ast) 
-        //    RelationDirection direction = Helper.DirectionByAssociation(Typ);
-        //    try
-        //    {
-        //        await using (SQLiteContext ctx = GetContext())
-        //        {
-        //            // Richtungsbedingung vorab und kompakt kapseln
-        //            var query = from content in ctx.tbl_CON_Content
-        //                        join relation in ctx.tbl_TEC_Relation
-        //                        on 1 equals 1 // Expliziter JOIN für flexible WHERE-Bedingung
-        //                        where content.ItemType == ItemType
-        //                           && (Typ == AssociationTyp.NULL ||
-        //                                Typ == AssociationTyp.Association ||
-        //                                relation.RelationType == Typ.ToSecureEnumString())
-        //                           && (
-        //                               (direction != RelationDirection.Parents && relation.ParentGUID == dto.GUID && relation.ChildGUID == content.GUID) ||
-        //                               (direction != RelationDirection.Children && relation.ChildGUID == dto.GUID && relation.ParentGUID == content.GUID)
-        //                              )
-        //                        select new { content, relation.RelationType };
-
-        //            // Asynchrone Datenbankabfrage ohne unnötige In-Memory-Konvertierung
-        //            var dbResult = await query.ToListAsync();
-
-        //            List<IDTO> result = dbResult.ConvertAll(x =>
-        //            {
-        //                IDTO dtoItem = (IDTO)x.content;
-        //                dtoItem.RelationType = x.RelationType;
-        //                return dtoItem;
-        //            });
-
-        //            info.Items = result;
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        info.Status = "FAIL";
-        //        info.Message = ex.Message;
-        //    }
-
-        //    return info;
-        //}
+        
+       
         public async Task<IQueryResult> Assign(IDTO parent, IDTO child, AssociationTyp Typ = AssociationTyp.Association)
         {
             IQueryResult info = new QueryResult { Status = "OK", Message = "" };

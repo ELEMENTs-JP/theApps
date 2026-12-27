@@ -84,6 +84,14 @@ namespace theInfrastructure
         {
             return new List<IDTO>();
         }
+        public async Task<List<IDTO>> GetChildren(ISqlDatabaseService sql, string ItemType)
+        {
+            return new List<IDTO>();
+        }
+        public async Task<List<IDTO>> GetParents(ISqlDatabaseService sql, string ItemType)
+        {
+            return new List<IDTO>();
+        }
         public void Assign(ISqlDatabaseService sql,
                 IDTO dtoToAssign, AssociationTyp typ = AssociationTyp.Children)
         {

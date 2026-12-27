@@ -14,11 +14,14 @@ namespace theControls.Elements
 {
     public class BaseList : ComponentBase, IAsyncDisposable
     {
-        [Inject]public IMessagingBusService bus { get; set; } = default!;
+        [Inject]
+        public IMessagingBusService bus { get; set; } = default!;
 
-        [Inject]public ISqlDatabaseService sql { get; set; } = default!;
+        [Inject]
+        public ISqlDatabaseService sql { get; set; } = default!;
 
-        [Inject]public ISecurityService sec { get; set; } = default!;
+        [Inject]
+        public ISecurityService sec { get; set; } = default!;
 
         [Parameter]
         public AssociationTyp Association { get; set; } = AssociationTyp.NULL;

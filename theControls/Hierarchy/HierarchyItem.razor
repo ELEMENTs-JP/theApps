@@ -95,16 +95,16 @@
 
         if (Mode == HierarchyMode.Related)
         {
-            // IItemType parent = await appService.BuildItemType(this.ItemType);
-            // RelatedItemTypes = await parent.GetItemTypes(AssociationTyp.Children);
-            // RelatedItems.Clear();
+            IItemType parent = this.ItemType;
+            RelatedItemTypes = await parent.GetItemTypes(AssociationTyp.Children);
+            RelatedItems.Clear();
 
-            // foreach (IItemType it in RelatedItemTypes)
-            // {
-            //     RelatedItem = Item;
-            //     List<IDTO> relatedItems = await RelatedItem.GetRelatedItems(sql, it.Name, AssociationTyp.Children);
-            //     RelatedItems.AddRange(relatedItems);
-            // }
+            foreach (IItemType it in RelatedItemTypes)
+            {
+                RelatedItem = Item;
+                List<IDTO> relatedItems = await RelatedItem.GetChildren(sql, it.Name);
+                RelatedItems.AddRange(relatedItems);
+            }
         }
     }
 

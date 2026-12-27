@@ -276,6 +276,61 @@ namespace theDatabase
             return _items;
         }
 
+        public async Task<List<IDTO>> ChildrenItems(string itemType) // , AssociationTyp ast = AssociationTyp.Association
+        {
+            List<IDTO> _items = new List<IDTO>();
+
+            if (sqlService == null)
+                return _items;
+
+            if (ItemType == null)
+                return _items;
+
+            if (RelatedItem == null)
+                return _items;
+
+            IsLoading = true;
+
+            _items.Clear();
+            //IQueryParameter query = new QueryParameter();
+            //query.Matchcode = string.Empty;
+            //query.MasterGUID = SqlDbService.GeneralMasterGUID;
+            //query.ItemType = ItemType.Name;
+            _items = await sqlService.GetChildren(RelatedItem, itemType); // , ast
+        
+
+            IsLoading = false;
+
+            return _items;
+        }
+        public async Task<List<IDTO>> ParentItems(string itemType) // , AssociationTyp ast = AssociationTyp.Association
+        {
+            List<IDTO> _items = new List<IDTO>();
+
+            if (sqlService == null)
+                return _items;
+
+            if (ItemType == null)
+                return _items;
+
+            if (RelatedItem == null)
+                return _items;
+
+            IsLoading = true;
+
+            _items.Clear();
+            //IQueryParameter query = new QueryParameter();
+            //query.Matchcode = string.Empty;
+            //query.MasterGUID = SqlDbService.GeneralMasterGUID;
+            //query.ItemType = ItemType.Name;
+            _items = await sqlService.GetParents(RelatedItem, itemType); // , ast
+            
+
+            IsLoading = false;
+
+            return _items;
+        }
+
         // Action 
         public async Task Delete(IDTO dto)
         {

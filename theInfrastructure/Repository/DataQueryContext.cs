@@ -13,10 +13,18 @@ namespace theInfrastructure
         IDTO Item { get; set; }
         List<IDTO> Items { get; set; }
         IFilterParameter Filter { get; set; }
+        
+        // Search 
         Task Search();
         Task Load(string ID);
         Task<List<IDTO>> RelatedItems(string itemType, AssociationTyp association = AssociationTyp.Association);
+        Task<List<IDTO>> ChildrenItems(string itemType);
+        Task<List<IDTO>> ParentItems(string itemType);
+
+        // Init 
         void Init(ISqlDatabaseService sql, ISecurityService sec);
+        
+        // CRUD 
         Task<Guid> Create(string title);
         Task Delete(IDTO dto);
         Task Update(IDTO dto);
@@ -26,6 +34,7 @@ namespace theInfrastructure
         Task Clear();
         List<string> ValuesByColumn(string column);
         List<IField> Fields { get; }
+        
     }
    
 }
