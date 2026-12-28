@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace theInfrastructure
 {
-    public sealed class Gem_General_Result_Item
+    public sealed class KI_General_Result_Item
     {
         [JsonPropertyName("nr")]
         public int Nr { get; set; }

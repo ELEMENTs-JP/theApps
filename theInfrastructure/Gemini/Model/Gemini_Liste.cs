@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace theInfrastructure;
 
-public sealed record Gem_List_Entries_Generation_Request(
+public sealed record KI_List_Entries_Generation_Request(
    string Instructions,
    string Role,
    string Context,
@@ -15,7 +15,7 @@ public sealed record Gem_List_Entries_Generation_Request(
 );
 
 public sealed class Gem_List_Profile
-    : IGeminiModelProfile<Gem_List_Entries_Generation_Request, List<Gem_General_Result_Item>>
+    : IGeminiModelProfile<KI_List_Entries_Generation_Request, List<KI_General_Result_Item>>
 {
     private static readonly JsonSerializerOptions ReadOpts = new()
     {
@@ -54,7 +54,7 @@ public sealed class Gem_List_Profile
         required = new[] { "items" }
     };
 
-    public string BuildPrompt(Gem_List_Entries_Generation_Request input)
+    public string BuildPrompt(KI_List_Entries_Generation_Request input)
     {
         int count = Math.Clamp(input.Count, 1, 30);
         int words = Math.Clamp(input.WordsPerItem, 20, 400);
@@ -83,7 +83,7 @@ public sealed class Gem_List_Profile
         return sb.ToString();
     }
 
-    public List<Gem_General_Result_Item> MapOutput(string rawJson)
+    public List<KI_General_Result_Item> MapOutput(string rawJson)
     {
         string cleaned = StripCodeFences(rawJson);
         var parsed = JsonSerializer.Deserialize<Gem_BusinessModelListResponse>(cleaned, ReadOpts);
@@ -111,7 +111,7 @@ public sealed class Gem_List_Profile
     private sealed class Gem_BusinessModelListResponse
     {
         [JsonPropertyName("items")]
-        public List<Gem_General_Result_Item> Items { get; set; } = new();
+        public List<KI_General_Result_Item> Items { get; set; } = new();
     }
 }
 

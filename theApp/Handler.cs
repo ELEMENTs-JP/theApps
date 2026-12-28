@@ -134,6 +134,20 @@ namespace theApp
                 // Central KI Service 
                 builder.Services.AddHttpClient<GeminiApiService>();
 
+                // neue KI Services 
+                builder.Services.AddHttpClient<GeminiKiApiService>();
+                builder.Services.AddHttpClient<NemotronKiApiService>();
+
+                builder.Services.AddKeyedSingleton<ICentralAiService>(LlmProvider.Gemini,
+                    (sp, _) => sp.GetRequiredService<GeminiKiApiService>());
+
+                builder.Services.AddKeyedSingleton<ICentralAiService>(LlmProvider.NvidiaNemotron,
+                    (sp, _) => sp.GetRequiredService<NemotronKiApiService>());
+
+                builder.Services.AddSingleton<AiServiceRouter>();
+
+
+
 
 
                 // HttpClient allgemein f. Webzugriffe hinzufügen 

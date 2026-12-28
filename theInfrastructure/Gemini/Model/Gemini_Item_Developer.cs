@@ -22,7 +22,7 @@ public sealed record Gem_DEV_Request(
 
 
 public sealed class Gem_DEV_Profile
-    : IGeminiModelProfile<Gem_DEV_Request, List<Gem_General_Result_Item>>
+    : IGeminiModelProfile<Gem_DEV_Request, List<KI_General_Result_Item>>
 {
     private static readonly JsonSerializerOptions ReadOpts = new()
     {
@@ -114,7 +114,7 @@ public sealed class Gem_DEV_Profile
         return sb.ToString();
     }
 
-    public List<Gem_General_Result_Item> MapOutput(string rawJson)
+    public List<KI_General_Result_Item> MapOutput(string rawJson)
     {
         string cleaned = StripCodeFences(rawJson);
 
@@ -125,7 +125,7 @@ public sealed class Gem_DEV_Profile
             throw new InvalidOperationException($"Einträge konnten nicht geparst werden. Rohdaten: {rawJson}");
         }
 
-        var result = JsonSerializer.Deserialize<List<Gem_General_Result_Item>>(elementsProp.GetRawText(), ReadOpts);
+        var result = JsonSerializer.Deserialize<List<KI_General_Result_Item>>(elementsProp.GetRawText(), ReadOpts);
         if (result is null || result.Count == 0)
             throw new InvalidOperationException($"Einträge konnten nicht geparst werden. Rohdaten: {rawJson}");
 

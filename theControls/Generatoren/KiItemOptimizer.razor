@@ -147,7 +147,7 @@
     public string ModelId { get; set; } = "gemini-3.5-flash-lite";
 
     [Parameter]
-    public EventCallback<Gem_General_Result_Item> OnItemClick { get; set; }
+    public EventCallback<KI_General_Result_Item> OnItemClick { get; set; }
 
     private string ApiKey { get; set; } = string.Empty;
     private string Text { get; set; } = string.Empty;
@@ -163,11 +163,11 @@
     private string ErrorMessage { get; set; } = string.Empty;
     private bool IsLoading { get; set; }
 
-    private List<Gem_General_Result_Item> Elemente { get; set; } = new();
+    private List<KI_General_Result_Item> Elemente { get; set; } = new();
     private List<Gem_CheckBoxItemEntry> inScope = new();
     private List<Gem_CheckBoxItemEntry> outofScope = new();
 
-    private IEnumerable<Gem_General_Result_Item> FilteredElemente =>
+    private IEnumerable<KI_General_Result_Item> FilteredElemente =>
         string.IsNullOrWhiteSpace(SelectedCategory)
             ? Elemente
             : Elemente.Where(x => string.Equals(x.Kategorie, SelectedCategory, StringComparison.OrdinalIgnoreCase));

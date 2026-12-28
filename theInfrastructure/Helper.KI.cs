@@ -22,6 +22,7 @@ namespace theInfrastructure
                 config.ListConfig.Title = "Geschäftsmodelle erstellen";
                 config.ListConfig.Kontext = "Das Unternehmen wird in Deutschland gegründet";
                 config.ListConfig.Role = "IHK Berater, Unternehmensberater";
+                config.ListConfig.Input = "Erstelle eine Liste vielfältiger, eigenständiger Geschäftsmodelle.";
                 config.ListConfig.Aufgabe = "Erstelle eine Liste vielfältiger, eigenständiger Geschäftsmodelle auf Basis des Inputs des Nutzers auf Deutsch";
 
                 // Ki Optimierung 

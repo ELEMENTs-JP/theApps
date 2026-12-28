@@ -173,7 +173,7 @@
     public IItemType ItemType { get; set; }
 
     [Parameter]
-    public EventCallback<Gem_General_Result_Item> OnItemClick { get; set; }
+    public EventCallback<KI_General_Result_Item> OnItemClick { get; set; }
 
     private string ApiKey { get; set; } = string.Empty;
     private string SelectedCategory { get; set; } = string.Empty;
@@ -188,9 +188,9 @@
     private string ErrorMessage { get; set; } = string.Empty;
     private bool IsLoading { get; set; }
 
-    private List<Gem_General_Result_Item> Elemente { get; set; } = new();
+    private List<KI_General_Result_Item> Elemente { get; set; } = new();
 
-    private IEnumerable<Gem_General_Result_Item> FilteredElemente =>
+    private IEnumerable<KI_General_Result_Item> FilteredElemente =>
         string.IsNullOrWhiteSpace(SelectedCategory)
             ? Elemente
             : Elemente.Where(x => string.Equals(x.Kategorie, SelectedCategory, StringComparison.OrdinalIgnoreCase));
@@ -235,7 +235,7 @@
             int count = int.TryParse(AnzahlDerZuErstellendenEintraege, out var n) && n > 0 ? n : 7;
             int words = int.TryParse(AnzahlDerWoerterJeEintrag, out var w) && w > 0 ? w : 120;
 
-            var payload = new Gem_List_Entries_Generation_Request(
+            var payload = new KI_List_Entries_Generation_Request(
                 Instructions: Input,
                 Role: Rolle,
                 Context: Kontext,
@@ -245,7 +245,7 @@
                 Aufgabe: this.ItemType.KiConfiguration.ListConfig.Aufgabe
             );
 
-            IGeminiModelProfile<Gem_List_Entries_Generation_Request, List<Gem_General_Result_Item>> profile =
+            IGeminiModelProfile<KI_List_Entries_Generation_Request, List<KI_General_Result_Item>> profile =
       string.Equals(this.ItemType?.Name, "Customer", StringComparison.OrdinalIgnoreCase)
           ? new Gem_CustomerListProfile()
           : new Gem_List_Profile();

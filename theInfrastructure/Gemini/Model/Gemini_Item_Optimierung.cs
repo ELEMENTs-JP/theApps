@@ -20,7 +20,7 @@ public sealed record Gem_Item_Optimize_Request(
 
 
 public sealed class Gem_Item_Optimize_Profile
-    : IGeminiModelProfile<Gem_Item_Optimize_Request, List<Gem_General_Result_Item>>
+    : IGeminiModelProfile<Gem_Item_Optimize_Request, List<KI_General_Result_Item>>
 {
     private static readonly JsonSerializerOptions ReadOpts = new()
     {
@@ -101,7 +101,7 @@ public sealed class Gem_Item_Optimize_Profile
         return sb.ToString();
     }
 
-    public List<Gem_General_Result_Item> MapOutput(string rawJson)
+    public List<KI_General_Result_Item> MapOutput(string rawJson)
     {
         string cleaned = StripCodeFences(rawJson);
         var parsed = JsonSerializer.Deserialize<Gem_BM_Optimize_Response>(cleaned, ReadOpts);
@@ -129,6 +129,6 @@ public sealed class Gem_Item_Optimize_Profile
     private sealed class Gem_BM_Optimize_Response
     {
         [JsonPropertyName("optimizations")]
-        public List<Gem_General_Result_Item> Optimizations { get; set; } = new();
+        public List<KI_General_Result_Item> Optimizations { get; set; } = new();
     }
 }

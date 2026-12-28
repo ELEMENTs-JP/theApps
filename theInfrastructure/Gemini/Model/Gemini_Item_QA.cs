@@ -139,7 +139,7 @@ public sealed class Gem_QA_Profile : IGeminiModelProfile<Gem_QA_Request, List<Ge
                 : categories.FirstOrDefault() ?? "Allgemein";
 
             return new Gem_QA_Result_Mapping(
-                Item: new Gem_General_Result_Item
+                Item: new KI_General_Result_Item
                 {
                     Nr = a.Nr > 0 ? a.Nr : counter++,
                     Titel = a.Title?.Trim() ?? string.Empty,
@@ -170,6 +170,6 @@ public sealed class Gem_QA_Profile : IGeminiModelProfile<Gem_QA_Request, List<Ge
 }
 
 public sealed record Gem_QA_Result_Mapping(
-    Gem_General_Result_Item Item,
+    KI_General_Result_Item Item,
     IReadOnlyList<string> IdentifiedCategories
 );

@@ -1,9 +1,21 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace theInfrastructure
 {
+    public sealed class AiServiceRouter
+    {
+        private readonly IServiceProvider _services;
+
+        public AiServiceRouter(IServiceProvider services) => _services = services;
+
+        public ICentralAiService Resolve(LlmProvider provider) =>
+            _services.GetKeyedService<ICentralAiService>(provider)
+            ?? throw new InvalidOperationException($"Kein ICentralAiService für Provider '{provider}' registriert.");
+    }
+
     public interface IKiConfigPart
     {
         string Input { get; set; } 

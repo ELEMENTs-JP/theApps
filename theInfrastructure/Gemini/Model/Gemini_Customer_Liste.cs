@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace theInfrastructure;
 
 public sealed class Gem_CustomerListProfile
-    : IGeminiModelProfile<Gem_List_Entries_Generation_Request, List<Gem_General_Result_Item>>
+    : IGeminiModelProfile<KI_List_Entries_Generation_Request, List<KI_General_Result_Item>>
 {
     private static readonly JsonSerializerOptions ReadOpts = new()
     {
@@ -20,7 +20,7 @@ public sealed class Gem_CustomerListProfile
 
     public object? ResponseSchema => null;
 
-    public string BuildPrompt(Gem_List_Entries_Generation_Request input)
+    public string BuildPrompt(KI_List_Entries_Generation_Request input)
     {
         var sb = new StringBuilder();
 
@@ -58,7 +58,7 @@ public sealed class Gem_CustomerListProfile
         return sb.ToString();
     }
 
-    public List<Gem_General_Result_Item> MapOutput(string rawJson)
+    public List<KI_General_Result_Item> MapOutput(string rawJson)
     {
         string json = ExtractJsonObject(rawJson);
 
@@ -69,7 +69,7 @@ public sealed class Gem_CustomerListProfile
             throw new InvalidOperationException($"Kundeneinträge konnten nicht geparst werden. Rohdaten: {rawJson}");
         }
 
-        var result = JsonSerializer.Deserialize<List<Gem_General_Result_Item>>(elementsProp.GetRawText(), ReadOpts);
+        var result = JsonSerializer.Deserialize<List<KI_General_Result_Item>>(elementsProp.GetRawText(), ReadOpts);
         if (result is null || result.Count == 0)
             throw new InvalidOperationException($"Kundeneinträge konnten nicht geparst werden. Rohdaten: {rawJson}");
 

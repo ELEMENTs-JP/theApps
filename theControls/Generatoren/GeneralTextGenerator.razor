@@ -82,7 +82,7 @@
             await InvokeAsync(StateHasChanged);
         }
     }
-    private async Task UpdateElement(Gem_General_Result_Item item)
+    private async Task UpdateElement(KI_General_Result_Item item)
     {
         // Item
         if (Context.Item is null)
@@ -96,7 +96,7 @@
         msg.Publish("Item", BusAction.Refresh);
         msg.Publish("Info", BusAction.Info, $"Eintrag \"{item.Titel}\" aktualisiert");
     }
-    private async Task AssignElement(Gem_General_Result_Item item, 
+    private async Task AssignElement(KI_General_Result_Item item, 
                             string ToCreateAndAssignItemType, string Input,
                                 AssociationTyp association = AssociationTyp.Connection)
     {
@@ -139,7 +139,7 @@
         msg.Publish("Info", BusAction.Info, $"Eintrag \"{item.Titel}\" zugeordnet");
     }
 
-    private async Task CreateElement(Gem_General_Result_Item item)
+    private async Task CreateElement(KI_General_Result_Item item)
     {
         IQueryParameter c = QueryParameter.Default(item.Titel + " (" + item.Kategorie + ")");
         c.GUID = Guid.NewGuid();

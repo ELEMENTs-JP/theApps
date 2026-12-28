@@ -148,7 +148,7 @@
     public IItemType ItemType { get; set; } = default!;
 
     [Parameter]
-    public EventCallback<(Gem_General_Result_Item, string)> OnItemClick { get; set; }
+    public EventCallback<(KI_General_Result_Item, string)> OnItemClick { get; set; }
 
     private string QaTitle => ItemType?.KiConfiguration?.QAConfig?.Title ?? "QA Generator";
 
@@ -171,11 +171,11 @@
     private bool IsLoading { get; set; }
 
     private List<string> IdentifiedCategories { get; set; } = new();
-    private List<Gem_General_Result_Item> Elemente { get; set; } = new();
+    private List<KI_General_Result_Item> Elemente { get; set; } = new();
     private List<Gem_CheckBoxItemEntry> inScope = new();
     private List<Gem_CheckBoxItemEntry> outofScope = new();
 
-    private IEnumerable<Gem_General_Result_Item> FilteredElemente =>
+    private IEnumerable<KI_General_Result_Item> FilteredElemente =>
         string.IsNullOrWhiteSpace(SelectedCategory)
             ? Elemente
             : Elemente.Where(x => string.Equals(x.Kategorie, SelectedCategory, StringComparison.OrdinalIgnoreCase));
