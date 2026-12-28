@@ -6,7 +6,7 @@ namespace theInfrastructure;
 
 public sealed record Gem_Item_Optimize_Request(
     string Title,
-    string BusinessModelText,
+    string Sachverhalt,
     string Instructions,
     string Role,
     string Context,
@@ -78,8 +78,8 @@ public sealed class Gem_Item_Optimize_Profile
         if (!string.IsNullOrWhiteSpace(input.Title))
             sb.AppendLine($"Titel: {input.Title.Trim()}");
 
-        if (!string.IsNullOrWhiteSpace(input.BusinessModelText))
-            sb.AppendLine($"Aktueller Sachverhalt: {input.BusinessModelText.Trim()}");
+        if (!string.IsNullOrWhiteSpace(input.Sachverhalt))
+            sb.AppendLine($"Sachverhalt: {input.Sachverhalt.Trim()}");
 
         if (!string.IsNullOrWhiteSpace(input.Instructions))
             sb.AppendLine($"Anweisungen: {input.Instructions.Trim()}");

@@ -7,7 +7,7 @@ namespace theInfrastructure;
 
 public sealed record Gem_DEV_Request(
     Gem_GeneralDTO Item,
-    string Text,
+    string Sachverhalt,
     string Instructions,
     string Role,
     string Context,
@@ -91,8 +91,8 @@ public sealed class Gem_DEV_Profile
         if (!string.IsNullOrWhiteSpace(title))
             sb.AppendLine($"Titel: {title}");
 
-        if (!string.IsNullOrWhiteSpace(input.Text))
-            sb.AppendLine($"Geschäftsmodell: {input.Text}");
+        if (!string.IsNullOrWhiteSpace(input.Sachverhalt))
+            sb.AppendLine($"Sachverhalt: {input.Sachverhalt}");
 
         if (!string.IsNullOrWhiteSpace(input.Context))
             sb.AppendLine($"Kontext: {input.Context.Trim()}");

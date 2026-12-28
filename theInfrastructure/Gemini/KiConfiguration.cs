@@ -51,7 +51,7 @@ namespace theInfrastructure
         public string Description { get; set; } = string.Empty;
         public string Input { get; set; } = string.Empty;
         // Prompt 
-        public string Aufgabe { get; set; } = "Erstelle Einträge für das Business Model Canvas auf Deutsch.";
+        public string Aufgabe { get; set; } = "";
     }
     public class KiQuestionAnswerConfig
     {

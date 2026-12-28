@@ -98,7 +98,7 @@ public sealed class Gem_QA_Profile : IGeminiModelProfile<Gem_QA_Request, List<Ge
         sb.AppendLine($"Aufgabe: {input.Aufgabe} , {input.Unteraufgabe}");
 
         if (!string.IsNullOrWhiteSpace(input.Instructions))
-            sb.AppendLine($"Zusätzliche Anweisungen: {input.Instructions.Trim()}");
+            sb.AppendLine($"Anweisungen des Nutzers: {input.Instructions.Trim()}");
 
         if (!string.IsNullOrWhiteSpace(input.Context))
             sb.AppendLine($"Kontext: {input.Context.Trim()}");

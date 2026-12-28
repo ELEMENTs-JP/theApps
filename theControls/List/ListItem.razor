@@ -83,7 +83,7 @@
             @foreach (string p in this.Properties)
             {
                 <div class="col-auto p-1">
-                    <div class="small text-muted">@Item[p].ToSecureString()</div>
+                    <div class="small text-muted">@( Item[p].ToSecureString().ToAcronym() )</div>
                 </div>
             }
         }
@@ -170,9 +170,9 @@
 
                         @foreach (IField col in Fields)
                         {
-                            <div class="d-flex flex-column pe-2 me-2 py-1 border-end">
-                                <div class="small text-muted">@col.Title</div>
-                                <div class="small fw-bold">@Item[col.Column].ToSecureString()</div>
+                            <div class="d-inline-flex pe-2 me-2 py-1 border-end">
+                                <span class="small text-muted">@col.Title</span>
+                                <span class="small fw-bold">@Item[col.Column].ToSecureString()</span>
                             </div>
                         }
 

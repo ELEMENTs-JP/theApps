@@ -33,7 +33,8 @@ namespace theInfrastructure
                 config.DeveloperConfig.Title = "Geschäftsmodell weiter entwickeln";
                 config.DeveloperConfig.Description = "Erstellt eine Reihe von Einträgen basierend auf den Strukturelementen des Business Model Canvas.";
                 config.DeveloperConfig.Input = "Erstelle ein Geschäftsmodell auf Basis des Business Modell Canvas";
-
+                config.DeveloperConfig.Aufgabe = "Erstelle Einträge für das Business Model Canvas auf Deutsch.";
+                
                 // KI Q&A 
                 config.QAConfig.IsItemQAActive = true;
                 config.QAConfig.Input = "Was ist für dieses Geschäftsmodell notwendig?";
@@ -106,6 +107,13 @@ namespace theInfrastructure
                 config.OptimizerConfig.Kontext_Placeholder = "Formulieren sie Aspekte die am Produkt verbessert werden müssen.";
                 config.OptimizerConfig.Aufgabe = "Analysiere das Produkt indem du es in seine relevanten Bestandteile zerlegst, am Markt verbesserte Eigenschaften recherchierst und die Definition des Produktes unter Berücksichtigung des Input des Nutzers und des Kontext neu zusammensetzt und angemessen formulierst.";
 
+                // Ki Entwicklung 
+                config.DeveloperConfig.IsItemDeveloperActive = true;
+                config.DeveloperConfig.ToCreateAndAssignItemType = "Feature";
+                config.DeveloperConfig.Title = "Produkt mit Features entwickeln";
+                config.DeveloperConfig.Description = "Entwickelt eine Reihe von Features basierend auf der Produktdefinition.";
+                config.DeveloperConfig.Input = "Recherchiere Features die für das Produkt im Rahmen des Kontext durch den Nutzer angemessen und erwartbar sind.";
+                config.DeveloperConfig.Aufgabe = "Recherchiere Features die für das Produkt im Rahmen des Kontext durch den Nutzer angemessen und erwartbar sind.";
             }
 
             // the WORKer 
@@ -132,8 +140,30 @@ namespace theInfrastructure
 
             }
 
-      
+            // the Marketing 
+            if (ItemType == "Brand")
+            {
+                // Liste 
+                config.ListConfig.IsListGeneratorActive = true;
+                config.ListConfig.Title = "Marken erarbeiten";
+                config.ListConfig.Input = "Erstelle eine Marke in Bezug auf den Kontext.";
+                config.ListConfig.Kontext = "";
+                config.ListConfig.Kontext_Placeholder = "Formulieren Sie Eigenschaften der Marke wie Branche: ..., Zielgruppe: ..., Markt: ..., etc.";
+                config.ListConfig.Role = "Marketingexperte, Unternehmensberater";
+                config.ListConfig.Aufgabe = "Erstelle eine Liste vielfältiger, eigenständiger Marken auf Basis des Inputs des Nutzer und des Kontextes auf Deutsch";
 
+            }
+            if (ItemType == "Campagin")
+            {
+                // Liste 
+                config.ListConfig.IsListGeneratorActive = true;
+                config.ListConfig.Title = "Kampagne erarbeiten";
+                config.ListConfig.Input = "Erstelle eine Marketing-Kampagne in Bezug auf den Kontext.";
+                config.ListConfig.Kontext = "";
+                config.ListConfig.Kontext_Placeholder = "Formulieren Sie Eigenschaften wie Zielgruppe: ..., Markt: ..., Medium: ..., etc.";
+                config.ListConfig.Role = "Marketingexperte, Unternehmensberater";
+                config.ListConfig.Aufgabe = "Erstelle eine Liste vielfältiger, aktuell moderner Marketingkampagnen auf Basis des Inputs des Nutzer und des Kontextes auf Deutsch";
+            }
             return config;
         }
 

@@ -20,6 +20,9 @@ namespace theInfrastructure
 
             // Related ItemTypes for Search 
             //RelatedItemTypes = new() { new() { ItemType = "Feature" }, new() { ItemType = "Epic" } };
+
+            // Ki Konfiguration
+            this.KiConfiguration = Helper.GetKiConfig(this.Name);
         }
 
         // Views 
