@@ -137,21 +137,21 @@
     public sealed class KI_ListProfile
         : ILlmModelProfile<KI_List_Entries_Generation_Request, List<KI_General_Result_Item>>
     {
-        // public LlmTransportConfig Transport { get; init; } = new(
-        //     ApiVersionOrBaseUrl: "https://integrate.api.nvidia.com/v1",
-        //     ModelId: "nvidia/nemotron-3.5-lightning-30b-a3b",
-        //     Temperature: 0.2,
-        //     MaxTokens: 2048,
-        //     UseGoogleSearch: false
-        // );
-
         public LlmTransportConfig Transport { get; init; } = new(
-            ApiVersionOrBaseUrl: "https://generativelanguage.googleapis.com/v1",
-            ModelId: "gemini-3.5-flash-lite",
-            Temperature: 0.5,
+            ApiVersionOrBaseUrl: "https://integrate.api.nvidia.com/v1",
+            ModelId: "nvidia/nemotron-3.5-lightning-30b-a3b",
+            Temperature: 0.2,
             MaxTokens: 2048,
             UseGoogleSearch: false
         );
+
+        // public LlmTransportConfig Transport { get; init; } = new(
+        //     ApiVersionOrBaseUrl: "https://generativelanguage.googleapis.com/v1",
+        //     ModelId: "gemini-3.5-flash-lite",
+        //     Temperature: 0.5,
+        //     MaxTokens: 2048,
+        //     UseGoogleSearch: false
+        // );
 
 
         private static readonly JsonSerializerOptions ReadOpts = new()
