@@ -20,6 +20,9 @@ namespace theInfrastructure
 
             // Related ItemTypes for Search 
             RelatedItemTypes = new() { new() { ItemType = "Strategy" } };
+
+            // Ki Konfiguration
+            this.KiConfiguration = Helper.GetKiConfig(this.Name);
         }
 
         // Views 
@@ -54,27 +57,6 @@ namespace theInfrastructure
                 { { "Item", Helper.GetBoardConfigItem("SGF") }, { "RelatedItem", item }, { "Mode", BoardMode.byRelated } }
             });
 
-            //comps.Add(new ComponentDefinition
-            //{
-            //    Namespace = "theControls",
-            //    ClassName = "PestelComp",
-            //    Name = "PESTEL Analyse",
-            //    CSS = " col-12 col-xl-6 my-3 border rounded-2 p-2 bg-surface ",
-            //    Group = "Strategy",
-            //    Parameters = new Dictionary<string, object>
-            //    { { "Item", Helper.GetBoardConfigItem("PESTEL") }, { "RelatedItem", item }, { "Mode", BoardMode.byRelated } }
-            //});
-            //comps.Add(new ComponentDefinition
-            //{
-            //    Namespace = "theControls",
-            //    ClassName = "SwotComp",
-            //    Name = "SWOT Analyse",
-            //    CSS = " col-12 col-xl-6 my-3 border rounded-2 p-2 bg-surface ",
-            //    Group = "Strategy",
-            //    Parameters = new Dictionary<string, object>
-            //    { { "Item", Helper.GetBoardConfigItem("SWOT") }, { "RelatedItem", item }, { "Mode", BoardMode.byRelated } }
-            //});
-
             return comps;
         }
 
@@ -85,30 +67,16 @@ namespace theInfrastructure
             // Fields 
             List<IField> fields = new List<IField>();
 
-            //if(view == "Definition" )
-            //{
-            //    fields.Add(new Field()
-            //    {
-            //        Column = "Inhalt",
-            //        Title = "Inhalt",
-            //        Typ = FieldTyp.ContentBox,
-            //        CSS = "col-12",
-            //        Description = "Die Definition des Produktes",
-            //        OnDisplay = new FieldDisplay(true, true, false, false),
-            //    });
-            //}
-
             if (view == "" || view == "init")
             {
-                
-
                 fields.Add(new Field()
                 {
                     Column = "Beschreibung",
                     Title = "Beschreibung",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-7",
+                    CSS = "col-12 col-xl-12",
                     Description = "",
+                    IsDescription = true,
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
                 fields.Add(new Field()
@@ -116,14 +84,10 @@ namespace theInfrastructure
                     Column = "Kontext",
                     Title = "Kontext",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-5",
+                    CSS = "col-12 col-xl-12",
                     Description = "",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
-
-            
-
-
 
                 fields.Add(new Field()
                 {
@@ -136,7 +100,7 @@ namespace theInfrastructure
                 {
                     Column = "In-Scope",
                     Title = "In-Scope",
-                    Typ = FieldTyp.CheckListBox,
+                    Typ = FieldTyp.ListBox,
                     CSS = "col-12 col-lg-6",
                     Description = "Was ist abgedeckt.",
                     OnDisplay = new FieldDisplay(true, false, false, false),
@@ -147,7 +111,7 @@ namespace theInfrastructure
                 {
                     Column = "Out-of-Scope",
                     Title = "Out-of-Scope",
-                    Typ = FieldTyp.CheckListBox,
+                    Typ = FieldTyp.ListBox,
                     CSS = "col-12 col-lg-6",
                     Description = "Was ist nicht abgedeckt.",
                     OnDisplay = new FieldDisplay(true, false, false, false),
@@ -190,8 +154,6 @@ namespace theInfrastructure
                     Description = "",
                 });
             }
-            
-
 
             return fields;
         }

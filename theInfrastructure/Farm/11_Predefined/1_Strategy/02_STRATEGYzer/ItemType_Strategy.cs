@@ -22,6 +22,9 @@ namespace theInfrastructure
             // Related ItemTypes for Search 
             RelatedItemTypes = new() { new() { ItemType = "Initiative" }
             , new() { ItemType = "KPI" }, new() { ItemType = "SWOT" }, new() { ItemType = "PESTEL" } };
+
+            // Ki Konfiguration
+            this.KiConfiguration = Helper.GetKiConfig(this.Name);
         }
 
         // Views 
@@ -86,40 +89,16 @@ namespace theInfrastructure
             // Fields 
             List<IField> fields = new List<IField>();
 
-            //if(view == "Definition" )
-            //{
-            //    fields.Add(new Field()
-            //    {
-            //        Column = "Inhalt",
-            //        Title = "Inhalt",
-            //        Typ = FieldTyp.ContentBox,
-            //        CSS = "col-12",
-            //        Description = "Die Definition des Produktes",
-            //        OnDisplay = new FieldDisplay(true, true, false, false),
-            //    });
-            //}
 
             if (view == "" || view == "init")
             {
-                
-
-
-
-
-                //fields.Add(new Field()
-                //{
-                //    Column = "-stf-",
-                //    Title = "Strategy",
-                //    Typ = FieldTyp.HR,
-                //    CSS = "col-12"
-                //});
-
                 fields.Add(new Field()
                 {
                     Column = "Beschreibung",
                     Title = "Beschreibung",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
+                    CSS = "col-12 col-xl-12",
+                    IsDescription = true,
                     Description = "Beschreibung der Strategie",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
@@ -128,7 +107,7 @@ namespace theInfrastructure
                     Column = "Kontext",
                     Title = "Kontext",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
+                    CSS = "col-12 col-xl-12",
                     Description = "Der Kontext der Strategie",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });

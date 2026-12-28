@@ -20,6 +20,9 @@ namespace theInfrastructure
 
             // Related ItemTypes for Search 
             RelatedItemTypes = new() { new() { ItemType = "Feature" }, new() { ItemType = "Epic" }, new() { ItemType = "UserStory" } };
+
+            // Ki Konfiguration
+            this.KiConfiguration = Helper.GetKiConfig(this.Name);
         }
 
         // Views 
@@ -62,7 +65,8 @@ namespace theInfrastructure
                     Column = "Value",
                     Title = "Nutzen",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
+                    CSS = "col-12 col-xl-12",
+                    IsDescription = true,
                     Description = "Der Nutzen des Produktes",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
@@ -71,7 +75,7 @@ namespace theInfrastructure
                     Column = "USP",
                     Title = "USP",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
+                    CSS = "col-12 col-xl-12",
                     Description = "Das Einzigartigkeitsargument",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });

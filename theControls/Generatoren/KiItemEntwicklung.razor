@@ -184,7 +184,11 @@
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
+
+        // Key 
         ApiKey = appService.KIConfiguration.GeminiApiKey;
+
+        // Init 
         await Init();
     }
 
@@ -193,10 +197,13 @@
         if (Item is null)
             return Task.CompletedTask;
 
+        // übergeordneter Sachverhalt 
         Text = Item.Content.ToSecureString();
 
+        // Input des Nutzers 
         Input = this.ItemType.KiConfiguration.DeveloperConfig.Input;
 
+        // In-Scope und Out-of-Scope 
         inScope = ParseScopeList("In-Scope");
         outofScope = ParseScopeList("Out-of-Scope");
 
@@ -267,10 +274,10 @@
     {
         foreach (var story in FilteredElemente)
         {
+            // Dieses Event löst die Vorgänge in der Applikation aus 
             await OnItemClick.InvokeAsync((story, this.Input));
         }
     }
-
 
     public async void OnMessageRun(AppMessage message)
     {
@@ -289,7 +296,7 @@
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BusinessModelGenerator : " + ex.Message);
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : Optimizer : " + ex.Message);
         }
     }
 }

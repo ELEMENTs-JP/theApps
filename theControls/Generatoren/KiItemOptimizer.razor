@@ -24,7 +24,8 @@
         <TextBox Label="Anweisungen" Value="@Input"
                  ValueChanged="@(e => { Input = e; })" />
 
-        <TextArea Label="Kontext" Value="@Kontext"
+        <TextArea Label="Kontext" Value="@Kontext" 
+            Placeholder="@ItemType.KiConfiguration.OptimizerConfig.Kontext_Placeholder"
                   ValueChanged="@(e => { Kontext = e; })" />
 
         <div class="row g-0">
@@ -103,8 +104,6 @@
                 <div class="border-start mx-2"></div>
                 <DropDown ValueChanged="@(e => { SelectedCategory = e; })" Label="Perspektiven"
                           Items="@(Elemente.Select(x => x.Kategorie).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToIDTO())" />
-
-
             </div>
         }
 
@@ -122,10 +121,10 @@
                         @story.Kategorie
                     </div>
                     <div class="col-auto p-1">
-                        <button type="button" class="btn btn-sm btn-outline-primary"
+                        <div class="btn-action pointer"
                                 @onclick="@(async () => await OnItemClick.InvokeAsync(story))">
-                            verwenden
-                        </button>
+                            <i class="bi bi-check-lg"></i>
+                        </div>
                     </div>
                     <div class="col-12 p-1 small">
                         @story.Description
@@ -191,8 +190,13 @@
         if (Item is null)
             return Task.CompletedTask;
 
+        // Sachverhalt 
         Text = Item.Content.ToSecureString();
+        Input = this.ItemType.KiConfiguration.OptimizerConfig.Input;
+        Rolle = this.ItemType.KiConfiguration.OptimizerConfig.Rolle;
+        Kontext = this.ItemType.KiConfiguration.OptimizerConfig.Kontext;
 
+        // In-Scope, Out-Of-Scope 
         inScope = ParseScopeList("In-Scope");
         outofScope = ParseScopeList("Out-of-Scope");
 

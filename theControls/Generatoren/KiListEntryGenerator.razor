@@ -25,7 +25,8 @@
         <TextBox Label="Anweisungen" Value="@Input"
                  ValueChanged="@(e => { Input = e; })" />
 
-        <TextArea Label="Kontext" Value="@Kontext"
+        <TextArea Label="Kontext" Value="@Kontext" 
+                Placeholder="@ItemType.KiConfiguration.ListConfig.Kontext_Placeholder"
                   ValueChanged="@(e => { Kontext = e; })" />
 
         <div class="row g-0">
@@ -150,10 +151,10 @@
                             @item.Kategorie
                         </div>
                         <div class="col-auto p-1">
-                            <button type="button" class="btn btn-sm btn-outline-primary"
+                            <div class="btn-action pointer"
                                     @onclick="@(async () => await OnItemClick.InvokeAsync(item))">
-                                erstellen
-                            </button>
+                                <i class="bi bi-plus-lg"></i>
+                            </div>
                         </div>
                         <div class="col-12 p-1 small">
                             @item.Description

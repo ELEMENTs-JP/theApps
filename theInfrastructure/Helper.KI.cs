@@ -49,6 +49,65 @@ namespace theInfrastructure
                 config.QAConfig.Input = "Was ist für diesen Teil des Geschäftsmodells notwendig? Wie sehen die Voraussetzungen aus? Wie könnten mögliche Lösungen aussehen?";
             }
 
+            // the STRATEGYzer 
+            if (ItemType == "SGF")
+            {
+                // Liste 
+                config.ListConfig.IsListGeneratorActive = true;
+                config.ListConfig.Title = "Strategische Geschäftsfelder erarbeiten";
+                config.ListConfig.Input = "Erstelle vielfältige Strategische Geschäftsfelder.";
+                config.ListConfig.Kontext = "";
+                config.ListConfig.Kontext_Placeholder = "Formulieren Sie Eigenschaften wie Unternehmensgröße: ..., Zielgruppe: ..., Branche: ..., Standort: ..., eigene Ressourcen: ... (z.B. Anzahl an Mitarbeiter), etc.";
+                config.ListConfig.Role = "IHK Berater, Unternehmensberater";
+                config.ListConfig.Aufgabe = "Erstelle eine Liste vielfältiger, eigenständiger Strategische Geschäftsfelder auf Basis des Inputs des Nutzers auf Deutsch";
+
+                // Optimierung 
+                config.OptimizerConfig.IsItemOptimizerActive = true;
+                config.OptimizerConfig.Rolle = "Unternehmensberater";
+                config.OptimizerConfig.Input = "Analysiere das bestehende Strategische Geschäftsfeld und optimiere es auf Basis der Eingabe.";
+                config.OptimizerConfig.Kontext_Placeholder = "Formulieren sie Eigenschaften mit denen das Geschäftsfeld verbessert bzw. spezifiziert werden kann.";
+            }
+            if (ItemType == "Strategy")
+            {
+                // Liste 
+                config.ListConfig.IsListGeneratorActive = true;
+                config.ListConfig.Title = "Strategien erarbeiten";
+                config.ListConfig.Input = "Erstelle vielfältige Strategien.";
+                config.ListConfig.Kontext = "";
+                config.ListConfig.Kontext_Placeholder = "Formulieren Sie Eigenschaften wie Profil des Unternehmens: ..., Branche: ..., Zielgruppe: ..., Zielsetzung: ..., Restriktionen: ... (z.B. Anzahl an Mitarbeiter), Zeithorizont: ..., gewünschtes Framework: ... (z.B. Ansoff, McKinsey, etc.)";
+                config.ListConfig.Role = "IHK Berater, Unternehmensberater";
+                config.ListConfig.Aufgabe = "Erstelle eine Liste vielfältiger, eigenständiger Strategien auf Basis des Inputs des Nutzer und des Kontextes sauf Deutsch";
+
+                // Optimierung 
+                config.OptimizerConfig.IsItemOptimizerActive = true;
+                config.OptimizerConfig.Rolle = "Unternehmensberater";
+                config.OptimizerConfig.Input = "Analysiere die bestehende Strategie und optimiere diese.";
+                config.OptimizerConfig.Kontext = "";
+                config.OptimizerConfig.Kontext_Placeholder = "Formulieren sie Eigenschaften mit denen das Geschäftsfeld verbessert bzw. spezifiziert werden kann.";
+            }
+
+            // the PRODUCTler
+            if (ItemType == "Product")
+            {
+                // Liste 
+                config.ListConfig.IsListGeneratorActive = true;
+                config.ListConfig.Title = "Produkte erarbeiten";
+                config.ListConfig.Input = "Erstelle Produkte in Bezug auf den Kontext.";
+                config.ListConfig.Kontext = "";
+                config.ListConfig.Kontext_Placeholder = "Formulieren Sie Eigenschaften der Produkte wie Technologie: ..., Branche: ..., Zielgruppe: ..., etc.";
+                config.ListConfig.Role = "IHK Berater, Unternehmensberater";
+                config.ListConfig.Aufgabe = "Erstelle eine Liste vielfältiger, eigenständiger Produkte auf Basis des Inputs des Nutzer und des Kontextes auf Deutsch";
+
+                // Optimierung 
+                config.OptimizerConfig.IsItemOptimizerActive = true;
+                config.OptimizerConfig.Rolle = "Produktmanager, Produktspezialist";
+                config.OptimizerConfig.Input = "";
+                config.OptimizerConfig.Kontext = "";
+                config.OptimizerConfig.Kontext_Placeholder = "Formulieren sie Aspekte die am Produkt verbessert werden müssen.";
+                config.OptimizerConfig.Aufgabe = "Analysiere das Produkt indem du es in seine relevanten Bestandteile zerlegst, am Markt verbesserte Eigenschaften recherchierst und die Definition des Produktes unter Berücksichtigung des Input des Nutzers und des Kontext neu zusammensetzt und angemessen formulierst.";
+
+            }
+
             // the WORKer 
             if (ItemType == "Project")
             {   
