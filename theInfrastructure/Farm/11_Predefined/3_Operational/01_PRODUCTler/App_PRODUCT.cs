@@ -15,7 +15,7 @@ namespace theInfrastructure
             IsActive = true;
             IsNavigation = true;
             Typ = AppTyp.Predefined;
-            this.HasReporting = true;
+            this.HasReporting = false;
             Sortierung = 3;
         }
 
@@ -23,30 +23,12 @@ namespace theInfrastructure
         {
             List<IDTO> Boards = new();
 
-            Boards.Add(new DTO() {
-                GUID = new Guid("A07B06F7-B74E-4DD7-9CE8-4043BCA0CCD7"),
-                MasterGUID = Guid.Empty,
-                Title = "Priorization",
-                ["Description"] = "Priorisierung von Produkten",
-                ["IsActive"] = "true",
-                ["Typ"] = "Priorization",
-                ["ItemType"] = "Product",
-            });
-
-            Boards.Add(new DTO()
-            {
-                GUID = new Guid("90C5DFE6-4262-4320-8F52-7FA6E4D13630"),
-                MasterGUID = Guid.Empty,
-                Title = "Backlog",
-                ["Description"] = "",
-                ["IsActive"] = "true",
-                ["Typ"] = "Backlog",
-                ["ItemType"] = "UserStory",
-                ["ParentItemType"] = "Product",
-            });
-
+            Boards.Add(Helper.GetBoardConfigItem(id: "ProductPRIO"));
+            Boards.Add(Helper.GetBoardConfigItem(id: "ProductBacklog"));
+            Boards.Add(Helper.GetBoardConfigItem(id: "FeaturePRIO"));
+            
+            // Boards.Add(Helper.GetBoardConfigItem("FeaturePrio"));
           
-
             return Boards;
         }
 

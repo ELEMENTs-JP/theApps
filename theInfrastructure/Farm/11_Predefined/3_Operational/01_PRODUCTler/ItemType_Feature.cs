@@ -40,7 +40,8 @@ namespace theInfrastructure
             {
                 Column = "Value",
                 Title = "Nutzen",
-                Typ = FieldTyp.TextArea,
+                Typ = FieldTyp.Markdown,
+                IsDescription = true,
                 CSS = "col-12",
                 Description = "Wie sieht der Nutzen dieses Produktes aus?",
                 OnDisplay = new FieldDisplay(true, true, false, false),

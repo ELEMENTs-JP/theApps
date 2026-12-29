@@ -117,6 +117,7 @@ namespace theInfrastructure
         public string NemotronApiKey { get; set; } = string.Empty;
         public string NemotronAnweisungen { get; set; } = string.Empty;
 
+
         public void Save()
         {
             KIConfiguration config = this as KIConfiguration;

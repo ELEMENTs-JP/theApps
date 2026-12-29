@@ -41,7 +41,7 @@ namespace theInfrastructure
             IDTO? item = processPageDefinition.Find(se => se["Typ"] == typ);
             return item;
         }
-        public static IDTO? GetBoardConfigItem(string typ = "BMC")
+        public static IDTO? GetBoardConfigItem(string typ = "", string id = "")
         {
             List<IDTO> Boards = new();
 
@@ -57,6 +57,7 @@ namespace theInfrastructure
                 ["Typ"] = "BMC",
                 ["ItemType"] = "Element",
                 ["ParentItemType"] = "BusinessModel",
+                ["theID"] = ""
             });
             Boards.Add(new DTO()
             {
@@ -67,6 +68,7 @@ namespace theInfrastructure
                 ["IsActive"] = "true",
                 ["Typ"] = "BMCPRIO",
                 ["ItemType"] = "BusinessModel",
+                ["theID"] = ""
             });
 
 
@@ -81,6 +83,7 @@ namespace theInfrastructure
                 ["Typ"] = "SGF",
                 ["ItemType"] = "Dimension", // Items 
                 ["ParentItemType"] = "SGF", // Items 
+                ["theID"] = ""
             });
             Boards.Add(new DTO()
             {
@@ -91,6 +94,7 @@ namespace theInfrastructure
                 ["IsActive"] = "true",
                 ["Typ"] = "Ansoff",
                 ["ItemType"] = "Strategy", // Items 
+                ["theID"] = ""
             });
 
 
@@ -104,6 +108,7 @@ namespace theInfrastructure
                 ["Typ"] = "BSC",
                 ["ItemType"] = "KPI",
                 ["ParentItemType"] = "Strategy",
+                ["theID"] = ""
             });
 
             Boards.Add(new DTO()
@@ -116,6 +121,7 @@ namespace theInfrastructure
                 ["Typ"] = "PESTEL",
                 ["ItemType"] = "PESTEL",
                 ["ParentItemType"] = "Strategy",
+                ["theID"] = ""
             });
 
             Boards.Add(new DTO()
@@ -128,6 +134,7 @@ namespace theInfrastructure
                 ["Typ"] = "SWOT",
                 ["ItemType"] = "SWOT",
                 ["ParentItemType"] = "Strategy",
+                ["theID"] = ""
             });
 
             // Business DEVELOPer 
@@ -140,6 +147,7 @@ namespace theInfrastructure
                 ["IsActive"] = "true",
                 ["Typ"] = "Moscow",
                 ["ItemType"] = "BusinessCase",
+                ["theID"] = ""
             });
 
             // RISK 
@@ -153,6 +161,7 @@ namespace theInfrastructure
                 ["Typ"] = "RISK",
                 ["ItemType"] = "Risiko",
                 ["ParentItemType"] = "Scenario",
+                ["theID"] = ""
 
             });
 
@@ -166,10 +175,61 @@ namespace theInfrastructure
                 ["Typ"] = "RiskAssessment",
                 ["ItemType"] = "Risiko",
                 ["ParentItemType"] = "Scenario",
-
+                ["theID"] = ""
             });
 
-            IDTO? item = Boards.Find(se => se["Typ"] == typ);
+
+
+            // Product 
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("A07B06F7-B74E-4DD7-9CE8-4043BCA0CCD7"),
+                MasterGUID = Guid.Empty,
+                Title = "Product Priorization",
+                ["Description"] = "Priorisierung von Produkten",
+                ["IsActive"] = "true",
+                ["Typ"] = "Priorization",
+                ["ItemType"] = "Product",
+                ["theID"] = "ProductPRIO",
+                ["Mode"] = "List"
+            });
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("FC6CE6AC-C02C-40B9-BAD3-6B22D6FC1719"),
+                MasterGUID = Guid.Empty,
+                Title = "Feature Priorization",
+                ["Description"] = "Priorisierung von Features",
+                ["IsActive"] = "true",
+                ["Typ"] = "Priorization",
+                ["ItemType"] = "Feature",
+                ["ParentItemType"] = "Product",
+                ["theID"] = "FeaturePRIO",
+                ["Mode"] = "Related"
+            });
+
+            Boards.Add(new DTO()
+            {
+                GUID = new Guid("90C5DFE6-4262-4320-8F52-7FA6E4D13630"),
+                MasterGUID = Guid.Empty,
+                Title = "Backlog",
+                ["Description"] = "",
+                ["IsActive"] = "true",
+                ["Typ"] = "Backlog",
+                ["ItemType"] = "UserStory",
+                ["ParentItemType"] = "Product",
+                ["theID"] = "ProductBacklog"
+            });
+
+
+            IDTO? item = default;
+            if (!string.IsNullOrEmpty(typ))
+            { 
+                item = Boards.Find(se => se["Typ"] == typ);
+            }
+            if (!string.IsNullOrEmpty(id))
+            { 
+                item = Boards.Find(se => se["theID"] == id);
+            }
             return item;
         }
 

@@ -59,6 +59,8 @@
                         }
                     </div>
 
+                    <ITunesSearch @bind-SearchTerm="searchQuery" />
+
                     @if (IsUserFiltered)
                     {
                         <div class="row g-0 text-muted py-1 px-2 border-top">
@@ -73,6 +75,8 @@
                             </div>
                         </div>
                     }
+             
+                
                 }
             </div>
         </div>

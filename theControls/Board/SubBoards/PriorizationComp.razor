@@ -24,7 +24,7 @@
             <td class="border-0 p-2 m-0" style="height:18rem;">
                
                 <DragCanvas TItem="IDTO" CanvasId="CONSIDER" GroupName="Priorization"
-                            CSS="bg-orange" Height="320"
+                            CSS="bg-orange" Height="320" Title="Fill-Ins (consider)" TitleCSS="display-6"
                             Items="@( Entries.Where(se => se.Data[ZoneParameter].ToSecureString() == "CONSIDER").ToList() )"
                             OnItemDropped="HandleItemDropped">
                     <ItemTemplate>
@@ -43,7 +43,8 @@
             <td class="border-0 p-2 m-0" style="height:18rem;">
              
                 <DragCanvas TItem="IDTO" CanvasId="PRIORIZE" GroupName="Priorization"
-                            CSS="bg-green" Height="320"
+                            CSS="bg-green" Height="320" 
+                            Title="Quick WINS (priorize)" TitleCSS="display-6" 
                             Items="@( Entries.Where(se => se.Data[ZoneParameter].ToSecureString() == "PRIORIZE").ToList() )"
                             OnItemDropped="HandleItemDropped">
                     <ItemTemplate>
@@ -71,7 +72,7 @@
             </td>
             <td class="border-0 p-2 m-0" style="height:18rem;">
                  <DragCanvas TItem="IDTO" CanvasId="AVOID" GroupName="Priorization"
-                            CSS="bg-red" Height="320"
+                            CSS="bg-red" Height="320" Title="Money Pits (avoid)" TitleCSS="display-6"
                             Items="@( Entries.Where(se => se.Data[ZoneParameter].ToSecureString() == "AVOID").ToList() )"
                             OnItemDropped="HandleItemDropped">
                     <ItemTemplate>
@@ -87,7 +88,7 @@
             </td>
             <td class="border-0 p-2 m-0" style="height:18rem;">
                 <DragCanvas TItem="IDTO" CanvasId="INVESTIGATE" GroupName="Priorization"
-                            CSS="bg-blue" Height="320"
+                            CSS="bg-blue" Height="320" Title="Big-Bets (investigate)" TitleCSS="display-6"
                             Items="@( Entries.Where(se => se.Data[ZoneParameter].ToSecureString() == "INVESTIGATE").ToList() )"
                             OnItemDropped="HandleItemDropped">
                     <ItemTemplate>
@@ -115,9 +116,10 @@
         </tr>
     </table>
 
-    <div class="p-2" style="height:11rem;">
+    <div class="p-2" style="height:18rem;">
 
         <DragCanvas TItem="IDTO" CanvasId="Default" GroupName="Priorization" Height="250"
+                    Title="Backlog" TitleCSS="h3 fw-bold text-muted"
                     Items="@( Entries.Where(se => se.Data[ZoneParameter].ToSecureString() == "Default").ToList() )"
                     OnItemDropped="HandleItemDropped">
             <ItemTemplate>
@@ -143,7 +145,7 @@
     private string TopParameter { get; set; } = string.Empty;
     private string LeftParameter { get; set; } = string.Empty;
 
-    // CTR
+    // CTR 
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
@@ -164,7 +166,70 @@
         await Init();
     }
 
-    private async Task Init()
+    public async new Task Init()
+    {
+        // Related Search
+        if (Mode == BoardMode.byRelated && RelatedItem != null)
+        {
+            await LoadByRelated();
+        }
+
+        // Query Full Search
+        if (Mode == BoardMode.all)
+        {
+            await LoadAllItems();
+        }
+    }
+    public async new Task LoadByRelated()
+    {
+        // Items
+        Items.Clear();
+
+        // Item
+        if (Item == null)
+            return;
+
+        // ItemType
+        string ItemType = Item["ItemType"].ToSecureString();
+        if (string.IsNullOrEmpty(ItemType))
+            return;
+
+        // Related Search
+        if (Mode == BoardMode.byRelated && RelatedItem != null)
+        {
+            Items = await RelatedItem.GetRelatedItems(sql, ItemType, AssociationTyp.NULL);
+        }
+
+        // Filter
+        if (Filter != null &&
+                !string.IsNullOrEmpty(Filter?.Property) &&
+                !string.IsNullOrEmpty(Filter?.Value))
+        {
+            // Filter
+            Items = Items.Where(se => se[Filter.Property].ToSecureString() == Filter.Value.ToSecureString()).ToList();
+        }
+
+        // Entries
+        Entries.Clear();
+        foreach (IDTO item in Items)
+        {
+            DragCanvas<IDTO>.Item<IDTO> dto = new();
+
+            dto.Guid = item.GUID;
+            dto.Data = item;
+            dto.Left = item[LeftParameter].ToSecureDouble();
+            dto.Top = item[TopParameter].ToSecureDouble();
+
+            string zone = item[ZoneParameter].ToSecureString();
+            if (string.IsNullOrEmpty(zone))
+            {
+                item[ZoneParameter] = "Default";
+            }
+
+            Entries.Add(dto);
+        }
+    }
+    public async new Task LoadAllItems()
     {
         // Items
         Items.Clear();
@@ -187,6 +252,7 @@
         IQueryResult result = await sql.GetItems(qp);
         Items = result.Items;
 
+        // Entries 
         Entries.Clear();
         foreach (IDTO item in Items)
         {

@@ -97,7 +97,14 @@
             }
             else if (Typ == "Priorization")
             {
-                <PriorizationComp Item="@Item" />
+                @if (Item["Mode"] == "List")
+                {
+                    <PriorizationComp Item="@Item"  />
+                }
+                else if(Item["Mode"] == "Related")
+                {
+                    <PriorizationComp Item="@Item" RelatedItem="@RelatedItem" Mode="BoardMode.byRelated" />
+                }
             }
             else if (Typ == "SGF")
             {

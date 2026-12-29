@@ -43,6 +43,25 @@
                                  appService.KIConfiguration.Save(); })" />
     </div>
 
+    <div class="col-12 col-lg-12 px-2">
+        <TextBox Label="Groq Key"
+                 Value="@appService.KIConfiguration.GroqApiKey"
+                 ValueChanged="@(e =>
+             {
+                 appService.KIConfiguration.GroqApiKey = e;
+                 appService.KIConfiguration.Save();
+             })" />
+    </div>
+    <div class="col-12 col-lg-12 px-2">
+        <TextBox Label="Groq Anweisungen"
+                 Value="@appService.KIConfiguration.GroqAnweisungen"
+                 ValueChanged="@(e =>
+             {
+                 appService.KIConfiguration.GroqAnweisungen = e;
+                 appService.KIConfiguration.Save();
+             })" />
+    </div>
+
 
 </div>
 
@@ -51,6 +70,7 @@
     <InputSelect @bind-Value="SelectedProvider" class="form-select w-auto">
         <option value="@LlmProvider.Gemini">Google Gemini</option>
         <option value="@LlmProvider.NvidiaNemotron">NVIDIA Nemotron</option>
+        <option value="@LlmProvider.Groq">Groq GPT-OSS</option>
     </InputSelect>
 
     <button class="btn btn-primary" @onclick="GenerateAsync" disabled="@IsLoading">
@@ -110,9 +130,31 @@
 
             ICentralAiService aiService = AiRouter.Resolve(SelectedProvider);
 
-            string apiKey = SelectedProvider == LlmProvider.Gemini
-                ? appService.KIConfiguration.GeminiApiKey
-                : appService.KIConfiguration.NemotronApiKey;
+
+            string apiKey = string.Empty;
+            switch (SelectedProvider)
+            {
+                case LlmProvider.Gemini:
+                    {
+                        apiKey = appService.KIConfiguration.GeminiApiKey;
+                        break;
+                    }
+                case LlmProvider.NvidiaNemotron:
+                    {
+                        apiKey = appService.KIConfiguration.NemotronApiKey;
+                        break;
+                    }
+                case LlmProvider.Groq:
+                    {
+                        apiKey = appService.KIConfiguration.GroqApiKey;
+                        break;
+                    }
+                default:
+                    {
+                        break;   
+                    }
+            }
+
 
             if (string.IsNullOrWhiteSpace(apiKey))
             {
@@ -132,26 +174,34 @@
         }
     }
 
-  
+
 
     public sealed class KI_ListProfile
         : ILlmModelProfile<KI_List_Entries_Generation_Request, List<KI_General_Result_Item>>
     {
-        public LlmTransportConfig Transport { get; init; } = new(
-            ApiVersionOrBaseUrl: "https://integrate.api.nvidia.com/v1",
-            ModelId: "nvidia/nemotron-3.5-lightning-30b-a3b",
-            Temperature: 0.2,
-            MaxTokens: 2048,
-            UseGoogleSearch: false
-        );
+        // public LlmTransportConfig Transport { get; init; } = new(
+        //     ApiVersionOrBaseUrl: "https://integrate.api.nvidia.com/v1",
+        //     ModelId: "nvidia/nemotron-3.5-lightning-30b-a3b",
+        //     Temperature: 0.2,
+        //     MaxTokens: 1024,
+        //     UseGoogleSearch: false
+        // );
 
         // public LlmTransportConfig Transport { get; init; } = new(
         //     ApiVersionOrBaseUrl: "https://generativelanguage.googleapis.com/v1",
         //     ModelId: "gemini-3.5-flash-lite",
         //     Temperature: 0.5,
-        //     MaxTokens: 2048,
+        //     MaxTokens: 1024,
         //     UseGoogleSearch: false
         // );
+
+        public LlmTransportConfig Transport { get; init; } = new(
+                ApiVersionOrBaseUrl: "https://api.groq.com/openai/v1",
+                ModelId: "openai/gpt-oss-20b",
+                Temperature: 0.2,
+                MaxTokens: 1024,
+                UseGoogleSearch: false
+            );
 
 
         private static readonly JsonSerializerOptions ReadOpts = new()
@@ -160,7 +210,31 @@
         };
 
         public string? SystemRole => "Du lieferst strukturierte Ergebnisse im erwarteten JSON-Format.";
-        public object? ResponseSchema => null;
+
+        public object? ResponseSchema => new
+        {
+            type = "OBJECT",
+            properties = new
+            {
+                items = new
+                {
+                    type = "ARRAY",
+                    items = new
+                    {
+                        type = "OBJECT",
+                        properties = new
+                        {
+                            nr = new { type = "INTEGER" },
+                            titel = new { type = "STRING" },
+                            kategorie = new { type = "STRING" },
+                            description = new { type = "STRING" }
+                        },
+                        required = new[] { "nr", "titel", "kategorie", "description" }
+                    }
+                }
+            },
+            required = new[] { "items" }
+        };
 
         public string BuildPrompt(KI_List_Entries_Generation_Request input)
         {

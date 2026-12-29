@@ -1,0 +1,327 @@
+﻿@using System.Net.Http.Json
+@using System.Text.Json.Serialization
+@implements IDisposable
+@inject HttpClient Http
+
+
+<style>
+    .itunes-search-container {
+        width: 100%;
+        max-width: 720px;
+    }
+
+    .itunes-results-list {
+        max-height: 460px;
+        overflow-y: auto;
+        scrollbar-width: none; /* Firefox */
+        -ms-overflow-style: none; /* Älteres Edge / IE */
+    }
+
+        .itunes-results-list::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Edge, Opera */
+        }
+
+    .itunes-artwork {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+</style>
+
+
+<div class="itunes-search-container">
+ 
+
+    @if (_isLoading)
+    {
+        <div class="text-muted small py-2">
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Suche in iTunes…
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(_errorMessage))
+    {
+        <div class="alert alert-danger py-2 small" role="alert">
+            @_errorMessage
+        </div>
+    }
+    else if (_currentQuery.Trim().Length > 0 && _currentQuery.Trim().Length < 3)
+    {
+        <div class="text-muted small py-2">
+            Bitte mindestens 3 Zeichen eingeben…
+        </div>
+    }
+    else if (_hasSearched && _results.Count == 0)
+    {
+        <div class="text-muted small py-2">
+            Keine Ergebnisse für „@_currentQuery“ gefunden.
+        </div>
+    }
+    else if (_results.Count > 0)
+    {
+        <div class="itunes-results-list">
+            @foreach (var item in _results)
+            {
+                <div class="d-flex hover align-items-center gap-3 px-2 py-1">
+                    @if (!string.IsNullOrEmpty(item.ArtworkUrl60))
+                    {
+                        <img src="@item.ArtworkUrl60"
+                             alt="@item.DisplayTitle"
+                             class="itunes-artwork rounded" />
+                    }
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">@item.DisplayTitle</div>
+                        <div class="small text-muted text-truncate">
+                            @item.ArtistName
+                            @if (!string.IsNullOrWhiteSpace(item.CollectionName))
+                            {
+                                <span> · @item.CollectionName</span>
+                            }
+                        </div>
+                        <div class="small text-secondary mt-1 d-flex flex-wrap gap-2 align-items-center">
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis border">
+                                @item.DisplayType
+                            </span>
+                            @if (!string.IsNullOrWhiteSpace(item.PrimaryGenreName))
+                            {
+                                <span>@item.PrimaryGenreName</span>
+                            }
+                            @if (item.ReleaseYear is not null)
+                            {
+                                <span>@item.ReleaseYear</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="text-end text-nowrap">
+                        <div class="small fw-medium">@item.FormattedDuration</div>
+                        @if (!string.IsNullOrEmpty(item.TrackViewUrl))
+                        {
+                            <a href="@item.TrackViewUrl"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="small text-decoration-none text-muted">
+                                <i class="bi bi-box-arrow-up-right"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>
+    /// Der initiale bzw. von außen vorgegebene Suchbegriff.
+    /// </summary>
+    [Parameter]
+    public string SearchTerm { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> SearchTermChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Titel, Künstler oder Album suchen (mind. 3 Zeichen)…";
+
+    [Parameter]
+    public int MaxResults { get; set; } = 15;
+
+    private string _currentQuery = string.Empty;
+    private string _lastExternalTerm = string.Empty;
+    private List<ItunesItem> _results = [];
+    private bool _isLoading;
+    private bool _hasSearched;
+    private string? _errorMessage;
+    private CancellationTokenSource? _cts;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (SearchTerm != _lastExternalTerm)
+        {
+            _lastExternalTerm = SearchTerm ?? string.Empty;
+            _currentQuery = _lastExternalTerm;
+            await ExecuteSearchAsync(_currentQuery);
+        }
+    }
+
+    private async Task OnInputChangedAsync(ChangeEventArgs e)
+    {
+        _currentQuery = e.Value?.ToString() ?? string.Empty;
+        _lastExternalTerm = _currentQuery;
+
+        if (SearchTermChanged.HasDelegate)
+        {
+            await SearchTermChanged.InvokeAsync(_currentQuery);
+        }
+
+        await ExecuteSearchAsync(_currentQuery);
+    }
+
+    private async Task ClearSearch()
+    {
+        _currentQuery = string.Empty;
+        _lastExternalTerm = string.Empty;
+        _cts?.Cancel();
+        _results.Clear();
+        _hasSearched = false;
+        _errorMessage = null;
+
+        if (SearchTermChanged.HasDelegate)
+        {
+            await SearchTermChanged.InvokeAsync(string.Empty);
+        }
+    }
+
+    private async Task ExecuteSearchAsync(string rawTerm)
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+
+        var term = rawTerm.Trim();
+        if (term.Length < 3)
+        {
+            _results.Clear();
+            _hasSearched = false;
+            _errorMessage = null;
+            _isLoading = false;
+            return;
+        }
+
+        _isLoading = true;
+        _errorMessage = null;
+
+        try
+        {
+            var url = $"https://itunes.apple.com/search?term={Uri.EscapeDataString(term)}&limit={MaxResults}&country=DE";
+            var response = await Http.GetFromJsonAsync<ItunesSearchResponse>(url, token);
+
+            if (!token.IsCancellationRequested)
+            {
+                _results = response?.Results ?? [];
+                _hasSearched = true;
+            }
+
+            // In ExecuteSearchAsync nach dem Abruf der Response:
+            if (!token.IsCancellationRequested)
+            {
+                _results = (response?.Results ?? [])
+                    .Where(item => item.HasValidWebLink)
+                    .ToList();
+                _hasSearched = true;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Absichtlich abgebrochen, da ein neuer Buchstabe getippt wurde
+        }
+        catch (Exception ex)
+        {
+            if (!token.IsCancellationRequested)
+            {
+                _results.Clear();
+                _errorMessage = $"Fehler bei der iTunes-Suche: {ex.Message}";
+            }
+        }
+        finally
+        {
+            if (!token.IsCancellationRequested)
+            {
+                _isLoading = false;
+            }
+        }
+    }
+
+
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+
+    // --- DTOs für die Apple iTunes Search API ---
+
+    private sealed class ItunesSearchResponse
+    {
+        [JsonPropertyName("resultCount")]
+        public int ResultCount { get; set; }
+
+        [JsonPropertyName("results")]
+        public List<ItunesItem> Results { get; set; } = [];
+    }
+
+    private sealed class ItunesItem
+    {
+        [JsonPropertyName("wrapperType")]
+        public string? WrapperType { get; set; }
+
+        [JsonPropertyName("kind")]
+        public string? Kind { get; set; }
+
+        [JsonPropertyName("trackName")]
+        public string? TrackName { get; set; }
+
+        [JsonPropertyName("collectionName")]
+        public string? CollectionName { get; set; }
+
+        [JsonPropertyName("artistName")]
+        public string? ArtistName { get; set; }
+
+        [JsonPropertyName("primaryGenreName")]
+        public string? PrimaryGenreName { get; set; }
+
+        [JsonPropertyName("trackTimeMillis")]
+        public long? TrackTimeMillis { get; set; }
+
+        [JsonPropertyName("releaseDate")]
+        public DateTime? ReleaseDate { get; set; }
+
+        [JsonPropertyName("artworkUrl60")]
+        public string? ArtworkUrl60 { get; set; }
+
+        [JsonPropertyName("trackViewUrl")]
+        public string? TrackViewUrl { get; set; }
+
+        public string DisplayTitle =>
+            !string.IsNullOrWhiteSpace(TrackName) ? TrackName :
+            !string.IsNullOrWhiteSpace(CollectionName) ? CollectionName :
+            "Unbekannter Titel";
+
+        public string DisplayType => (Kind ?? WrapperType ?? "Unbekannt").ToLowerInvariant() switch
+        {
+            "song" => "Song",
+            "music-video" => "Musikvideo",
+            "feature-movie" => "Film",
+            "tv-episode" => "TV-Episode",
+            "podcast" => "Podcast",
+            "podcast-episode" => "Podcast-Folge",
+            "audiobook" => "Hörbuch",
+            "ebook" => "E-Book",
+            "collection" => "Album / Sammlung",
+            var other => other
+        };
+
+        public string FormattedDuration
+        {
+            get
+            {
+                if (TrackTimeMillis is null or <= 0)
+                    return "–";
+
+                var ts = TimeSpan.FromMilliseconds(TrackTimeMillis.Value);
+                return ts.TotalHours >= 1
+                    ? $"{(int)ts.TotalHours}:{ts.Minutes:D2}:{ts.Seconds:D2}"
+                    : $"{ts.Minutes}:{ts.Seconds:D2}";
+            }
+        }
+
+        public string? ReleaseYear => ReleaseDate?.Year.ToString();
+
+        public bool HasValidWebLink =>
+            Uri.TryCreate(TrackViewUrl, UriKind.Absolute, out var uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+    }
+}

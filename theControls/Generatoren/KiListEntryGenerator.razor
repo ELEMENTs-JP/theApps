@@ -245,10 +245,7 @@
                 Aufgabe: this.ItemType.KiConfiguration.ListConfig.Aufgabe
             );
 
-            IGeminiModelProfile<KI_List_Entries_Generation_Request, List<KI_General_Result_Item>> profile =
-      string.Equals(this.ItemType?.Name, "Customer", StringComparison.OrdinalIgnoreCase)
-          ? new Gem_CustomerListProfile()
-          : new Gem_List_Profile();
+            IGeminiModelProfile<KI_List_Entries_Generation_Request, List<KI_General_Result_Item>> profile = new Gem_List_Profile();
 
             Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
         }

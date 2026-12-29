@@ -29,6 +29,13 @@ public sealed class Gem_List_Profile
              UseGoogleSearch: false
          );
 
+    //public Gem_TransportConfig Transport { get; init; } = new(
+    //    ApiVersion: Gem_ApiVersion.V1Beta,
+    //    ModelId: "gemini-2.5-flash",
+    //    Temperature: 0.5,
+    //    UseGoogleSearch: true
+    //);
+
     public object? ResponseSchema => new
     {
         type = "OBJECT",

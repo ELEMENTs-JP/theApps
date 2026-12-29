@@ -25,8 +25,13 @@
         <ChatComp />
         <div class="mx-auto"></div>
         <ReminderPixel />
-        <div class="mx-auto"></div>
-        <TvZeitung />
+
+        @if (sec.Configuration.DevelopmentMode)
+        {
+            <div class="mx-auto"></div>
+            <TvZeitung />
+        }
+
         <div class="mx-auto"></div>
         <PathElements />
         <div class="mx-auto"></div>

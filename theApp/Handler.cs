@@ -137,12 +137,16 @@ namespace theApp
                 // neue KI Services 
                 builder.Services.AddHttpClient<GeminiKiApiService>();
                 builder.Services.AddHttpClient<NemotronKiApiService>();
+                builder.Services.AddHttpClient<GroqApiService>();
 
                 builder.Services.AddKeyedSingleton<ICentralAiService>(LlmProvider.Gemini,
                     (sp, _) => sp.GetRequiredService<GeminiKiApiService>());
 
                 builder.Services.AddKeyedSingleton<ICentralAiService>(LlmProvider.NvidiaNemotron,
                     (sp, _) => sp.GetRequiredService<NemotronKiApiService>());
+
+                builder.Services.AddKeyedSingleton<ICentralAiService>(LlmProvider.Groq,
+                    (sp, _) => sp.GetRequiredService<GroqApiService>());
 
                 builder.Services.AddSingleton<AiServiceRouter>();
 
