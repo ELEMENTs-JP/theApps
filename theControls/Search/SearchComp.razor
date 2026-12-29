@@ -38,7 +38,7 @@
                                 var index = i;
                                 var isSelected = index == selectedIndex;
 
-                                <div class="dropdown-item rounded-2 overflow-hidden pointer row g-0 @(isSelected ? "active" : "")"
+                                <div class="dropdown-item rounded-2 overflow-hidden pointer row g-0 @(isSelected ? "hover" : "")"
                                      @onclick="() => SelectItem(item)"
                                      @onmouseover="() => selectedIndex = index">
                                     <div class="col pe-2">

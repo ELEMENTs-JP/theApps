@@ -35,7 +35,7 @@
 
     @if (_isLoading)
     {
-        <div class="text-muted small py-2">
+        <div class="text-muted small p-2">
             <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
             Suche in iTunes…
         </div>
@@ -46,12 +46,6 @@
             @_errorMessage
         </div>
     }
-    else if (_currentQuery.Trim().Length > 0 && _currentQuery.Trim().Length < 3)
-    {
-        <div class="text-muted small py-2">
-            Bitte mindestens 3 Zeichen eingeben…
-        </div>
-    }
     else if (_hasSearched && _results.Count == 0)
     {
         <div class="text-muted small py-2">
@@ -60,10 +54,10 @@
     }
     else if (_results.Count > 0)
     {
-        <div class="itunes-results-list">
+        <div class="itunes-results-list rounded-1 px-2 py-2 border-top">
             @foreach (var item in _results)
             {
-                <div class="d-flex hover align-items-center gap-3 px-2 py-1">
+                <div class="d-flex hover rounded-2 align-items-center gap-2 px-1 p-05">
                     @if (!string.IsNullOrEmpty(item.ArtworkUrl60))
                     {
                         <img src="@item.ArtworkUrl60"
