@@ -13,6 +13,7 @@ namespace theInfrastructure
             Name = "Feature";
             Title = "Feature";
             this.InSubNavigation = true;
+            this.IsPathElement = true;
             this.Order = 2;
             Description = "";
             this.HtmlIcon = "";

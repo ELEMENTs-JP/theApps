@@ -88,6 +88,43 @@ namespace theInfrastructure
                 config.OptimizerConfig.Kontext_Placeholder = "Formulieren sie Eigenschaften mit denen das Geschäftsfeld verbessert bzw. spezifiziert werden kann.";
             }
 
+            // the Business DEVELOPer 
+            if (ItemType == "Land")
+            {
+                // Liste 
+                config.ListConfig.IsListGeneratorActive = true;
+                config.ListConfig.Title = "Länder identifizieren";
+                config.ListConfig.Input = "Identifiziere Länder in Bezug auf den Kontext.";
+                config.ListConfig.Kontext = "";
+                config.ListConfig.Kontext_Placeholder = "Formulieren Sie Kriterien für die Identifizierung von Ländern etc.";
+                config.ListConfig.Role = "IHK Berater, Unternehmensberater";
+                config.ListConfig.Aufgabe = "Recherchiere Länder auf Basis des Inputs des Nutzer und des Kontextes auf Deutsch.";
+
+                // Ki Entwicklung 
+                config.DeveloperConfig.IsItemDeveloperActive = true;
+                config.DeveloperConfig.ToCreateAndAssignItemType = "Region";
+                config.DeveloperConfig.Rolle = "Wirtschaftsforscher";
+                config.DeveloperConfig.Title = "Land mit Regionen entwickeln";
+                config.DeveloperConfig.Description = "Identifiziert Regionen im Land die den Anforderungen entsprechen.";
+                config.DeveloperConfig.Input = "Recherchiere und identifiziere geografische Gebiete (z.B. Regionen, Bundesländer, etc.)";
+                config.DeveloperConfig.Aufgabe = "Recherchiere und identifiziere geografische Gebiete (z.B. Regionen, Bundesländer, etc.) im genannten Land in Bezug auf den Kontext und den Input des Nutzers.";
+
+            }
+            if (ItemType == "Region")
+            {
+                // Ki Entwicklung 
+                config.DeveloperConfig.IsItemDeveloperActive = true;
+                config.DeveloperConfig.ToCreateAndAssignItemType = "Stadt";
+                config.DeveloperConfig.Rolle = "Wirtschaftsforscher";
+                config.DeveloperConfig.Title = "Region mit Städten entwickeln";
+                config.DeveloperConfig.Description = "Identifiziert Städte der genannten Region die den Anforderungen entsprechen.";
+                config.DeveloperConfig.Input = "Recherchiere und identifiziere Städte";
+                config.DeveloperConfig.Aufgabe = "Recherchiere und identifiziere Städte in der genannten Region in Bezug auf den Kontext und den Input des Nutzers.";
+            }
+            if (ItemType == "Stadt")
+            { 
+            }
+
             // the PRODUCTler
             if (ItemType == "Product")
             {

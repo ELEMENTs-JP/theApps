@@ -126,10 +126,10 @@
                         @story.Kategorie
                     </div>
                     <div class="col-auto p-1">
-                        <button type="button" class="btn btn-sm btn-outline-primary"
+                        <div class="btn-action pointer"
                                 @onclick="@(async () => await OnItemClick.InvokeAsync((story, this.Input)))">
-                            verwenden
-                        </button>
+                            <i class="bi bi-plus-lg"></i>
+                        </div>
                     </div>
                     <div class="col-12 p-1 small">
                         @story.Description
@@ -202,6 +202,7 @@
 
         // Input des Nutzers 
         Input = this.ItemType.KiConfiguration.DeveloperConfig.Input;
+        Rolle = this.ItemType.KiConfiguration.DeveloperConfig.Rolle;
 
         // In-Scope und Out-of-Scope 
         inScope = ParseScopeList("In-Scope");

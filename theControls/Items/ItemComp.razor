@@ -1,5 +1,6 @@
 ﻿@using theControls.Audio
 @using theControls.Detail
+@using theControls.Karten
 @using theControls.Video
 
 @inherits BaseCtl
@@ -28,6 +29,8 @@
                     <theControls.Hilfe.HelpByItemType ItemType="@this.ItemType" />
                     <ItemAssignments Context="@Context" />
                     
+                    <LeafLetRegionMap Item="@RelatedItem" />
+
                     @if (this.ItemType.ShowViewerInEditArea == false)
                     {
                         <PdfViewer File="@RelatedItem" />

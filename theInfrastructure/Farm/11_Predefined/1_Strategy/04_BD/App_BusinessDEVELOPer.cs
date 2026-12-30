@@ -37,6 +37,9 @@ namespace theInfrastructure
             ItemTypes.Add(new ItemType_Trend());
             ItemTypes.Add(new ItemType_Topic());
             ItemTypes.Add(new ItemType_Market());
+            ItemTypes.Add(new ItemType_GeoInformation(GeoLevel.Land));
+            ItemTypes.Add(new ItemType_GeoInformation(GeoLevel.Region));
+            ItemTypes.Add(new ItemType_GeoInformation(GeoLevel.Stadt));
 
             return ItemTypes;
         }

@@ -64,6 +64,7 @@ namespace theInfrastructure
         public string Input { get; set; } = string.Empty;
         // Prompt 
         public string Aufgabe { get; set; } = "";
+        public string Rolle { get; set; } = "";
     }
     public class KiQuestionAnswerConfig
     {

@@ -5,3 +5,27 @@
     border-radius: .375rem;
     cursor: text;
 }
+
+.min-w-0 {
+    min-width: 0;
+}
+
+.md-textarea,
+.md-preview {
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.md-textarea {
+    white-space: pre-wrap;
+}
+
+.md-preview :is(pre, table, img) {
+    max-width: 100%;
+}
+
+.md-preview :is(pre, .table-responsive) {
+    overflow-x: auto;
+}
