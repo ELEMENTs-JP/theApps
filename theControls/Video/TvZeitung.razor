@@ -81,6 +81,13 @@
                                                 <span class="small text-muted mx-2">@item.Start.ToString("HH:mm") Uhr</span>
                                                 <span class="small text-muted mx-2">@item.DurationMinutes Min.</span>
 
+                                             
+
+                                                <div class="btn-action pointer mx-2"
+                                                     @onclick="@(async e => { await SearchOnJoyn(item); })">
+                                                    <i class="bi bi-tv"></i>
+                                                </div>
+
                                                 <div class="btn-action pointer mx-2"
                                                      @onclick="@(async e => { await CreateAppointment(item); })">
                                                     <i class="bi bi-plus"></i>
@@ -326,7 +333,7 @@
 
     private async Task CreateAppointment(TvProgramVm item)
     {
-        string title = item.Title + " - ("+ item.Sender +")";
+        string title = item.Title + " - (" + item.Sender + ")";
         IQueryParameter qp = QueryParameter.Default(title);
         qp.GUID = Guid.NewGuid();
         qp.MasterGUID = sql.MasterGUID;
@@ -355,7 +362,25 @@
             msg.Publish("Info", BusAction.Info, "Termin erzeugt");
         }
     }
+    private async Task SearchOnJoyn(TvProgramVm item)
+    {
+        if (string.IsNullOrWhiteSpace(item.Title))
+        {
+            return;
+        }
 
+        try
+        {
+            var encodedTitle = Uri.EscapeDataString(item.Title);
+            var joynSearchUrl = $"https://www.joyn.de/suche?q={encodedTitle}";
+
+            await JS.InvokeVoidAsync("open", joynSearchUrl, "_blank", "noopener,noreferrer");
+        }
+        catch (Exception ex)
+        {
+                 
+        }
+    }
     private static string? NormalizeIconUrl(string? rawUrl)
     {
         if (string.IsNullOrWhiteSpace(rawUrl))
@@ -413,7 +438,7 @@
         public int DurationMinutes => Math.Max(0, (int)(Stop - Start).TotalMinutes);
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
-        public string Sender { get; set; } = string.Empty; 
+        public string Sender { get; set; } = string.Empty;
         public string? IconUrl { get; set; }
     }
 }
