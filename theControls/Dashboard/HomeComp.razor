@@ -5,7 +5,7 @@
     <HeaderContent>
         <TabsItem ID="@( ID + "1")" Title="Business" IsActive="true" Layout="TabsLayout.Buttons" />
         <TabsItem ID="@( ID + "2")" Title="News" Layout="TabsLayout.Buttons" />
-        <TabsItem ID="@( ID + "3")" Title="Personal" Layout="TabsLayout.Buttons" />
+        <TabsItem ID="@( ID + "3")" Title="Heute" Layout="TabsLayout.Buttons" />
         <TabsItem ID="@( ID + "4")" Title="Test" Layout="TabsLayout.Buttons" />
     </HeaderContent>
 
@@ -22,7 +22,7 @@
         </TabsPanel>
         <TabsPanel ID="@( ID + "3")">
 
-            @*        <PersonalDashboard /> *@
+            <TodayWork />
 
         </TabsPanel>
 

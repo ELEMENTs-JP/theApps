@@ -42,16 +42,36 @@
         {
             <div class="col-auto px-1 border-end text-center pointer"
                  @onclick="@( e => { nm.NavigateTo($"/Calendar/Appointment/Tag/{Item[DateColumn].ToSecureDateTime().ToShortDateString()}"); })">
+
                 <ToolTip Title="zum Kalender">
-                    <div class="d-flex flex-column p-1 text-center">
-                        <div class="p-05 border-bottom text-center">
-                            @(Item[DateColumn].ToSecureDateTime().ToString("dd"))
+
+                    @if (Item[DateColumn].ToSecureDateTime().Date == DateTime.Now.Date)
+                    {
+                        <div class="d-flex flex-column p-1 text-center">
+                            <div class="p-05 border-bottom text-center">
+                                @(Item[TimeColumn].ToSecureDateTime().ToString("HH"))
+                            </div>
+                            <div class="p-05 text-center text-secondary">
+                                @( Item[TimeColumn].ToSecureDateTime().ToString("mm"))
+                            </div>
                         </div>
-                        <div class="p-05 text-center text-secondary">
-                            @( Item[DateColumn].ToSecureDateTime().ToString("MMM"))
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column p-1 text-center">
+                            <div class="p-05 border-bottom text-center">
+                                @(Item[DateColumn].ToSecureDateTime().ToString("dd"))
+                            </div>
+                            <div class="p-05 text-center text-secondary">
+                                @( Item[DateColumn].ToSecureDateTime().ToString("MMM"))
+                            </div>
                         </div>
-                    </div>
+                    }
+
+
                 </ToolTip>
+
+
             </div>
         }
 
@@ -129,7 +149,7 @@
 
             if (ItemType.Typ == ItemTypeTyp.Comment)
             {
-             @*    <div class="col-auto p-05">
+                @*    <div class="col-auto p-05">
                     <SymbolIcon Symbol="Icon.Delete" OnClick="@( async e => { await Delete(); })"
                                 CSS="pointer hover rounded" Style="color:var(--tblr-red); margin-top:-3px" />
                 </div> *@
@@ -154,7 +174,7 @@
         @if (hasDeletePermission && ShowDelete)
         {
             <div class="col-auto p-05">
-                <div class="hover pointer rounded-1 p-05 px-1" @onclick="@( async e => {  await Delete();  } )">
+                <div class="hover pointer rounded-1 p-05 px-1" @onclick="@( async e => { await Delete(); })">
                     <i class="bi bi-x text-danger"></i>
                 </div>
             </div>
@@ -202,7 +222,7 @@
     public bool ShowDelete { get; set; } = false;
 
     [Parameter]
-    public bool IsToAssign { get; set; } = false; // Legt fest ob dieser Eintrag zum "hinzufügen / connecten" angezeigt wird. 
+    public bool IsToAssign { get; set; } = false; // Legt fest ob dieser Eintrag zum "hinzufügen / connecten" angezeigt wird.
 
     [Parameter]
     public bool ExtendedView { get; set; } = false;
@@ -219,6 +239,7 @@
     private string collapseID { get; set; } = string.Empty;
     private bool hasDeletePermission { get; set; } = false;
     private string DateColumn { get; set; } = string.Empty;
+    private string TimeColumn { get; set; } = string.Empty;
 
     List<IField> Fields { get; set; } = new();
 
@@ -233,17 +254,22 @@
         if (Item != null)
         {
             collapseID = "collapse_item_" + Item.GUID;
-            DateColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.Date);
         }
 
         if (ItemType != null)
         {
+            // Date Column
+            DateColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.Date);
+            TimeColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.StartTime);
+            
+            // Fields
             Fields = await ItemType.GetFields();
             Fields = Fields.Where(f => f.Typ != FieldTyp.HR && f.OnDisplay.Related == true).ToList();
 
+            // Permission
             hasDeletePermission = await sec.HasItemTypePermission(this.ItemType, SecurityFunction.Delete);
 
-            // Path Elements 
+            // Path Elements
             if (this.ItemType.IsPathElement == true)
             {
                 Fields.AddRange(Field.DefaultFields(DefaultFieldTypes.Performance));

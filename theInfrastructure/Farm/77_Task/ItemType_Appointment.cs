@@ -10,6 +10,7 @@ namespace theInfrastructure
         {
             Name = "Appointment";
             Title = "Termin";
+            Description = "Termine schaffen klare Tagesstrukturen, verhindern Überschneidungen und schützt die Fokuszeiten für wichtige Aufgaben. So bleibt der Tag planbar, Deadlines werden zuverlässig eingehalten und unnötiger Zeitdruck entfällt.";
             Icon = Icon.Calendar;
             Typ = ItemTypeTyp.Appointment;
             this.Order = 2;

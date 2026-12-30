@@ -1,0 +1,74 @@
+﻿@inherits BaseCtl
+@implements IWidget
+
+<Frame CSS="@CSS">
+    <Header>
+        <Header PreTitle="DESK" Title="Today" PostTitle=""
+                Description="@ItemType.Description" />
+    </Header>
+    <Related>
+        <div class="d-flex">
+            <div class="flex-fill">
+            </div>
+            <div class="flex-fill">
+            </div>
+        </div>
+    </Related>
+    <Content>
+
+        @if (Items != null && Items.Any())
+        {
+            @foreach (IDTO item in Items.Where(se => se[dateColumn].ToSecureString().ToSecureDateTime().Date == DateTime.Now.Date))
+            {
+                <ListItem Item="@item" ItemType="@ItemType" ExtendedView="true" ShowID="false" />
+            }
+        }
+
+    </Content>
+</Frame>
+
+
+
+@code {
+
+    [Parameter]
+    public IDTO Item { get; set; }
+
+    private IItemType ItemType { get; set; } = new ItemType_Appointment();
+
+    List<IDTO> Items { get; set; } = new();
+    // List<int> Years { get; set; } = new();
+    private string dateColumn = string.Empty;
+    [Parameter]
+    public string CSS { get; set; } = "rounded-2 p-2";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        dateColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.Date);
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (firstRender)
+        {
+            await Init();
+            StateHasChanged();
+        }
+    }
+
+    private async Task Init()
+    {
+        IQueryParameter qp = QueryParameter.Default(".");
+        qp.MasterGUID = sql.MasterGUID;
+        qp.ItemType = ItemType.Name;
+
+        IQueryResult result = await sql.GetItems(qp);
+        Items = result.Items;
+
+        // Years.Clear();
+        // Years = Items.Select(se => se["Year"].ToSecureInt()).Distinct().OrderBy(y => y).ToList();
+    }
+}
