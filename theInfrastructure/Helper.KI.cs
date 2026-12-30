@@ -115,6 +115,11 @@ namespace theInfrastructure
                 config.DeveloperConfig.Description = "Entwickelt eine Reihe von Features basierend auf der Produktdefinition.";
                 config.DeveloperConfig.Input = "Recherchiere Features die für das Produkt im Rahmen des Kontext durch den Nutzer angemessen und erwartbar sind.";
                 config.DeveloperConfig.Aufgabe = "Recherchiere Features die für das Produkt im Rahmen des Kontext durch den Nutzer angemessen und erwartbar sind.";
+
+                // KI Q&A 
+                config.QAConfig.IsItemQAActive = true;
+                config.QAConfig.Input = "Wo siehst du bei diesem Produkt Verbesserungsbedarf, Optionen und Potenziale auch in Bezug auf Konkurrenzprodukte?";
+
             }
 
             // the WORKer 
@@ -153,6 +158,10 @@ namespace theInfrastructure
                 config.ListConfig.Role = "Marketingexperte, Unternehmensberater";
                 config.ListConfig.Aufgabe = "Erstelle eine Liste vielfältiger, eigenständiger Marken auf Basis des Inputs des Nutzer und des Kontextes auf Deutsch";
 
+                // KI Q&A 
+                config.QAConfig.IsItemQAActive = true;
+                config.QAConfig.Input = "Was ist notwendig um diese Markt zu Erfolg zu führen?";
+
             }
             if (ItemType == "Campagin")
             {
@@ -164,7 +173,17 @@ namespace theInfrastructure
                 config.ListConfig.Kontext_Placeholder = "Formulieren Sie Eigenschaften wie Zielgruppe: ..., Markt: ..., Medium: ..., etc.";
                 config.ListConfig.Role = "Marketingexperte, Unternehmensberater";
                 config.ListConfig.Aufgabe = "Erstelle eine Liste vielfältiger, aktuell moderner Marketingkampagnen auf Basis des Inputs des Nutzer und des Kontextes auf Deutsch";
+
+                // KI Q&A 
+                config.QAConfig.IsItemQAActive = true;
+                config.QAConfig.Input = "Welche Kennzahlen sind sinnvoll um diese Kampagne angemessen zu überwachen?";
             }
+            
+            
+            
+            
+            
+            
             return config;
         }
 

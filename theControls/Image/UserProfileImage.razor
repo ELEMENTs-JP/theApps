@@ -7,31 +7,34 @@
     if (string.IsNullOrEmpty(this.Base64String))
     {
         <FileInputBox OnFileUploaded="@( async e => { await OnFileUpload(e); })"
-        ItemType="@( ItemType )" CSS="m-5" />
+                      ItemType="@( ItemType )" CSS="m-5" />
     }
     else
     {
-        <div id="@( "user_image_relative_" + ID )" class="row g-0 d-flex position-relative align-items-center p-2" style="@MinStyle">
+        <div class="position-relative">
 
-            <div class="@( UserImageCSS  + " col-auto ms-auto " )" 
-                    style="@(UserImageStyle + " " + UserImageWidthHeight + " "
-                                       + BackgroundColor +
-                                       " background-image: url(" + this.Base64String + "); " )">
+            <div id="@( "user_image_relative_" + ID )" class="row g-0 d-flex align-items-center p-2" style="@MinStyle">
 
-                @if (string.IsNullOrEmpty(this.Base64String))
-                {
-                    <SymbolIcon Symbol="Icon.User" />
-                }
-            </div>
+                <div class="@( UserImageCSS  + " col-auto ms-auto " )"
+                     style="@(UserImageStyle + " " + UserImageWidthHeight + " "
+                                           + BackgroundColor +
+                                           " background-image: url(" + this.Base64String + "); " )">
 
-            @if (ShowUserName)
-            {
-                <div class="col-auto p-2 me-auto">
-                    <h3 class="h3 text-center">@sec.User.Title</h3>
+                    @if (string.IsNullOrEmpty(this.Base64String))
+                    {
+                        <SymbolIcon Symbol="Icon.User" />
+                    }
                 </div>
-            }
+
+                @if (ShowUserName)
+                {
+                    <div class="col-auto p-2 me-auto">
+                        <h3 class="h3 text-center">@sec.User.Title</h3>
+                    </div>
+                }
 
 
+            </div>
             <div class="position-absolute top-0 end-0" style="opacity:0.35;" @onclick="DeleteUserImage">
                 <SymbolIcon Symbol="Icon.Delete" CSS="hover pointer rounded-2 p-1 mt-1 me-1" />
             </div>

@@ -63,6 +63,14 @@
     </div>
 
 
+
+
+    <div class="col-12 col-lg-12 px-2">
+        <TextBox Label="Unsplash Key"  Value="@appService.Configuration.UnsplashKey"
+                 ValueChanged="@(e => { appService.Configuration.UnsplashKey = e;
+                         appService.Configuration.Save(); })" />
+    </div>
+
 </div>
 
 <div class="d-flex gap-2 align-items-center mb-3">

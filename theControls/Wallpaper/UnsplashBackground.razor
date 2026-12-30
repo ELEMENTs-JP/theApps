@@ -1,0 +1,54 @@
+﻿@if (!string.IsNullOrWhiteSpace(_resolvedUrl))
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 pe-none"
+         style="@BuildBackgroundStyle()"
+         aria-hidden="true"></div>
+
+    @if (ShowAttribution)
+    {
+        <div class="position-fixed bottom-0 end-0 m-2 px-2 py-1 rounded bg-dark bg-opacity-75 text-white small">
+            Foto auf
+            <a href="@BuildUnsplashUtmUrl()"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="link-light text-decoration-underline">
+                Unsplash
+            </a>
+        </div>
+    }
+
+}
+
+@code {
+    [Parameter]
+    public string? Url { get; set; }
+
+    [Parameter]
+    public string AppName { get; set; } = "biz-platform";
+
+    [Parameter]
+    public bool ShowAttribution { get; set; } = true;
+
+    [Parameter]
+    public int ZIndex { get; set; } = -1;
+
+    private string? _resolvedUrl;
+
+    protected override void OnParametersSet()
+    {
+        _resolvedUrl = string.IsNullOrWhiteSpace(Url) ? null : Url.Trim();
+    }
+
+    private string BuildBackgroundStyle()
+    {
+        var escaped = _resolvedUrl!.Replace("'", "%27");
+        return $"z-index: {ZIndex}; " +
+               $"background-image: url('{escaped}'); " +
+               "background-position: center center; " +
+               "background-size: cover; " +
+               "background-repeat: no-repeat;";
+    }
+
+    private string BuildUnsplashUtmUrl()
+        => $"https://unsplash.com?utm_source={Uri.EscapeDataString(AppName)}&utm_medium=referral";
+}

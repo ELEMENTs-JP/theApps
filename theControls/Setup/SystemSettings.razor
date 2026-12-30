@@ -1,4 +1,5 @@
-﻿@inherits BaseCtl
+﻿@using theControls.Wallpaper
+@inherits BaseCtl
 
 <div class="border-bottom pb-2 mb-2">
     <h1 class="h1 w-100">Allgemeine Einstellungen</h1>
@@ -48,6 +49,7 @@
                                                 } )" />
         <div class="border-bottom my-3"></div>
 
+        <UnsplashPicker OnSaveUrl="@( e => { appService.Configuration.Background = e; appService.Configuration.Save(); })" />
 
         <TextBox Label="Hintergrundbild" Value="@appService.Configuration.Background" Type="FieldTyp.Url"
                  ValueChanged="@(e =>  {    appService.Configuration.Background = e;

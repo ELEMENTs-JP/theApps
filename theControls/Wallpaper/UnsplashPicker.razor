@@ -1,0 +1,341 @@
+﻿@using System.Net.Http.Json
+@using System.Text.Json.Serialization
+@inject HttpClient Http
+@inherits BaseCtl
+
+<ModalForm Mode="ModalRenderMode.Modal" 
+        Title="Unsplash Hintergrundbild" ShowTitleInButton="false"
+        ButtonText="Unsplash Hintergrundbild">
+    <ChildContent>
+
+        <div class="unsplash-picker">
+            <div class="input-group mb-3">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text"
+                       class="form-control"
+                       placeholder="@Placeholder"
+                       @bind="_searchQuery"
+                       @bind:event="oninput"
+                       @onkeydown="OnKeyDownAsync" />
+                <button class="btn btn-primary" type="button" @onclick="SearchAsync" disabled="@_isLoading">
+                    Suchen
+                </button>
+                @if (!string.IsNullOrWhiteSpace(_activeQuery))
+                {
+                    <button class="btn btn-outline-secondary" type="button" @onclick="ResetToLatestAsync" disabled="@_isLoading">
+                        Neueste
+                    </button>
+                }
+            </div>
+
+            @if (_isLoading)
+            {
+                <div class="d-flex align-items-center gap-2 text-muted py-4">
+                    <span class="spinner-border spinner-border-sm" role="status"></span>
+                    <span>Lade Unsplash-Bilder…</span>
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(_error))
+            {
+                <div class="alert alert-danger" role="alert">@_error</div>
+            }
+            else if (_photos.Count == 0)
+            {
+                <div class="alert alert-secondary" role="alert">Keine passenden Bilder gefunden.</div>
+            }
+            else
+            {
+                <div class="row g-2">
+                    @for (var i = 0; i < _photos.Count; i++)
+                    {
+                        var photo = _photos[i];
+                        var isCheckerAlt = ((i / Columns) + (i % Columns)) % 2 == 1;
+                        var tileBgClass = isCheckerAlt ? "bg-body-secondary" : "bg-light";
+
+                        <div class="@ColumnCssClass">
+                            <div class="h-100 border p-0 @tileBgClass overflow-hidden">
+                                <div class="pointer p-0 border-0 bg-transparent text-start position-relative ratio ratio-16x9"
+                                        title="Als Hintergrund speichern"
+                                        @onclick="() => SelectPhotoAsync(photo)">
+                                    <img src="@GetPreviewUrl(photo)"
+                                         alt="@(photo.AltDescription ?? photo.Description ?? "Unsplash Bild")"
+                                         class="w-100 h-100 object-fit-cover"
+                                         loading="lazy" />
+                                </div>
+
+                                <div class="card-footer py-2 px-2 small bg-body">
+                                    <div class="text-truncate">
+                                        Foto von
+                                        <a href="@BuildUtmUrl(photo.User?.Links?.Html)"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="link-body-emphasis">
+                                            @(photo.User?.Name ?? "Unbekannt")
+                                        </a>
+                                        auf
+                                        <a href="@BuildUtmUrl("https://unsplash.com")"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="link-body-emphasis">
+                                            Unsplash
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+    </ChildContent>
+</ModalForm>
+
+@code {
+    [Parameter]
+    public EventCallback<string> OnSaveUrl { get; set; }
+
+    [Parameter]
+    public string AppName { get; set; } = "biz-platform";
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Hintergrundbilder suchen…";
+
+    [Parameter]
+    public int PerPage { get; set; } = 12;
+
+    [Parameter]
+    public int Columns { get; set; } = 3;
+
+    /// <summary>
+    /// Optionaler Proxy-Pfad (z. B. "/api/unsplash"). Wenn gesetzt, wird AccessKey nicht im Client benötigt.
+    /// </summary>
+    [Parameter]
+    public string ApiBaseUrl { get; set; } = "https://api.unsplash.com";
+
+    [Parameter]
+    public string? AccessKey { get; set; }
+
+    private string _searchQuery = string.Empty;
+    private string? _activeQuery;
+    private List<UnsplashPhoto> _photos = [];
+    private bool _isLoading;
+    private string? _error;
+
+    private string ColumnCssClass => Columns switch
+    {
+        2 => "col-12 col-sm-6",
+        4 => "col-12 col-sm-6 col-lg-3",
+        _ => "col-12 col-sm-6 col-lg-4"
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        AccessKey = appService.Configuration.UnsplashKey;
+
+        await LoadLatestAsync();
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SearchAsync();
+        }
+    }
+
+    private async Task ResetToLatestAsync()
+    {
+        _searchQuery = string.Empty;
+        _activeQuery = null;
+        await LoadLatestAsync();
+    }
+
+    private async Task LoadLatestAsync()
+    {
+        _isLoading = true;
+        _error = null;
+
+        try
+        {
+            var url = AppendAuth($"{ApiBaseUrl.TrimEnd('/')}/photos?per_page={PerPage}&order_by=latest");
+            using var req = CreateRequest(url);
+            using var resp = await Http.SendAsync(req);
+            resp.EnsureSuccessStatusCode();
+
+            _photos = await resp.Content.ReadFromJsonAsync<List<UnsplashPhoto>>() ?? [];
+        }
+        catch (Exception ex)
+        {
+            _error = $"Fehler beim Laden der neuesten Bilder: {ex.Message}";
+            _photos = [];
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task SearchAsync()
+    {
+        var query = _searchQuery.Trim();
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            await ResetToLatestAsync();
+            return;
+        }
+
+        _activeQuery = query;
+        _isLoading = true;
+        _error = null;
+
+        try
+        {
+            var url = AppendAuth(
+                $"{ApiBaseUrl.TrimEnd('/')}/search/photos?query={Uri.EscapeDataString(query)}&per_page={PerPage}");
+            using var req = CreateRequest(url);
+            using var resp = await Http.SendAsync(req);
+            resp.EnsureSuccessStatusCode();
+
+            var searchResult = await resp.Content.ReadFromJsonAsync<UnsplashSearchResponse>();
+            _photos = searchResult?.Results ?? [];
+        }
+        catch (Exception ex)
+        {
+            _error = $"Fehler bei der Bildersuche: {ex.Message}";
+            _photos = [];
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task SelectPhotoAsync(UnsplashPhoto photo)
+    {
+        var chosenUrl = photo.Urls?.Regular ?? photo.Urls?.Full ?? photo.Urls?.Raw;
+        if (string.IsNullOrWhiteSpace(chosenUrl))
+            return;
+
+        // Pflicht-Trigger gemäß Unsplash API Guidelines bei Auswahl/Download
+        if (!string.IsNullOrWhiteSpace(photo.Links?.DownloadLocation))
+        {
+            try
+            {
+                var triggerUrl = AppendAuth(photo.Links.DownloadLocation);
+                using var req = CreateRequest(triggerUrl);
+                using var _ = await Http.SendAsync(req);
+            }
+            catch
+            {
+                // Telemetrie-Fehler soll die Auswahl nicht blockieren
+            }
+        }
+
+        await SaveUrl(chosenUrl);
+    }
+
+    // Platzhalter-Methode für deine spätere Logik (zusätzlich zum EventCallback)
+    protected virtual Task SaveUrl(string url)
+    {
+        return OnSaveUrl.HasDelegate ? OnSaveUrl.InvokeAsync(url) : Task.CompletedTask;
+    }
+
+    private HttpRequestMessage CreateRequest(string url)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, url);
+        if (!string.IsNullOrWhiteSpace(AccessKey))
+        {
+            request.Headers.TryAddWithoutValidation("Authorization", $"Client-ID {AccessKey}");
+        }
+        return request;
+    }
+
+    private string AppendAuth(string url)
+    {
+        if (string.IsNullOrWhiteSpace(AccessKey))
+            return url;
+
+        var sep = url.Contains('?') ? '&' : '?';
+        return $"{url}{sep}client_id={Uri.EscapeDataString(AccessKey)}";
+    }
+
+    private string GetPreviewUrl(UnsplashPhoto photo)
+    {
+        if (!string.IsNullOrWhiteSpace(photo.Urls?.Raw))
+        {
+            var sep = photo.Urls.Raw.Contains('?') ? '&' : '?';
+            return $"{photo.Urls.Raw}{sep}w=800&fit=crop&auto=format&q=80";
+        }
+        return photo.Urls?.Small ?? photo.Urls?.Regular ?? string.Empty;
+    }
+
+    private string BuildUtmUrl(string? baseUrl)
+    {
+        if (string.IsNullOrWhiteSpace(baseUrl))
+            return $"https://unsplash.com?utm_source={Uri.EscapeDataString(AppName)}&utm_medium=referral";
+
+        var sep = baseUrl.Contains('?') ? '&' : '?';
+        return $"{baseUrl}{sep}utm_source={Uri.EscapeDataString(AppName)}&utm_medium=referral";
+    }
+
+    private sealed class UnsplashSearchResponse
+    {
+        [JsonPropertyName("results")]
+        public List<UnsplashPhoto> Results { get; set; } = [];
+    }
+
+    private sealed class UnsplashPhoto
+    {
+        [JsonPropertyName("description")]
+        public string? Description { get; set; }
+
+        [JsonPropertyName("alt_description")]
+        public string? AltDescription { get; set; }
+
+        [JsonPropertyName("urls")]
+        public UnsplashUrls? Urls { get; set; }
+
+        [JsonPropertyName("links")]
+        public UnsplashLinks? Links { get; set; }
+
+        [JsonPropertyName("user")]
+        public UnsplashUser? User { get; set; }
+    }
+
+    private sealed class UnsplashUrls
+    {
+        [JsonPropertyName("raw")]
+        public string? Raw { get; set; }
+
+        [JsonPropertyName("full")]
+        public string? Full { get; set; }
+
+        [JsonPropertyName("regular")]
+        public string? Regular { get; set; }
+
+        [JsonPropertyName("small")]
+        public string? Small { get; set; }
+    }
+
+    private sealed class UnsplashLinks
+    {
+        [JsonPropertyName("download_location")]
+        public string? DownloadLocation { get; set; }
+    }
+
+    private sealed class UnsplashUser
+    {
+        [JsonPropertyName("name")]
+        public string? Name { get; set; }
+
+        [JsonPropertyName("links")]
+        public UnsplashUserLinks? Links { get; set; }
+    }
+
+    private sealed class UnsplashUserLinks
+    {
+        [JsonPropertyName("html")]
+        public string? Html { get; set; }
+    }
+}

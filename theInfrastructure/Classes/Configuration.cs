@@ -18,6 +18,7 @@ namespace theInfrastructure
         public bool Blur { get; set; } = false; // Legt fest ob der Hintergrund blur ist 
         public bool Glass { get; set; } = false; // Legt fest ob der Vordergrund blur ist 
         public string EckStil { get; set; } = "rund";
+        public string UnsplashKey { get; set; } = string.Empty;
 
         public void Save()
         {
@@ -75,6 +76,7 @@ namespace theInfrastructure
         public bool FocusOnRegister { get; set; } = false;
         public bool Chat { get; set; } = true;
         public bool DevelopmentMode { get; set; } = false;
+     
 
         public void Save()
         {
