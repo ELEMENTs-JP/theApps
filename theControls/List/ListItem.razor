@@ -102,7 +102,7 @@
         {
             @foreach (string p in this.Properties)
             {
-                <div class="col-auto p-1">
+                <div class="col-auto p-1" title="@Item[p].ToSecureString()">
                     <div class="small text-muted">@( Item[p].ToSecureString().ToAcronym() )</div>
                 </div>
             }

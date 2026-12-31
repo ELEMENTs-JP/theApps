@@ -14,8 +14,11 @@ namespace theInfrastructure
 {
     public class BaseBoardCtl : ComponentBase, IAsyncDisposable
     {
-        [Inject]
-        public ISqlDatabaseService sql { get; set; } = default!;
+        [Inject] public IJSRuntime JS { get; set; } = default!;
+        [Inject] public ISecurityService sec { get; set; } = default!;
+        [Inject] public IMessagingBusService msg { get; set; } = default!;
+        [Inject] public IAppService appService { get; set; } = default!;
+        [Inject] public ISqlDatabaseService sql { get; set; } = default!;
 
         [Parameter]
         public IDTO Item { get; set; } // Board Konfiguration 
@@ -127,7 +130,16 @@ namespace theInfrastructure
 
             return entry;
         }
+        public async Task ToArchive(IDTO item)
+        {
+            if (item != null)
+            {
+                item["OriginalItemType"] = item.ItemType;
+                await sql.ChangeItemType(item, "Archive");
 
+                msg.Publish("Info", BusAction.Info, "Eintrag ins Archiv verschoben.");
+            }
+        }
         public async ValueTask DisposeAsync()
         {
             try

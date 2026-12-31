@@ -61,14 +61,15 @@ namespace theInfrastructure
                 fields.Add(new Field()
                 {
                     Column = "Inhalt",
-                    Title = "Inhalt",
+                    Title = "Sachverhalt",
                     Typ = FieldTyp.Markdown,
                     CSS = "col-12",
+                    IsDescription = true,
                     Description = "Beschreibung des Sachverhalts",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
+                    OnDisplay = new() { Add = true, Edit = true, Table = false, Related = false },
                 });
 
-                
+
 
                 fields.Add(new Field()
                 {
@@ -78,11 +79,12 @@ namespace theInfrastructure
                     CSS = "col-12 col-lg-4",
                     Description = "Typ des Issue?",
                     DefaultValue = "Event",
+                    OnDisplay = new() { Add = false, Edit = true, Table = true, Related = false },
                     Items = new List<string>() {
-                        "Event",  "Incident", 
-                        "Service Request", 
-                        "Problem", "Known Error", 
-                        "Workaround",  "Change", 
+                        "Event",  "Incident",
+                        "Service Request",
+                        "Problem", "Known Error",
+                        "Workaround",  "Change",
                     },
                 });
 
@@ -94,6 +96,7 @@ namespace theInfrastructure
                     CSS = "col-12 col-lg-4",
                     Description = "Phase des Issue",
                     DefaultValue = "Incomming",
+                    OnDisplay = new() { Add = false, Edit = true, Table = true, Related = false },
                     Items = new List<string>() {
                         "in Analyse",  "in Bearbeitung",
                         "blockiert / wartend",
@@ -114,17 +117,12 @@ namespace theInfrastructure
                 });
 
 
-
-         
-
-
-
-
                 fields.Add(new Field()
                 {
                     Column = "-z-",
                     Title = "Terminierung",
                     Typ = FieldTyp.HR,
+                    OnDisplay = new() { Add = false, Edit = true, Table = true, Related = false },
                     CSS = "col-12"
                 });
 
@@ -135,6 +133,7 @@ namespace theInfrastructure
                     Typ = FieldTyp.Date,
                     CSS = "col-12 col-lg-6",
                     Description = "",
+                    OnDisplay = new() { Add = false, Edit = true, Table = true, Related = false },
                 });
                 fields.Add(new Field()
                 {
@@ -143,13 +142,14 @@ namespace theInfrastructure
                     Typ = FieldTyp.Date,
                     CSS = "col-12 col-lg-6",
                     Description = "",
+                    OnDisplay = new() { Add = false, Edit = true, Table = true, Related = false },
                 });
 
-              
 
-              
+
+
             }
-            
+
 
 
             return fields;
@@ -158,6 +158,26 @@ namespace theInfrastructure
         public override async Task<IDTO> OnCreateItem(IItemEventArgs args)
         {
             await base.OnCreateItem(args);
+
+            string startDate = await GetRelevantPropertyName(RelevantPropertyType.StartDate);
+            if (!string.IsNullOrEmpty(startDate))
+            {
+                // set Year 
+                args.Item[startDate] = DateTime.Now.Date.ToDateField();
+
+                // Update 
+                await args.SqlService.Update(args.Item);
+            }
+
+            string endDate = await GetRelevantPropertyName(RelevantPropertyType.EndDate);
+            if (!string.IsNullOrEmpty(endDate))
+            {
+                // set Year 
+                args.Item[endDate] = "";
+
+                // Update 
+                await args.SqlService.Update(args.Item);
+            }
 
             // RETURN 
             return args.Item;
