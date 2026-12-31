@@ -190,7 +190,11 @@
         isDropdownOpen = false;
         selectedIndex = -1;
 
-        nm.NavToItem(appService.AppByItemType(item.ItemType).Result.Name, item.ItemType, item.GUID);
+        IApp? _app = await appService.AppByItemType(item.ItemType);
+        if (_app != null)
+        {
+            nm.NavToItem(_app.Name, item.ItemType, item.GUID);
+        }
 
         if (OnItemSelected.HasDelegate)
         {

@@ -81,7 +81,7 @@ namespace theInfrastructure
         // Item 
         public static void NavToItem(this NavigationManager nm, string app, string ItemType, Guid GUID)
         {
-            nm.NavigateTo("/{app}/Item/" + ItemType + "/" + GUID.ToString(), false);
+            nm.NavigateTo($"/{app}/Item/" + ItemType + "/" + GUID.ToString(), false);
         }
 
         // Library 

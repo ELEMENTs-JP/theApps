@@ -2,12 +2,45 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Reflection;
 using System.Text;
 
 namespace theInfrastructure
 {
     public static partial class Helper
     {
+        // Reflection 
+        public static Type SpecificType(string assemblyName = "", string className = "")
+        {
+            try
+            {
+                Assembly? assembly = Assembly.Load(assemblyName);
+                if (assembly == null)
+                {
+                    new Exception("tSP: Assembly is null");
+                }
+                if (assembly != null)
+                {
+                    Type? type = assembly.GetTypes().Where(se => se.Name == className).FirstOrDefault();
+                    if (type == null)
+                    {
+                        new Exception("tSP: Control is null");
+                    }
+                    if (type != null)
+                    {
+                        return type;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+
+            return null;
+        }
+
+
         public static readonly HashSet<ComponentDefinition> ControlDefinitions = new()
         {
             // Test 

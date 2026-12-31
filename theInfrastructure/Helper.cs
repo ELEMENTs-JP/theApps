@@ -21,42 +21,7 @@ namespace theInfrastructure
 {
     public static partial class Helper
     {
-        public static List<IDTO> ToIDTOs(this List<IItemType> itemTypes)
-        {
-            List<IDTO> its = new();
-            foreach (IItemType it in itemTypes)
-            {
-                IDTO dto = new DTO();
-                dto.ID = it.Name;
-                dto.Title = it.Title;
-                dto.Content = it.Title;
-                its.Add(dto);
-            }
-            return its;
-        }
-        public static List<IItemType> ToItemTypes(this List<ItemTypeRelation> itemTypes, IAppService appService)
-        {
-            List<IItemType> its = new();
-
-            foreach(ItemTypeRelation itr in itemTypes)
-            {
-                IItemType it = appService.BuildItemType(itr.ItemType).Result;
-                if (it != null)
-                {
-                    its.Add(it);
-                }
-            }
-
-            return its;
-        }
-        public static IDTO ToIDTO(this string text)
-        {
-            IDTO dto = new DTO();
-            dto.ID = text;
-            dto.Title = text;
-            dto.Content = text;
-            return dto;
-        }
+  
         public static void LogConsole(this Exception ex, string? context = null)
         {
             if (ex is null)
@@ -123,6 +88,29 @@ namespace theInfrastructure
                 item?.ItemType is null || !allowedTypes.Contains(item.ItemType));
         }
 
+        public static int RemoveByItemTypesByStrings(this List<IDTO> locals, IEnumerable<string> filters)
+        {
+            ArgumentNullException.ThrowIfNull(locals);
+            ArgumentNullException.ThrowIfNull(filters);
+
+            // HashSet mit OrdinalIgnoreCase für schnellen Lookup unabhängig von Groß-/Kleinschreibung.
+            var filterTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var itemType in filters)
+            {
+                // Ignoriert Einträge, die null oder leer sind ("Filter rausgeschmissen").
+                if (!string.IsNullOrEmpty(itemType))
+                {
+                    filterTypes.Add(itemType);
+                }
+            }
+
+            if (filterTypes.Count == 0 || locals.Count == 0)
+                return 0;
+
+            // Entfernt alle passenden Elemente aus locals und liefert die Anzahl der entfernten Einträge.
+            // Prüft auf nicht-null ItemType und vergleicht ohne Beachtung der Groß-/Kleinschreibung.
+            return locals.RemoveAll(item => item?.ItemType is not null && filterTypes.Contains(item.ItemType));
+        }
         public static int RemoveByItemTypes(this List<IDTO> locals, IEnumerable<ItemTypeRelation> filters)
         {
             ArgumentNullException.ThrowIfNull(locals);
@@ -399,36 +387,6 @@ namespace theInfrastructure
                 AssociationTyp.NULL => string.Empty,
                 _ => typ.ToString()
             };
-        }
-        // Reflection 
-        public static Type SpecificType(string assemblyName = "", string className = "")
-        {
-            try
-            {
-                Assembly? assembly = Assembly.Load(assemblyName);
-                if (assembly == null)
-                {
-                    new Exception("tSP: Assembly is null");
-                }
-                if (assembly != null)
-                {
-                    Type? type = assembly.GetTypes().Where(se => se.Name == className).FirstOrDefault();
-                    if (type == null)
-                    {
-                        new Exception("tSP: Control is null");
-                    }
-                    if (type != null)
-                    {
-                        return type;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-
-            }
-
-            return null;
         }
 
         public static List<IDTO> GetDefaultAssociations()
@@ -911,25 +869,8 @@ namespace theInfrastructure
             }
         }
 
-        // JSON Serialization 
-        public static readonly JsonSerializerOptions JsonOption = new JsonSerializerOptions
-        {
-            WriteIndented = false,
-            PropertyNameCaseInsensitive = true // Ignoriert Groß-/Kleinschreibung beim Deserialisieren
-        };
+     
 
-        public static string Serialize<T>(T obj)
-        {
-            if (obj == null)
-                return string.Empty;
-            return JsonSerializer.Serialize(obj, JsonOption);
-        }
-        public static T? Deserialize<T>(string json)
-        {
-            if (string.IsNullOrWhiteSpace(json))
-                return default;
-            return JsonSerializer.Deserialize<T>(json, JsonOption);
-        }
 
     }
 }

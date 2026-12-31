@@ -1,5 +1,5 @@
 ﻿@using Microsoft.AspNetCore.Hosting
-@inject NavigationManager nm
+@* @inject NavigationManager nm
 @inject ILocalizationService loc
 @inject ISecurityService sec
 @inject ISqlDatabaseService sql
@@ -9,7 +9,8 @@
 @inject IWebHostEnvironment env
 @inject INotificationService notify
 @inject IJSRuntime JS
-@implements IAsyncDisposable
+@implements IAsyncDisposable *@
+@inherits BaseCtl
 
 <div class="dropdown-center @CSS " role="group">
 
@@ -26,6 +27,13 @@
             <SymbolIcon Symbol="Icon.Copy" CSS="me-2" />
                 kopieren
         </div>
+        <div class="dropdown-divider"></div>
+        <div class="hover pointer rounded-2 p-1 px-2 m-1 mx-2 text-nowrap  d-flex flex-row "
+             @onclick="InternetRecherche">
+            <i class="bi bi-globe text-muted me-2"></i>
+            im Internet recherchieren
+        </div>
+
         <div class="dropdown-divider"></div>
         @if (!isFollowedByMe)
         {
@@ -226,7 +234,18 @@
 
         return false;
     }
+    private async Task InternetRecherche()
+    {
+        string? term = Context?.Item?.Title;
+        if (string.IsNullOrWhiteSpace(term))
+        {
+            return;
+        }
 
+        string url = $"https://www.google.com/search?q={Uri.EscapeDataString(term.Trim())}";
+        await JS.InvokeVoidAsync("open", url, "_blank", "noopener,noreferrer");
+        
+    }
     private async Task Copy()
     {
         IDTO CurrentItem = Context.Item;
@@ -256,7 +275,7 @@
 
             await sql.Update(CurrentItem);
 
-            nm.NavToItem(app.AppByItemType(ItemType.Name).Result.Name, ItemType.Name, CurrentItem.GUID);
+            nm.NavToItem(appService.AppByItemType(ItemType.Name).Result.Name, ItemType.Name, CurrentItem.GUID);
         }
     }
     private async Task Follow()
@@ -396,9 +415,9 @@
                 await Context.ChangeItemType(Context.Item, originalItemType);
 
                 // Search Refresh
-                await search.Init();
+                await searchService.Init();
 
-                nm.NavToLibrary(app.AppByItemType(originalItemType).Result.Name, originalItemType);
+                nm.NavToLibrary(appService.AppByItemType(originalItemType).Result.Name, originalItemType);
             }
         }
     }
@@ -410,9 +429,9 @@
             await Context.ChangeItemType(Context.Item, "Archive");
 
             // Search Refresh
-            await search.Init();
+            await searchService.Init();
 
-            nm.NavToLibrary(app.AppByItemType(ItemType.Name).Result.Name, ItemType.Name);
+            nm.NavToLibrary(appService.AppByItemType(ItemType.Name).Result.Name, ItemType.Name);
         }
     }
     private async Task ToTash()
@@ -423,9 +442,9 @@
             await Context.ChangeItemType(Context.Item, "Trash");
 
             // Search Refresh
-            await search.Init();
+            await searchService.Init();
 
-            nm.NavToLibrary(app.AppByItemType(ItemType.Name).Result.Name, ItemType.Name);
+            nm.NavToLibrary(appService.AppByItemType(ItemType.Name).Result.Name, ItemType.Name);
         }
     }
     private async Task DeleteItem()
@@ -487,12 +506,12 @@
 
             if (sec.Configuration.EventHandler)
             {
-                IItemEventArgs args = new ItemEventArgs(Context.Item, null, sql, sec, app);
+                IItemEventArgs args = new ItemEventArgs(Context.Item, null, sql, sec, appService);
                 await this.Context.ItemType.OnDeleteItem(args);
             }
 
             // Search Refresh
-            await search.Init();
+            await searchService.Init();
 
             // Callback 
             if (ItemDeleted.HasDelegate)
@@ -500,7 +519,7 @@
                 await ItemDeleted.InvokeAsync("Deleted");    
             }
 
-            nm.NavToLibrary(app.AppByItemType(ItemType.Name).Result.Name, ItemType.Name, ItemType.Typ);
+            nm.NavToLibrary(appService.AppByItemType(ItemType.Name).Result.Name, ItemType.Name, ItemType.Typ);
 
             msg.Publish("", BusAction.Info, info);
 
@@ -541,7 +560,7 @@
     [Parameter]
     public EventCallback<string> ItemDeleted { get; set; }
 
-    public async ValueTask DisposeAsync()
+    public async new ValueTask DisposeAsync()
     {
         try
         {

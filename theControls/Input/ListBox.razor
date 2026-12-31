@@ -68,12 +68,7 @@
     private List<ItemModel> items = new();
     private string newItemText = "";
 
-    private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
-    {
-        WriteIndented = true,
-        PropertyNameCaseInsensitive = true,
-        IncludeFields = true
-    };
+ 
 
     protected override void OnParametersSet()
     {
@@ -81,7 +76,7 @@
         {
             try
             {
-                items = JsonSerializer.Deserialize<List<ItemModel>>(Value, JsonOptions) ?? new();
+                items = JsonSerializer.Deserialize<List<ItemModel>>(Value, Helper.JsonListBoxOptions) ?? new();
             }
             catch
             {
@@ -120,11 +115,9 @@
 
     private async Task UpdateValueAsync()
     {
-        var json = JsonSerializer.Serialize(items, JsonOptions);
+        var json = JsonSerializer.Serialize(items, Helper.JsonListBoxOptions);
         Value = json;
         await ValueChanged.InvokeAsync(json);
-
-        
     }
 
     private string GetContainerCssClass()

@@ -215,12 +215,64 @@ namespace theInfrastructure
                 config.QAConfig.IsItemQAActive = true;
                 config.QAConfig.Input = "Welche Kennzahlen sind sinnvoll um diese Kampagne angemessen zu überwachen?";
             }
-            
-            
-            
-            
-            
-            
+            if (ItemType == "Wettbewerber")
+            {
+                // Liste 
+                config.ListConfig.IsListGeneratorActive = true;
+                config.ListConfig.Title = "Konkurrenten recherchieren";
+                config.ListConfig.Input = "Recherchiere Konkurrenten im Internet in Bezug auf den Kontext";
+                config.ListConfig.Kontext = "";
+                config.ListConfig.Kontext_Placeholder = "Formulieren Sie ihr Unternehmen und ihre Produkte sowie Ort: ..., Branche: ..., etc.";
+                config.ListConfig.Role = "Marktexperte, Unternehmensberater";
+                config.ListConfig.Aufgabe = "Erstelle eine Liste im Internet recherchierter Konkurrenten auf Basis des Inputs des Nutzer und des Kontextes auf Deutsch";
+
+                // Ki Entwicklung 
+                config.DeveloperConfig.IsItemDeveloperActive = true;
+                config.DeveloperConfig.ToCreateAndAssignItemType = "Alternative";
+                config.DeveloperConfig.Title = "Die Produkte des Konkurrenten recherchieren";
+                config.DeveloperConfig.Description = "Recherchiert und analysiert die wichtigsten Produkte des Konkurrenten.";
+                config.DeveloperConfig.Input = "Recherchiere und analysiere die wichtigsten Produkte des genannten Konkurrenten im Internet und Nutzerforen und beschreibe, weshalb diese Produkte so erfolgreich und gut sind.";
+                config.DeveloperConfig.Aufgabe = "Recherchiere und analysiere die wichtigsten Produkte des genannten Konkurrenten im Internet und Nutzerforen und beschreibe, weshalb diese Produkte so erfolgreich und gut sind.";
+
+
+                // KI Q&A 
+                config.QAConfig.IsItemQAActive = true;
+                config.QAConfig.Input = "Was macht diesen Konkurrenten so besonders?";
+            }
+            if (ItemType == "Alternative")
+            {
+                // Liste 
+                config.ListConfig.IsListGeneratorActive = true;
+                config.ListConfig.Title = "Produkte recherchieren";
+                config.ListConfig.Input = "Recherchiere Produkte von Unternehmen und Konkurrenten im Internet in Bezug auf den Kontext";
+                config.ListConfig.Kontext = "";
+                config.ListConfig.Kontext_Placeholder = "Formulieren Sie den Konkurrenten mit Url: ... Bezeichnung: ... oder Marke: ..., Ort: ... etc.";
+                config.ListConfig.Role = "Marktexperte, Unternehmensberater";
+                config.ListConfig.Aufgabe = "Erstelle eine Liste im Internet recherchierter Produkte von Konkurrenten auf Basis des Inputs des Nutzer und des Kontextes auf Deutsch";
+
+                // KI Q&A 
+                config.QAConfig.IsItemQAActive = true;
+                config.QAConfig.Input = "Was macht diese Produkte so besonders?";
+            }
+
+            if (ItemType == "TargetGroup")
+            {
+                // Liste 
+                config.ListConfig.IsListGeneratorActive = true;
+                config.ListConfig.Title = "Zielgruppen erarbeiten";
+                config.ListConfig.Aufgabe = "Recherchiere mögliche Zielgruppen im Internet und erarbeite eine Liste Basis des Inputs des Nutzer und des Kontextes auf Deutsch";
+                config.ListConfig.Input = "Recherchiere und kreiere Zielgruppen im Internet in Bezug auf den Kontext";
+                config.ListConfig.Kontext = "";
+                config.ListConfig.Kontext_Placeholder = "Formulieren Sie Affinitätseigenschaften etc.";
+                config.ListConfig.Role = "Marktexperte, Unternehmensberater";
+
+                // KI Q&A 
+                config.QAConfig.IsItemQAActive = true;
+                config.QAConfig.Input = "Was unterscheidet diese Zielgruppe von anderen?";
+            }
+
+
+
             return config;
         }
 

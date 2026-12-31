@@ -47,14 +47,14 @@
                         @foreach (IDTO dto in Items.Where(se => se.ItemType == group).OrderBy(se => se.Title))
                         {
                             <ListItem @key="@dto.GUID" Item="@dto" ExtendedView="true" ItemCSS="px-1"
-                                      RelatedItem="@this.Item" IsRelated="@( (Item != null) )"
+                                      RelatedItem="@this.Item" IsRelated="@( (Item != null) )" IsEditable="true"
                                       ItemType="@( appService.BuildItemType(dto.ItemType).Result )"
                                       OnDisconnect="@( async e => { await RemoveItem(dto);} )" />
                         }
 
                         @foreach (IDTO dto in SearchItems.Where(se => se.ItemType == group).OrderBy(se => se.Title))
                         {
-                            <ListItem @key="@dto.GUID" Item="@dto" ExtendedView="true" ItemCSS="px-1"
+                            <ListItem @key="@dto.GUID" Item="@dto" ExtendedView="true" ItemCSS="px-1" IsEditable="true"
                                       RelatedItem="@this.Item" IsRelated="@( (Item != null) )" IsToAssign="true"
                                       ItemType="@( appService.BuildItemType(dto.ItemType).Result )"
                                       OnDisconnect="@( async e => { await RemoveItem(dto);} )" />

@@ -421,15 +421,7 @@ namespace theInfrastructure
             };
         }
 
-        //public static string CorrectBase64Extension(string ext)
-        //{
-        //    if (ext == "pdf")
-        //    {
-        //        return "application/pdf";
-        //    }
-
-        //    return ext;
-        //}
+    
 
     }
 }

@@ -42,18 +42,7 @@ namespace theInfrastructure
 
             return new string(buffer, 0, count);
         }
-        public static string ToJson(this List<string> items)
-        {
-            return JsonSerializer.Serialize(items);
-        }
-
-        public static List<string> FromJson(this string json)
-        {
-            return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
-        }
-
-
-
+     
 
         public static DateTime StartOfYear(this DateTime date)
         {

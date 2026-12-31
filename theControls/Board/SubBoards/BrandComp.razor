@@ -22,7 +22,7 @@
             </td>
             <td class="border-0 p-2 m-0" style="height:18rem;">
                
-                <DragCanvas TItem="IDTO" CanvasId="nQhP" GroupName="BrandPositioning" CSS="bg-surface-secondary"
+                <DragCanvas TItem="IDTO" CanvasId="nQhP" GroupName="BrandPositioning" CSS="bg-surface-secondary" Height="300"
                             Items="@( Entries.Where(se => se.Data[ZoneParameter].ToSecureString() == "nQhP").ToList() )"
                             OnItemDropped="HandleItemDropped">
                     <ItemTemplate>
@@ -38,7 +38,7 @@
             </td>
             <td class="border-0 p-2 m-0" style="height:18rem;">
              
-                <DragCanvas TItem="IDTO" CanvasId="hQhP" GroupName="BrandPositioning" CSS="bg-surface-secondary"
+                <DragCanvas TItem="IDTO" CanvasId="hQhP" GroupName="BrandPositioning" CSS="bg-surface-secondary" Height="300"
                             Items="@( Entries.Where(se => se.Data[ZoneParameter].ToSecureString() == "hQhP").ToList() )"
                             OnItemDropped="HandleItemDropped">
                     <ItemTemplate>
@@ -60,7 +60,7 @@
             </td>
             <td class="border-0 p-2 m-0" style="height:18rem;">
              
-                <DragCanvas TItem="IDTO" CanvasId="nQlP" GroupName="BrandPositioning" CSS="bg-surface-secondary"
+                <DragCanvas TItem="IDTO" CanvasId="nQlP" GroupName="BrandPositioning" CSS="bg-surface-secondary" Height="300"
                             Items="@( Entries.Where(se => se.Data[ZoneParameter].ToSecureString() == "nQlP").ToList() )"
                             OnItemDropped="HandleItemDropped">
                     <ItemTemplate>
@@ -76,7 +76,7 @@
             </td>
             <td class="border-0 p-2 m-0" style="height:18rem;">
                
-                <DragCanvas TItem="IDTO" CanvasId="hQlP" GroupName="BrandPositioning" CSS="bg-surface-secondary"
+                <DragCanvas TItem="IDTO" CanvasId="hQlP" GroupName="BrandPositioning" CSS="bg-surface-secondary" Height="300" 
                             Items="@( Entries.Where(se => se.Data[ZoneParameter].ToSecureString() == "hQlP").ToList() )"
                     OnItemDropped="HandleItemDropped">
             <ItemTemplate>
@@ -93,9 +93,9 @@
         </tr>
     </table>
 
-    <div class="p-2" style="height:11rem;">
+    <div class="p-2" style="height:14rem;">
 
-        <DragCanvas TItem="IDTO" CanvasId="Default" GroupName="BrandPositioning"
+        <DragCanvas TItem="IDTO" CanvasId="Default" GroupName="BrandPositioning" Height="200"
                     Items="@( Entries.Where(se => se.Data[ZoneParameter].ToSecureString() == "Default").ToList() )"
                     OnItemDropped="HandleItemDropped">
             <ItemTemplate>

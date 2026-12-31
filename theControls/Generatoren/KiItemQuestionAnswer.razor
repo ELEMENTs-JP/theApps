@@ -126,10 +126,10 @@
                         <SpeechBtn Text="@story.Description" />
                     </div>
                     <div class="col-auto p-1">
-                        <button type="button" class="btn btn-sm btn-outline-primary"
-                                @onclick="@(async () => await OnItemClick.InvokeAsync((story,this.Input)))">
-                            verwenden
-                        </button>
+                        <div class="btn-action pointer"
+                                @onclick="@(async () => await OnItemClick.InvokeAsync((story, this.Input)))">
+                            +
+                        </div>
                     </div>
                     <div class="col-12 p-1 small">
                         @story.Description
@@ -154,11 +154,11 @@
 
     private string ApiKey { get; set; } = string.Empty;
 
-    // Parameter 
+    // Parameter
     private string Text { get; set; } = string.Empty;
     private string SelectedCategory { get; set; } = string.Empty;
 
-    // Konfiguration 
+    // Konfiguration
     private string Input { get; set; } = string.Empty;
     private string Anzahl_Perspektiven { get; set; } = "3";
     private string Anzahl_Woerter { get; set; } = "50";
@@ -166,7 +166,7 @@
     private string Rolle { get; set; } = string.Empty;
     private string Kontext { get; set; } = string.Empty;
 
-    // Internal 
+    // Internal
     private string ErrorMessage { get; set; } = string.Empty;
     private bool IsLoading { get; set; }
 
@@ -184,13 +184,30 @@
     {
         await base.OnInitializedAsync();
         msg.OnMessage += OnMessageRun;
+
+        try
+        {
+            // Configuration
+            this.Input = ItemType?.KiConfiguration?.QAConfig?.Input ?? "Was ist hierfür notwendig?";
+            this.Rolle = ItemType?.KiConfiguration?.QAConfig?.Role ?? "Fachexperte";
+
+            if (ItemType != null)
+            {
+                this.Anzahl_Perspektiven = ItemType?.KiConfiguration?.QAConfig?.Anzahl_Perspektiven.ToSecureString();
+                this.Anzahl_Woerter = ItemType?.KiConfiguration?.QAConfig?.Anzahl_Woerter.ToSecureString();
+            }
+        }
+        catch (Exception ex)
+        {
+            ex.LogConsole();
+        }
     }
 
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
 
-        // Api Key 
+        // Api Key
         ApiKey = appService.KIConfiguration.GeminiApiKey;
 
         await Init();
@@ -201,13 +218,9 @@
         if (Item is null)
             return Task.CompletedTask;
 
-        // Configuration 
-        this.Input = ItemType?.KiConfiguration?.QAConfig?.Input ?? "Was ist hierfür notwendig?";
-        this.Rolle = ItemType?.KiConfiguration?.QAConfig?.Role ?? "Fachexperte";
-        this.Anzahl_Perspektiven = ItemType?.KiConfiguration?.QAConfig?.Anzahl_Perspektiven.ToSecureString();
-        this.Anzahl_Woerter = ItemType?.KiConfiguration?.QAConfig?.Anzahl_Woerter.ToSecureString();
+     
 
-        // Parameter 
+        // Parameter
         Text = Item.Content.ToSecureString();
         this.inScope = ParseScopeList("In-Scope");
         this.outofScope = ParseScopeList("Out-of-Scope");

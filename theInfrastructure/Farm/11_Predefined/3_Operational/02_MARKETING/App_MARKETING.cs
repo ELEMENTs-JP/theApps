@@ -44,6 +44,9 @@ namespace theInfrastructure
             // ItemTypes 
             ItemTypes.Add(new ItemType_Brand());
             ItemTypes.Add(new ItemType_Campagin());
+            ItemTypes.Add(new ItemType_TargetGroup());
+            ItemTypes.Add(new ItemType_Wettbewerber());
+            ItemTypes.Add(new ItemType_Alternative());
 
             return ItemTypes;
         }

@@ -45,10 +45,10 @@
 }
 else
 {
-    <div class="hover rounded-1 viewbox no-select md-preview w-100 min-w-0"
+    <div class="hover rounded-1 text-wrap viewbox no-select overflow-hidden w-100 min-w-0"
          style="@($"min-height:3.5rem; {Style}")"
          @onclick="StartEdit">
-        @((MarkupString)Markdown.ToHtml(Value ?? string.Empty))
+        @((MarkupString)Markdown.ToHtml(Value ?? string.Empty, pipeline))
     </div>
 }
 
@@ -108,12 +108,14 @@ else
     [Parameter]
     public bool IsEditing { get; set; } = false;
 
-
+    private MarkdownPipeline pipeline { get; set; } = default;
 
     private void StartEdit()
     {
         IsEditing = true;
         _focusPending = true;
+
+
     }
 
     private async Task StopEdit(FocusEventArgs args)
@@ -128,8 +130,13 @@ else
         await ValueChanged.InvokeAsync(Value);
     }
 
- 
 
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        pipeline = new MarkdownPipelineBuilder().UseSoftlineBreakAsHardlineBreak().Build();
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_focusPending)
