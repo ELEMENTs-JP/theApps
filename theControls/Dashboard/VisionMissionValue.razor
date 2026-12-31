@@ -1,0 +1,52 @@
+﻿@inherits BaseCtl
+
+<div class="rounded-2 p-2 bg-surface @CSS">
+    
+    <div class="m-2 border-bottom pb-2">
+        <small class="small text-muted text-uppercase">Leitbild</small>
+        <h1 class="h1">Unternehmensleitbild</h1>
+        <small class="small text-muted text-upper">Ein Leitfaden für unser Unternehmen und alles was damit zusammen hängt</small>
+    </div>
+    <div class="px-2">
+        <EditFields Fields="@Fields" Context="@Context" FieldCSS="my-2 px-1" RowCSS="g-0" />
+    </div>
+
+</div>
+
+@code {
+
+    [Parameter]
+    public IItemType ItemType { get; set; } = new ItemType_Principal();
+
+    [Parameter]
+    public string CSS { get; set; } = string.Empty;
+
+    IQueryContext Context { get; set; }
+    List<IField> Fields { get; set; } = new();
+    bool hasUpdatePermission { get; set; } = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        if (sec.Principal == null)
+            return;
+
+        if (ItemType == null)
+            return;
+
+        // Field 
+        Fields = await ItemType.GetFields("Leitbild");
+        // Fields = Fields.Where(se => se.OnDisplay.Edit == true).ToList();
+
+        // Context 
+        Context = new QueryContext(sql, sec);
+        Context.ItemType = ItemType;
+        await Context.Load(sec.Principal.GUID.ToSecureString());
+
+        // Permission
+        hasUpdatePermission = await sec.HasItemTypePermission(Context.ItemType, SecurityFunction.Update);
+
+    }
+
+}

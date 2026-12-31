@@ -11,7 +11,7 @@
     <div class="d-flex justify-content-end align-items-center border-bottom py-1">
         
         <div class="me-auto">
-        <h1 class="h1">Nachrichten</h1>
+            <h1 class="h1">Nachrichten</h1>
         </div>
         
         <div class="hover pointer rounded p-1 px-2"
@@ -35,19 +35,25 @@
         </div>
     }
 
-    
-    <Masonry Columns="3" Gap="0.75rem 0.15rem"
-             CSS="my-3 overflow-y-auto mb-5"
-             Style="max-height:16.35rem !important;">
 
-        @foreach (RssItem item in topArticle.OrderByDescending(i => i.PublishDate))
-        {
-            <MasonryItem CssClass="">
+    <div class="row g-0">
+        <div class="col-4 overflow-y-auto hide-scrollbar-y" style="max-height:31.5rem;">
+            @foreach (RssItem item in topArticle.OrderByDescending(i => i.PublishDate))
+            {
                 <NewsItem @key="@item.Link" Item="@item" />
-            </MasonryItem>
-        }
-    </Masonry>
+            }
+        </div>
+        <div class="col-4 px-3 hide-scrollbar-y">
 
+            <NewsItemInternalCentral Item="@lastArticle.Where(se => se["ImageUrl"].ToSecureString() != string.Empty).OrderByDescending(i => i["Date"].ToSecureDateTime()).FirstOrDefault()" />
+        </div>
+        <div class="col-4 overflow-y-auto hide-scrollbar-y" style="max-height:28.5rem;">
+            @foreach (IDTO item in lastArticle.OrderByDescending(i => i["Date"].ToSecureDateTime()))
+            {
+                <NewsItemInternal @key="@item.GUID" Item="@item" />
+            }
+        </div>
+    </div>
 
     @foreach (var theme in Helper.Themes)
     {
@@ -59,6 +65,7 @@
                  CSS="my-3 overflow-y-auto mb-5"
                  Style="max-height:16.35rem !important;">
 
+            @*  // .OrderByDescending(i => i.PublishDate)  *@
             @foreach (RssItem item in allDownloadedItems
                   .Where(se => se.Theme == theme.Name)
                   .Where(se => FilterItems.Count == 0 || FilterItems.Any(f =>
@@ -69,7 +76,7 @@
                       !string.IsNullOrWhiteSpace(ex.Text) &&
                       ((se.Title?.Contains(ex.Text, StringComparison.OrdinalIgnoreCase) ?? false) ||
                        (se.Description?.Contains(ex.Text, StringComparison.OrdinalIgnoreCase) ?? false))))
-                  .OrderByDescending(i => i.PublishDate))
+                  .SortRoundRobinBySource())
             {
                 <MasonryItem CssClass="">
                     <NewsItem @key="@item.Link" Item="@item" />
@@ -97,6 +104,8 @@
     private List<ItemModel> ExcludedItems = new();
     private List<ItemModel> ImportantNewsPhrases = new();
     private List<RssItem>? topArticle = new();
+    private List<RssItem>? savedArticle = new();
+    private List<IDTO> lastArticle = new();
 
     private bool isLoading = false;
     private int currentSourcesCount = 0;
@@ -213,6 +222,22 @@
         // Wichtige
         topArticle = FilterTopNews(allDownloadedItems, ImportantNewsPhrases);
 
+
+        // Gespeicherte Artikel 
+        savedArticle = new();
+        lastArticle = new();
+
+        IQueryParameter qpNews = QueryParameter.Default("");
+        qpNews.ItemType = "News";
+        qpNews.MasterGUID = sql.MasterGUID;
+
+        IQueryResult result = await sql.GetItems(qpNews);
+        lastArticle = result.Items;
+        foreach (IDTO news in result.Items)
+        {
+            savedArticle.Add(news.ToRssItem(appService));
+        }
+
         // Loading End
         isLoading = false;
     }
@@ -223,74 +248,74 @@
 
 
 
-public List<RssItem> FilterTopNews(List<RssItem> allDownloadedItems, List<ItemModel> importantNewsPhrases)
-{
-    var phrases = importantNewsPhrases
-        .Select(p => p.Text?.Trim())
-        .Where(t => !string.IsNullOrWhiteSpace(t))
-        .Distinct(StringComparer.OrdinalIgnoreCase)
-        .Select(p => new
-        {
-            Text = p!,
-            Regex = BuildWholePhraseRegex(p!)
-        })
-        .ToList();
-
-    if (allDownloadedItems.Count == 0 || phrases.Count == 0)
-        return [];
-
-    var now = DateTime.UtcNow;
-
-    return allDownloadedItems
-        .Select(item =>
-        {
-            var title = item.Title ?? "";
-            var desc = item.Description ?? "";
-
-            int titleHits = 0;
-            int descHits = 0;
-            int distinctPhraseHits = 0;
-
-            foreach (var phrase in phrases)
-            {
-                int tHits = phrase.Regex.Matches(title).Count;
-                int dHits = phrase.Regex.Matches(desc).Count;
-
-                if (tHits > 0 || dHits > 0)
-                {
-                    titleHits += tHits;
-                    descHits += dHits;
-                    distinctPhraseHits++;
-                }
-            }
-
-            int hitScore = (titleHits * 2) + descHits;
-            if (hitScore == 0)
-                return (Item: item, Score: -1);
-
-            var pubUtc = item.PublishDate.Kind == DateTimeKind.Utc
-                ? item.PublishDate
-                : item.PublishDate.ToUniversalTime();
-            double hoursOld = Math.Max(0, (now - pubUtc).TotalHours);
-            int freshnessScore = Math.Max(0, 30 - (int)(hoursOld / 2));
-
-            int score = (hitScore * 100) + (distinctPhraseHits * 25) + freshnessScore;
-            return (Item: item, Score: score);
-        })
-        .Where(x => x.Score >= 0)
-        .OrderByDescending(x => x.Score)
-        .ThenByDescending(x => x.Item.PublishDate)
-        .Take(9)
-        .Select(x => x.Item)
-        .ToList();
-
-    static Regex BuildWholePhraseRegex(string phrase)
+    public List<RssItem> FilterTopNews(List<RssItem> allDownloadedItems, List<ItemModel> importantNewsPhrases)
     {
-        var escaped = Regex.Escape(phrase);
-        var pattern = $@"(?<![\p{{L}}\p{{M}}\p{{N}}_]){escaped}(?![\p{{L}}\p{{M}}\p{{N}}_])";
-        return new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        var phrases = importantNewsPhrases
+            .Select(p => p.Text?.Trim())
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(p => new
+            {
+                Text = p!,
+                Regex = BuildWholePhraseRegex(p!)
+            })
+            .ToList();
+
+        if (allDownloadedItems.Count == 0 || phrases.Count == 0)
+            return [];
+
+        var now = DateTime.UtcNow;
+
+        return allDownloadedItems
+            .Select(item =>
+            {
+                var title = item.Title ?? "";
+                var desc = item.Description ?? "";
+
+                int titleHits = 0;
+                int descHits = 0;
+                int distinctPhraseHits = 0;
+
+                foreach (var phrase in phrases)
+                {
+                    int tHits = phrase.Regex.Matches(title).Count;
+                    int dHits = phrase.Regex.Matches(desc).Count;
+
+                    if (tHits > 0 || dHits > 0)
+                    {
+                        titleHits += tHits;
+                        descHits += dHits;
+                        distinctPhraseHits++;
+                    }
+                }
+
+                int hitScore = (titleHits * 2) + descHits;
+                if (hitScore == 0)
+                    return (Item: item, Score: -1);
+
+                var pubUtc = item.PublishDate.Kind == DateTimeKind.Utc
+                    ? item.PublishDate
+                    : item.PublishDate.ToUniversalTime();
+                double hoursOld = Math.Max(0, (now - pubUtc).TotalHours);
+                int freshnessScore = Math.Max(0, 30 - (int)(hoursOld / 2));
+
+                int score = (hitScore * 100) + (distinctPhraseHits * 25) + freshnessScore;
+                return (Item: item, Score: score);
+            })
+            .Where(x => x.Score >= 0)
+            .OrderByDescending(x => x.Score)
+            .ThenByDescending(x => x.Item.PublishDate)
+            .Take(15)
+            .Select(x => x.Item)
+            .ToList();
+
+        static Regex BuildWholePhraseRegex(string phrase)
+        {
+            var escaped = Regex.Escape(phrase);
+            var pattern = $@"(?<![\p{{L}}\p{{M}}\p{{N}}_]){escaped}(?![\p{{L}}\p{{M}}\p{{N}}_])";
+            return new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        }
     }
-}
 
 
 

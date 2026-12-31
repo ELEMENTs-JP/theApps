@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Net.NetworkInformation;
 using System.Text;
 using theGeneration;
 
@@ -9,7 +10,26 @@ namespace theInfrastructure
 {
     public static partial class Helper
     {
+        public static RssItem ToRssItem(this IDTO dto, IAppService app, string theme = "")
+        {
+            RssItem item = new();
 
+            item.Title = dto.Title;
+            item.Teaser = dto["Teaser"].ToSecureString();
+            item.Description = dto.GetContent(app);
+            item.Theme = theme;
+            item.PublishDate = dto["Date"].ToSecureDateTime();
+
+            // Quelle 
+            item.Source = dto["Source"].ToSecureString();
+
+            // Link 
+            item.Link = dto["Link"].ToSecureString();
+
+            // Bild 
+            item.ImageUrl = dto["ImageUrl"].ToSecureString();
+            return item;
+        }
         public static List<IDTO> ToIDTO(this List<string> items)
         {
             List<IDTO> result = new();

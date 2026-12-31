@@ -18,7 +18,9 @@
 
         @if (Items != null && Items.Any())
         {
-            @foreach (IDTO item in Items.Where(se => se[dateColumn].ToSecureString().ToSecureDateTime().Date == DateTime.Now.Date))
+            @foreach (IDTO item in Items
+                .Where(se => se[dateColumn].ToSecureString().ToSecureDateTime().Date == DateTime.Now.Date)
+                .OrderBy(se => se[dateColumn].ToSecureString().ToSecureDateTime().Hour))
             {
                 <ListItem Item="@item" ItemType="@ItemType" ExtendedView="true" ShowID="false" />
             }

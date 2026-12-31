@@ -1,5 +1,5 @@
 ﻿
-<div class="row g-0">
+<div class="row @RowCSS">
     @foreach (IField field in Fields)
     {
         @if (field.Typ == FieldTyp.HR)
@@ -8,7 +8,7 @@
         }
         else
         {
-            <div class="@( field.CSS + " p-1 " )">
+            <div class="@( field.CSS + " " + FieldCSS)">
                 <EditBox @key="@( "EditBox-" + Context.ID + "-" + field.Column + "-" + Context.Item.GUID)"
                          Field="@field" Context="@Context"
                          IsEditable="@field.IsEditable" Border="false" />
@@ -27,4 +27,10 @@
 
     [Parameter]
     public List<IField> Fields { get; set; } = new();
+
+    [Parameter]
+    public string FieldCSS { get; set; } = " p-1 ";
+
+    [Parameter]
+    public string RowCSS { get; set; } = " g-0 ";
 }

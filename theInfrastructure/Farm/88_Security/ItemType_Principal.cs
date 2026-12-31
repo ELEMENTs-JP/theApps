@@ -31,6 +31,8 @@ namespace theInfrastructure
         {
             List<IField> Fields = new();
 
+            if (view == "" || view == "init" || view == "all")
+            { 
             Fields.Add(new Field()
             {
                 Title = "Aktiv",
@@ -39,6 +41,52 @@ namespace theInfrastructure
                 DefaultValue = "true",
                 CSS = " col-12 col-md-6 col-lg-6 "
             });
+            }
+
+            if (view == "Leitbild")
+            {
+                Fields.Add(new Field()
+                {
+                    Title = "Geschäftsmodell",
+                    Typ = FieldTyp.Markdown,
+                    Column = "Model",
+                    LabelCSS = "h2",
+                    CSS = " col-12 col-md-6 col-lg-6  border-start border-3 border-white "
+                });
+                Fields.Add(new Field()
+                {
+                    Title = "Unternehmenskontext",
+                    Typ = FieldTyp.Markdown,
+                    Column = "Kontext",
+                    LabelCSS = "h2",
+                    CSS = " col-12 col-md-6 col-lg-6  border-start border-3 border-white "
+                });
+
+                Fields.Add(new Field()
+                {
+                    Title = "Vision",
+                    Typ = FieldTyp.Markdown,
+                    Column = "Vision",
+                    LabelCSS = "h2",
+                    CSS = " col-12 col-md-4 col-lg-4 border-start border-3 border-white "
+                });
+                Fields.Add(new Field()
+                {
+                    Title = "Mission",
+                    Typ = FieldTyp.Markdown,
+                    Column = "Mission",
+                    LabelCSS = "h2",
+                    CSS = " col-12 col-md-4 col-lg-4 border-start border-3 border-white "
+                });
+                Fields.Add(new Field()
+                {
+                    Title = "Values",
+                    Typ = FieldTyp.Markdown,
+                    Column = "Values",
+                    LabelCSS = "h2",
+                    CSS = " col-12 col-md-4 col-lg-4 border-start border-3 border-white "
+                });
+            }
 
             return Fields;
         }

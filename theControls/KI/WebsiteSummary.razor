@@ -213,6 +213,7 @@
         string link = this.NewsItem.Link;
         DateTime date = this.NewsItem.PublishDate;
         string imgUrl = this.NewsItem.ImageUrl;
+        string source = this.NewsItem.Source;
 
         IQueryParameter qp = QueryParameter.Default(title);
         qp.GUID = Guid.NewGuid();
@@ -233,6 +234,7 @@
 
             news["Teaser"] = teaser;
             news["Inhalt"] = content;
+            news["Source"] = source;
             news.SetContent(content, base.appService);
 
             news["Date"] = date.ToDateField();

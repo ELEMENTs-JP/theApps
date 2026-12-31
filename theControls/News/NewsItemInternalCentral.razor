@@ -1,0 +1,49 @@
+﻿@using theControls.KI
+@using theControls.Viewer
+@inherits BaseCtl
+
+@if (Item != null)
+{
+    
+    <div class="row g-0 p-2 align-items-center hover pointer" style="min-height:5.2rem;">
+        @if (!string.IsNullOrWhiteSpace(Item["ImageUrl"]))
+        {
+            <div class="col-12" style="width: 100%;"
+                 onclick="window.open('@Item["Link"]', '_blank', 'noopener,noreferrer'); return false;">
+                <div class="ratio ratio-4x3">
+                    <img src="@Item["ImageUrl"]"
+                         class="rounded object-fit-cover"
+                         alt="@Item.Title"
+                         loading="lazy" />
+                </div>
+            </div>
+        }
+
+        <div class="col-12" onclick="window.open('@Item["Link"]', '_blank', 'noopener,noreferrer'); return false;">
+            <div class="d-flex align-items-center my-1">
+                @if (!string.IsNullOrEmpty(Item["Source"].ToSecureString()))
+                {
+                    <span class="text-secondary fw-bold me-2">@Item["Source"].ToSecureString()</span>
+                }
+                <span class="text-muted small">@Item["Date"].ToSecureDateTime().ToString("dd. MMMM")</span>
+            </div>
+            <h4 class="mb-1 fw-bold text-primary text-truncate">@Item.Title</h4>
+            @if (!string.IsNullOrEmpty(Item["Teaser"].ToSecureString()))
+            {
+                <p class="fw-bold small text-muted text-truncate-2">@Item["Teaser"].ToSecureString()</p>
+            }
+            <p class="py-1 small text-muted text-truncate-5 border-top">
+                @( ((MarkupString)Item.GetContent(appService).MarkdownToHtml()) )
+            </p>
+        </div>
+
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public IDTO Item { get; set; }
+
+
+}

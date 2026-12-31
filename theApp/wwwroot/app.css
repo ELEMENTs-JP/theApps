@@ -132,6 +132,24 @@ textarea:disabled {
 
 
 
+
+
+
+
+.hide-scrollbar-y {
+    overflow-y: auto;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Edge (Legacy) / IE */
+}
+
+    .hide-scrollbar-y::-webkit-scrollbar {
+        display: none; /* Chrome, Safari, Edge (Chromium), Opera */
+    }
+
+
+
+
+
 .hover-trigger + .hover-target {
     display: inline-block;
     max-width: 0;
@@ -183,6 +201,14 @@ textarea:disabled {
     }
 }
 
+
+.text-truncate-5 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    overflow: hidden;
+}
 
 .text-truncate-3 {
     display: -webkit-box;
