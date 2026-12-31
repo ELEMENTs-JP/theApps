@@ -8,7 +8,7 @@
 <div class="my-1">
     @if (items.Any())
     {
-        <SortableContainer Zone="@( "def-Editor")" MinStyleHeight=""
+        <SortableContainer Zone="@( "def-Editor")" Style=""
                            Items="@items" DragEnd="@( async e => { UpdatePosition(e); await SaveAsync(); })">
             <ItemTemplate Context="item">
                

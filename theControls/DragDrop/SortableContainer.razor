@@ -6,7 +6,7 @@
 @inject ISqlDatabaseService sql
 
 
-<div class="@( drop + Zone ) DefaultDragDropZone list" data-zone="@Zone" style=" @MinStyleHeight ">
+<div class="@( drop + Zone ) DefaultDragDropZone list overflow-y-auto" data-zone="@Zone" style=" @Style ">
 
     @foreach (IDTO entry in Items.Where(se =>
                     se["Zone"].ToSecureString() == this.Zone)
@@ -32,7 +32,7 @@
     public string Zone { get; set; } = string.Empty;
 
     [Parameter]
-    public string MinStyleHeight { get; set; } = " min-height:3rem; ";
+    public string Style { get; set; } = " min-height:3rem; ";
 
     [Parameter]
     public List<IDTO> Items { get; set; } = new();

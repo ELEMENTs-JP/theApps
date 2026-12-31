@@ -19,7 +19,7 @@
             <ProgressBar Value="@Progress" CSS="border-top p-1" />
         }
 
-        <SortableContainer Zone="@( "Default")" MinStyleHeight=""
+        <SortableContainer Zone="@( "Default")" Style=" min-height:3rem; max-height:28rem;"
                            Items="@Context.Items">
             <ItemTemplate Context="item">
                 <ListItem @key="@item.GUID" ItemType="@ItemType" Item="@item" RelatedItem="@RelatedItem" 

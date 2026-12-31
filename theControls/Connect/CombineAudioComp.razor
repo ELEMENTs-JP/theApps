@@ -14,7 +14,7 @@
                </Icon>
         <ChildContent>
 
-        <SortableContainer Zone="@( "Default")" MinStyleHeight=""
+        <SortableContainer Zone="@( "Default")" Style=""
                            Items="@( Items.Where(se => se.GetAttachedProperty<bool>("IsSelected") == true).ToList() )">
             <ItemTemplate Context="item">
            
