@@ -53,6 +53,38 @@ namespace theInfrastructure
             
             return Fields;
         }
+        public override async Task<List<IField>> GetSettings(string view = "")
+        {
+            List<IField> Fields = new();
+
+
+            // ShowWeekend 
+            Fields.Add(new Field()
+            {
+                Title = "Wochenende anzeigen",
+                Typ = FieldTyp.CheckBox,
+                Column = "ShowWeekend",
+                CSS = " col-12 col-md-12 col-lg-12 col-xl-12 ",
+                OnDevice = DeviceDisplay.Desktop,
+                OnDisplay = new() { Add = true, Edit = true, Table = false, Related = false },
+                TrueText = "Wochenende (Sa., So.) wird angezeigt",
+                FalseText = "ausgeblendet",
+                Description = "Legt fest, ob das Wochenende in der Wochenansicht angezeigt wird"
+            });
+            Fields.Add(new Field()
+            {
+                Title = "Beschreibung",
+                Typ = FieldTyp.Markdown,
+                Column = "Description",
+                CSS = " col-12 col-md-12 col-lg-12 col-xl-12 ",
+                OnDevice = DeviceDisplay.Desktop,
+                OnDisplay = new() { Add = true, Edit = true, Table = false, Related = false },
+                Description = "Legt eine allgemeine Beschreibung des Kalenders fest"
+            });
+    
+
+            return Fields;
+        }
 
     }
 }

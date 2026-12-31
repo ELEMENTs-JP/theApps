@@ -3,9 +3,9 @@
 
 <TabsFrame Orientation="Orientation.Center" FrameCSS="w-100" BackgroundCSS="">
     <HeaderContent>
-        <TabsItem ID="@( ID + "1")" Title="Business" IsActive="true" Layout="TabsLayout.Buttons" />
-        <TabsItem ID="@( ID + "2")" Title="Nachrichten" Layout="TabsLayout.Buttons" />
-        <TabsItem ID="@( ID + "3")" Title="Heute" Layout="TabsLayout.Buttons" />
+        <TabsItem ID="@( ID + "1")" Title="Home" IsActive="true" Layout="TabsLayout.Buttons" />
+        <TabsItem ID="@( ID + "2")" Title="Heute" Layout="TabsLayout.Buttons" />
+        <TabsItem ID="@( ID + "3")" Title="Nachrichten" Layout="TabsLayout.Buttons" />
         <TabsItem ID="@( ID + "4")" Title="Test" Layout="TabsLayout.Buttons" />
     </HeaderContent>
 
@@ -18,18 +18,24 @@
         </TabsPanel>
         <TabsPanel ID="@( ID + "2")">
 
-            <NewsRssReader />
-
-        </TabsPanel>
-        <TabsPanel ID="@( ID + "3")">
+            <div class="row g-0">
+                <div class="col-6 p-2">
+                    <WeekSelector />
+                </div>
+                <div class="col-6 p-2">
+                    <TheWeek />
+                </div>
+            </div>
 
             <TodayWork />
 
         </TabsPanel>
+        <TabsPanel ID="@( ID + "3")">
 
+            <NewsRssReader />
+
+        </TabsPanel>
         <TabsPanel ID="@( ID + "4")">
-
-         
 
         </TabsPanel>
         

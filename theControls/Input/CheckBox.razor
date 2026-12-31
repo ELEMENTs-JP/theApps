@@ -6,25 +6,25 @@
 }
 
 
-<div class="form-check @( (IsSwitch ? " form-switch " : " ") ) no-focus @CssClass" 
-        style="@Style @( (IsSwitch ? " min-height: 2.35rem; " : " ") )">
+<div class="form-check @( (IsSwitch ? " form-switch " : " ") ) no-focus @CssClass"
+     style="@Style @( (IsSwitch ? " min-height: 2.35rem; " : " ") )">
     <input id="@Id"
            name="@InputName"
            class="form-check-input"
            type="checkbox"
-            value="@Value"
+           value="@Value"
            checked="@IsChecked"
            @onchange="HandleInput" />
 
     @if (IsChecked && !string.IsNullOrEmpty(TrueText))
     {
-        <label class="form-check-label ms-2" for="@Id">
+        <label class="form-check-label text-muted ms-2" for="@Id">
             @TrueText
         </label>
     }
     else if (!IsChecked && !string.IsNullOrEmpty(FalseText))
     {
-        <label class="form-check-label ms-2" for="@Id">
+        <label class="form-check-label text-muted ms-2" for="@Id">
             @FalseText
         </label>
     }
@@ -46,16 +46,20 @@
 
 @if (!string.IsNullOrEmpty(Description))
 {
-    <div class="text-muted text-truncate small border-top mt-1" 
-    style="padding-left:3px; padding-top:3px; max-width:9rem; ">
-        @Description.ToSecureString()
+    <div class="border-top mt-1" title="@Description.ToSecureString()">
+        <div class="text-muted text-truncate small "
+             style="padding-left:3px; padding-top:3px; max-width:9rem; ">
+            @Description.ToSecureString()
+        </div>
     </div>
 }
 
 @if (!string.IsNullOrEmpty(Hint))
 {
-    <div class="form-hint text-truncate" style="padding-left:3px; padding-top:3px; max-width:9rem; ">
-        @Hint.ToSecureString()
+    <div title="@Hint.ToSecureString()">
+        <div class="form-hint text-truncate" style="padding-left:3px; padding-top:3px; max-width:9rem; ">
+            @Hint.ToSecureString()
+        </div>
     </div>
 }
 

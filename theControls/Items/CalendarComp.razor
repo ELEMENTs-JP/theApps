@@ -1,5 +1,7 @@
 ﻿@using static theCalendar.Calendar.CalendarSingleDayCTL<theInfrastructure.IDTO>
-@inject IAppService appService
+@inherits BaseCtl
+
+@* @inject IAppService appService
 @inject ISqlDatabaseService sql
 @inject ISecurityService sec
 @inject IMessagingBusService msg
@@ -7,7 +9,7 @@
 @inject INotificationService notify
 @inject ILocalizationService loc
 
-@inject NavigationManager nm
+@inject NavigationManager nm *@
 
 @if (ItemType != null)
 {
@@ -218,6 +220,8 @@
     protected override async Task OnInitializedAsync()
     {
         dateColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.Date);
+
+        msg.OnMessage += MessageIncome;
     }
     protected override async Task OnParametersSetAsync()
     {
@@ -255,6 +259,39 @@
         if (firstRender)
         {
             // this.StateHasChanged();
+        }
+    }
+
+    // Update 
+    public async void MessageIncome(AppMessage msg)
+    {
+        if (msg.Id == "Assign" && msg.Action == BusAction.Refresh)
+        {
+            // Update 
+            await Context.Search();
+            await InvokeAsync(StateHasChanged);
+        }
+        if (msg.Id == "Remove" && msg.Action == BusAction.Refresh)
+        {
+            // Update
+            await Context.Search();
+            await InvokeAsync(StateHasChanged);
+        }
+        if (msg.Id == "EditBox" && msg.Action == BusAction.Refresh)
+        {
+            // Update
+            await Context.Search();
+            await InvokeAsync(StateHasChanged);
+        }
+
+        if (msg.Id == "Setting" && msg.Action == BusAction.Refresh)
+        {
+            var setting = await Helper.GetSettingValue(sql, "ShowWeekend", ItemType.Name);
+            showWeekendSetting = (setting == "true");
+
+            // Update
+            await Context.Search();
+            await InvokeAsync(StateHasChanged);
         }
     }
 
@@ -305,7 +342,7 @@
             msg.Publish(am);
 
             // Search
-            await search.Init();
+            await base.searchService.Init();
         }
     }
     private async Task ItemDelete(IDTO dto)
@@ -360,4 +397,15 @@
         
     }
 
+    public async new ValueTask DisposeAsync()
+    {
+        try
+        {
+            msg.OnMessage -= MessageIncome;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : BoardComp : " + ex.Message);
+        }
+    }
 }

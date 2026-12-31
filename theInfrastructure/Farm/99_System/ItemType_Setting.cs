@@ -35,6 +35,8 @@ namespace theInfrastructure
                 Typ = FieldTyp.HR,
                 CSS = " col-12 "
             });
+
+            // Setting == Column 
             Fields.Add(new Field()
             {
                 Title = "Setting",

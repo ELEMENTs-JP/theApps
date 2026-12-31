@@ -359,6 +359,10 @@
 
             await sql.Update(appointment);
 
+            // Calendar aktualisieren 
+            msg.Publish("Assign", BusAction.Refresh);
+
+            // Info anzeigen 
             msg.Publish("Info", BusAction.Info, "Termin erzeugt");
         }
     }

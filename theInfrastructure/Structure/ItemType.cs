@@ -54,6 +54,7 @@ namespace theInfrastructure
 
         // Fields 
         Task<List<IField>> GetFields(string view = "");
+        Task<List<IField>> GetSettings(string view = "");
         Task<string> GetRelevantPropertyName(RelevantPropertyType typ = RelevantPropertyType.Date);
 
         // Components 
@@ -385,6 +386,12 @@ namespace theInfrastructure
 
         // Fields 
         public virtual async Task<List<IField>> GetFields(string view = "")
+        {
+            List<IField> Fields = new();
+
+            return Fields;
+        }
+        public virtual async Task<List<IField>> GetSettings(string view = "")
         {
             List<IField> Fields = new();
 

@@ -43,18 +43,11 @@
                              ValueChanged="@( async e => { await Helper.SetSetting(sqlService, "Title", e, ItemType.Name); })" />
                 </div>
 
-                @if (this.ItemType.Typ == ItemTypeTyp.Appointment)
-                {
-                    <div class="col-12 p-2">
-                        <CheckBox Label="Wochenende" Value="@ShowWeekend" Description="Wochenende anzeigen"
-                                  ValueChanged="@(async e => {
-                                  await Helper.SetSetting(sqlService, "ShowWeekend", e, ItemType.Name);
-                                  await RaiseSettingChanged();
-                              })" />
-                    </div>
-                }
+         
 
             </div>
+
+            <SettingArea ItemType="@this.ItemType" />
         </ChildContent>
         <FooterContent>
             <div class="d-flex flex-row align-items-center">

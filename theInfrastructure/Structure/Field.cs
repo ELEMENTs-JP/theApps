@@ -116,7 +116,7 @@ namespace theInfrastructure
                 Fields.Add(new Field() 
                 { 
                     Title = "Beschreibung", 
-                    Typ = FieldTyp.TextArea, 
+                    Typ = FieldTyp.Markdown, 
                     Column = "Description", CSS = " col-12 col-md-12 col-lg-12 ", 
                     OnDevice = DeviceDisplay.Desktop,
                     IsDescription = true,

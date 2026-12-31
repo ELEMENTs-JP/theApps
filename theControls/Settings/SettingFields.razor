@@ -1,0 +1,73 @@
+﻿@inherits BaseCtl
+
+@if (ItemType != null)
+{
+    <div class="row @RowCSS">
+        @foreach (IField field in Fields)
+        {
+            <div class="@( field.CSS + " " + FieldCSS)">
+                <SettingEditBox @key="@( "EditBox-" + "-" + field.Column + "-" + Guid.NewGuid())"
+                                Field="@field" Item="@( GetOrCreateItem(field).Result )" ItemType="@this.ItemType"
+                                IsEditable="@field.IsEditable" Border="false" />
+            </div>
+        }
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public List<IDTO> Items { get; set; } = new();
+
+    [Parameter]
+    public IItemType ItemType { get; set; }
+
+    [Parameter]
+    public List<IField> Fields { get; set; } = new();
+
+    [Parameter]
+    public string FieldCSS { get; set; } = " p-1 ";
+
+    [Parameter]
+    public string RowCSS { get; set; } = " g-0 ";
+
+    private async Task<IDTO> GetOrCreateItem(IField field)
+    {
+        IDTO? item = Items.Find(se => se["Typ"] == "List" && se["Setting"] == field.Column && se["Level"] == "Principal");
+        if (item == null)
+        {
+            IQueryParameter qpCreate = QueryParameter.Default("List-" + this.ItemType.Name + "-" + field.Column);
+            qpCreate.MasterGUID = sql.MasterGUID;
+            qpCreate.ItemType = "Setting";
+            qpCreate.GUID = Guid.NewGuid();
+
+            IQueryResult result = await sql.Create(qpCreate);
+            result = await sql.GetItem(qpCreate);
+            item = result.Items.FirstOrDefault();
+
+            // Check
+            if (item == null)
+            {
+                throw new Exception();
+            }
+
+            // ItemType
+            item["ItemType"] = this.ItemType.Name;
+
+            // Setting für Liste
+            item["Typ"] = "List";
+
+            // Ebene
+            item["Level"] = "Principal";
+
+            // Einstellung
+            item["Setting"] = field.Column;
+
+            await sql.Update(item);
+
+            Items.Add(item);
+        }
+
+        return item;
+    }
+}

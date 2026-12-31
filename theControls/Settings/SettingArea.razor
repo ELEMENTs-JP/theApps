@@ -1,0 +1,41 @@
+﻿@inherits BaseCtl
+
+@if (ItemType != null)
+{
+    <SettingFields Fields="@Fields" Items="@Items" ItemType="@this.ItemType" />
+}
+
+
+@code {
+
+    [Parameter]
+    public IItemType ItemType { get; set; }
+
+    List<IDTO> Items { get; set; }
+    List<IField> Fields { get; set; } = new();
+    bool hasUpdatePermission { get; set; } = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        if (ItemType == null)
+            return;
+
+        // Field
+        Fields = await ItemType.GetSettings();
+        Fields = Fields.Where(se => se.OnDisplay.Edit == true).ToList();
+
+        // Context 
+        IQueryParameter qpSettings = QueryParameter.Default("");
+        qpSettings.ItemType = new ItemType_Setting().Name;
+        qpSettings.MasterGUID = sql.MasterGUID;
+
+        IQueryResult result = await sql.GetItems(qpSettings);
+        this.Items = result.Items.Where(se => se["ItemType"].ToSecureString() == this.ItemType.Name).ToList();
+
+        // Permission
+        hasUpdatePermission = await sec.HasItemTypePermission(this.ItemType, SecurityFunction.Update);
+
+    }
+}
