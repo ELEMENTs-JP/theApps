@@ -53,6 +53,7 @@ namespace theDatabase
 
         public static FormattableString GetPersonalAssignedItems(IQueryParameter query)
         {
+            // Query sucht nach: hierarchisch zugeordnet || CreatedBy = UserGUID 
             string userGUID = query.UserGUID.ToString();
 
             string sql = $"";

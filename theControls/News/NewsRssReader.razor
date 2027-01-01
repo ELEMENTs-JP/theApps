@@ -38,9 +38,9 @@
 
     <div class="row g-0">
         <div class="col-4 overflow-y-auto hide-scrollbar-y" style="max-height:31.5rem;">
-            @foreach (RssItem item in topArticle.OrderByDescending(i => i.PublishDate))
+            @foreach (RssItem item in topArticle)
             {
-                <NewsItem @key="@item.Link" Item="@item" />
+                <NewsItem @key="@( "" + item.Link + "_topArticle")" Item="@item" />
             }
         </div>
         <div class="col-4 px-3 hide-scrollbar-y">
@@ -220,7 +220,7 @@
         ApplyFilter();
 
         // Wichtige
-        topArticle = FilterTopNews(allDownloadedItems, ImportantNewsPhrases);
+        topArticle = FilterTopNews(allDownloadedItems, ImportantNewsPhrases).DistinctBy(se => se.Link).OrderByDescending(i => i.PublishDate).SortRoundRobinBySource();
 
 
         // Gespeicherte Artikel 
@@ -305,7 +305,7 @@
             .Where(x => x.Score >= 0)
             .OrderByDescending(x => x.Score)
             .ThenByDescending(x => x.Item.PublishDate)
-            .Take(15)
+            .Take(25)
             .Select(x => x.Item)
             .ToList();
 

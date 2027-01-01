@@ -80,7 +80,9 @@
                 @if (View == "Today" || View == "Heute")
                 {
                     <div style="min-height:44rem;">
-                    @foreach (IDTO item in Context.Items.Where(se => se[dateColumn].ToSecureString().ToSecureDateTime().Date == DateTime.Now.Date))
+                    @foreach (IDTO item in Context.Items
+                            .Where(se => se[dateColumn].ToSecureString().ToSecureDateTime().Date == DateTime.Now.Date)
+                                    .OrderBy(se => se[startTimeColumn].ToSecureString().ToSecureDateTime().Hour))
                     {
                             <ListItem Item="@item" ItemType="@ItemType" ExtendedView="true" />
                         }
@@ -216,10 +218,12 @@
     private List<IField> Fields { get; set; } = new();
 
     private string dateColumn = string.Empty;
+    private string startTimeColumn = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         dateColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.Date);
+        startTimeColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.StartTime);
 
         msg.OnMessage += MessageIncome;
     }

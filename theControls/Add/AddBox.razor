@@ -10,7 +10,7 @@
 
         @if (Field.Typ == FieldTyp.TextArea)
         {
-            <TextArea Label="@Field.Title"
+            <TextArea Label="@Field.Title" BoxStyle="BoxStyle.Add"
                       Description="@Field.Description"
                       Value="@( DefaultText )"
                       ValueChanged="@(async e => {  Value = e;  await ValueChanged.InvokeAsync(e);})"
@@ -22,7 +22,7 @@
         }
         else if (Field.Typ == FieldTyp.Select)
         {
-            <Selection @key="@( "Select-" + ID + "-" + Field.Title)"
+            <Selection @key="@( "Select-" + ID + "-" + Field.Title)" BoxStyle="BoxStyle.Add"
                        Label="@Field.Title" Description="@Field.Description" Value="@Value"
                        Item="@( new DTO() )" ItemType="@Field.ItemType"
                        Association="@Field.Association"
@@ -43,7 +43,7 @@
                  Field.Typ == FieldTyp.Status ||
                  Field.Typ == FieldTyp.Progress)
         {
-            <DropDown Label="@Field.Title"
+            <DropDown Label="@Field.Title" BoxStyle="BoxStyle.Add"
                     Description="@Field.Description"
                     Items="@Items"
                       Value="@DefaultText"
@@ -120,7 +120,7 @@
                      Description="@Field.Description"
                      Value="@DefaultText"
                      ValueChanged="@(async e =>{ Value = e; await ValueChanged.InvokeAsync(e); })"
-                     Type="@Field.Typ"
+                     Type="@Field.Typ" BoxStyle="BoxStyle.Add"
                      Placeholder="@Field.Placeholder"
                      CssClass="@CssClass"
                      LabelCSS="@Field.LabelCSS"

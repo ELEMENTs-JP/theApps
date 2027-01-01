@@ -1,8 +1,7 @@
 ﻿@using theControls.Icons
-@inject ILocalizationService loc
-@inject IJSRuntime js
 @using System.Globalization
 
+@inherits BaseCtl
 
 @if (!string.IsNullOrEmpty(this.Label) && ShowLabel == true)
 {
@@ -27,7 +26,7 @@
     {
         <input id="@Id" @ref="inputElement" name="@InputName" data-value="@Value"
         style="@( this.Style )"
-               class=" pe-5 @CssClass @( ((IsEditable) ? " editbox inputBox " : " viewbox no-select ") )"
+               class=" pe-5 @CssClass @( ((IsEditable) ? GetBoxStyle() + " inputBox " : " viewbox no-select ") )"
         type="@(Type == FieldTyp.Money ? "text" : Type.ToHtmlValue())"
         placeholder="@Placeholder"
         spellcheck="false"
@@ -179,7 +178,7 @@
         }
         else if (!string.IsNullOrWhiteSpace(Id))
         {
-            await js.InvokeVoidAsync($"document.getElementById({Id})?.focus()");
+            await JS.InvokeVoidAsync($"document.getElementById({Id})?.focus()");
         }
     }
 
@@ -191,12 +190,12 @@
         {
             if (Type == FieldTyp.Money)
             {
-                await js.InvokeVoidAsync("numberFormatter.formatInput", inputElement, Culture);
+                await JS.InvokeVoidAsync("numberFormatter.formatInput", inputElement, Culture);
             }
 
             if (FocusOnInit)
             {
-                await js.InvokeVoidAsync("setFocusById", this.Id);
+                await JS.InvokeVoidAsync("setFocusById", this.Id);
             }
         }
     }
@@ -206,7 +205,7 @@
         if (Type == FieldTyp.Money)
         {
             // Live-Formatierung im DOM via JS während des Tippens
-            Value = await js.InvokeAsync<string>("numberFormatter.formatInput", inputElement, Culture);
+            Value = await JS.InvokeAsync<string>("numberFormatter.formatInput", inputElement, Culture);
         }
         else
         {

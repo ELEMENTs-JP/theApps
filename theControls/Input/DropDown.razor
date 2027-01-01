@@ -17,7 +17,7 @@
 <div class="position-relative overlay-container pointer">
 
     <div id="@( "frame_popup_" + ID )" name="@InputName"
-         class="@(" w-100 dropdown-center ")) @( ((IsEditable) ? " editbox inputBox " : " viewbox no-select ") )">
+         class="@(" w-100 dropdown-center ")) @( ((IsEditable) ? GetBoxStyle() + " inputBox " : " viewbox no-select ") )">
 
         @if (IsEditable == false)
         {

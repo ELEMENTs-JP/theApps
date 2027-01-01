@@ -42,19 +42,6 @@ namespace theInfrastructure
             // Fields 
             List<IField> fields = new List<IField>();
 
-            //if(view == "Definition" )
-            //{
-            //    fields.Add(new Field()
-            //    {
-            //        Column = "Inhalt",
-            //        Title = "Inhalt",
-            //        Typ = FieldTyp.ContentBox,
-            //        CSS = "col-12",
-            //        Description = "Die Definition des Produktes",
-            //        OnDisplay = new FieldDisplay(true, true, false, false),
-            //    });
-            //}
-
             if (view == "" || view == "init")
             {
                 fields.Add(new Field()
@@ -69,6 +56,16 @@ namespace theInfrastructure
 
                 fields.Add(new Field()
                 {
+                    Column = "Inhalt",
+                    Title = "Inhalt",
+                    Typ = FieldTyp.Markdown,
+                    CSS = "col-12 col-xl-12",
+                    IsDescription = true,
+                    Description = "Identifikation des Risikos (Beschreibung)",
+                    OnDisplay = new FieldDisplay(true, true, false, false),
+                });
+                fields.Add(new Field()
+                {
                     Column = "Kontext",
                     Title = "Kontext",
                     Typ = FieldTyp.Markdown,
@@ -76,13 +73,15 @@ namespace theInfrastructure
                     Description = "Der Kontext des Risikos",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
+
+              
                 fields.Add(new Field()
                 {
-                    Column = "Inhalt",
-                    Title = "Inhalt",
+                    Column = "Analyse",
+                    Title = "Analyse",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Identifikation des Risikos (Beschreibung)",
+                    CSS = " col-12 col-xl-6 ",
+                    Description = "Analyse der Eintrittsvoraussetzungen des Risikos (Risikoindikatoren u. Voraussetzungen)",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
 
@@ -95,18 +94,8 @@ namespace theInfrastructure
                 });
                 fields.Add(new Field()
                 {
-                    Column = "Analyse",
-                    Title = "Analyse",
-                    Typ = FieldTyp.Markdown,
-                    CSS = " col-12  ",
-                    Description = "Analyse der Eintrittsvoraussetzungen des Risikos (Risikoindikatoren u. Voraussetzungen)",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
-                });
-              
-                fields.Add(new Field()
-                {
                     Column = "Schaden",
-                    Title = "Finanzielle Schaden",
+                    Title = "Schaden",
                     Typ = FieldTyp.Money,
                     CSS = " col-12 col-xl-4 ",
                     Description = "max. finanzieller Schaden",
@@ -115,50 +104,52 @@ namespace theInfrastructure
                 fields.Add(new Field()
                 {
                     Column = "Wahrscheinlichkeit",
-                    Title = "Eintrittswahrscheinlichkeit (in %)",
+                    Title = "Wahrscheinlichkeit (in %)",
                     Typ = FieldTyp.Integer,
                     CSS = " col-12 col-xl-4 ",
-                    Description = "max. finanzieller Schaden",
+                    Description = "Eintrittswahrscheinlichkeit (in %)",
                     OnDisplay = new FieldDisplay(true, true, true, false),
                 });
                 fields.Add(new Field()
                 {
                     Column = "Risikomaß",
-                    Title = "Risikomaß (Betrag)",
+                    Title = "Risikomaß",
                     Typ = FieldTyp.Money,
                     CSS = " col-12 col-xl-4 ",
-                    Description = "bewerteter potenzieller Schaden",
+                    Description = "bewerteter potenzieller Schaden (als Betrag)",
                     OnDisplay = new FieldDisplay(true, true, true, false),
                 });
 
-                //fields.Add(new Field()
-                //{
-                //    Column = "-s-",
-                //    Title = "Scope",
-                //    Typ = FieldTyp.HR,
-                //    CSS = "col-12"
-                //});
-                //fields.Add(new Field()
-                //{
-                //    Column = "In-Scope",
-                //    Title = "In-Scope",
-                //    Typ = FieldTyp.CheckListBox,
-                //    CSS = "col-12 col-lg-6",
-                //    Description = "Was ist abgedeckt.",
-                //    OnDisplay = new FieldDisplay(true, false, false, false),
-                //    LabelCSS = "text-success",
-                //});
 
-                //fields.Add(new Field()
-                //{
-                //    Column = "Out-of-Scope",
-                //    Title = "Out-of-Scope",
-                //    Typ = FieldTyp.CheckListBox,
-                //    CSS = "col-12 col-lg-6",
-                //    Description = "Was ist nicht abgedeckt.",
-                //    OnDisplay = new FieldDisplay(true, false, false, false),
-                //    LabelCSS = "text-danger",
-                //});
+                fields.Add(new Field()
+                {
+                    Column = "Einfluss",
+                    Title = "Einfluss",
+                    Typ = FieldTyp.DropDown,
+                    CSS = "col-12 col-xl-4",
+                    Items = new List<string>() { "intern", "extern" },
+                    OnDisplay = new() { Add = true, Edit= true, Table = true, Related = false },
+                });
+
+                fields.Add(new Field()
+                {
+                    Column = "Wirkung",
+                    Title = "Wirkung",
+                    Typ = FieldTyp.DropDown,
+                    CSS = "col-12 col-xl-4",
+                    Items = new List<string>() { "direkt", "indirekt" },
+                    OnDisplay = new() { Add = true, Edit = true, Table = true, Related = false },
+                });
+
+                fields.Add(new Field()
+                {
+                    Column = "Beeinflussbarkeit",
+                    Title = "Beeinflussbarkeit",
+                    Typ = FieldTyp.DropDown,
+                    CSS = "col-12 col-xl-4",
+                    Items = new List<string>() { "beeinflussbar", "fix" },
+                    OnDisplay = new() { Add = true, Edit = true, Table = true, Related = false },
+                });
 
                 fields.Add(new Field()
                 {

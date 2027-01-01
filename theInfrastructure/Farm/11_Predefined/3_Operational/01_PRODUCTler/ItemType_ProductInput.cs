@@ -22,17 +22,20 @@ namespace theInfrastructure
 
             if (Typ == ProductInputTyp.FocusGroup)
             {
+                this.Title = "Fokus Gruppe:n";
                 this.InSubNavigation = false;
                 this.Order = 31;
                 this.Line = true;
             }
             if (Typ == ProductInputTyp.Idea)
             {
+                this.Title = "Ideen";
                 this.InSubNavigation = true;
                 this.Order = 32;
             }
             if (Typ == ProductInputTyp.Requirement)
             {
+                this.Title = "Anforderungen";
                 this.InSubNavigation = true;
                 this.Order = 33;
             }

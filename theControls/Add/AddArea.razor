@@ -64,7 +64,7 @@
 
                 <div class="col-12 p-2">
                     <TextBox Label="Titel" Value="@Title" Description="@loc.GetLabel("Titel des Datensatzes", "Record Title")"
-                            Placeholder="@loc.GetLabel("Titel hier formulieren...", "Enter the title here...")"
+                            Placeholder="@loc.GetLabel("Titel hier formulieren...", "Enter the title here...")" BoxStyle="BoxStyle.Add"
                              ValueChanged="@( async e => { Title = e; await SearchForDuplicates(); })" />
                 </div>
 

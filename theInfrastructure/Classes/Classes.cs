@@ -9,7 +9,14 @@ using System.Text.RegularExpressions;
 
 namespace theInfrastructure
 {
+    public enum BoxStyle
+    { 
+        NULL = 0,
 
+        Add = 1,
+        Edit = 2,
+        Search = 3,
+    }
     public sealed class StoryLineItem
     {
         public string Nr { get; set; } = string.Empty;

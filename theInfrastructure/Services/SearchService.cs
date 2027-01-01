@@ -48,7 +48,7 @@ namespace theInfrastructure
             IQueryResult result = await SqlService.Search(qp);
             Store = result.Items;
 
-            Store.RemoveByItemTypesByStrings(new[] { "Comment", "Employee", "Principal", "User", "Permission" });
+            Store.RemoveByItemTypesByStrings(new[] { "Comment", "Employee", "Principal", "User", "Permission", "FinanceRelevantFile", "ConfidencialFile" });
         }
 
         public async Task<List<IDTO>> Search(string matchcode)

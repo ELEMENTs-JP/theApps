@@ -20,7 +20,7 @@
         {
             @foreach (IDTO item in Items
                 .Where(se => se[dateColumn].ToSecureString().ToSecureDateTime().Date == DateTime.Now.Date)
-                .OrderBy(se => se[dateColumn].ToSecureString().ToSecureDateTime().Hour))
+                .OrderBy(se => se[startTimeColumn].ToSecureString().ToSecureDateTime().Hour))
             {
                 <ListItem Item="@item" ItemType="@ItemType" ExtendedView="true" ShowID="false" />
             }
@@ -40,6 +40,7 @@
 
     List<IDTO> Items { get; set; } = new();
     // List<int> Years { get; set; } = new();
+    private string startTimeColumn = string.Empty;
     private string dateColumn = string.Empty;
     [Parameter]
     public string CSS { get; set; } = "rounded-2 p-2";
@@ -49,6 +50,7 @@
         await base.OnInitializedAsync();
 
         dateColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.Date);
+        startTimeColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.StartTime);
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -67,6 +69,12 @@
         qp.MasterGUID = sql.MasterGUID;
         qp.ItemType = ItemType.Name;
 
+        // Personalisierte Abfrage 
+        var userGuid = sec.User.GUID;
+        qp.IsPersonalizedQuery = ItemType.IsPersonalizedItemType();
+        qp.UserGUID = userGuid;
+
+        // Query 
         IQueryResult result = await sql.GetItems(qp);
         Items = result.Items;
 

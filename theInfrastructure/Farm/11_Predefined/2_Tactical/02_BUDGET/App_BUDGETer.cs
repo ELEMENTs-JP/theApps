@@ -53,6 +53,8 @@ namespace theInfrastructure
             ItemTypes.Add(new ItemType_Budget(BudgetLevel.GlobalBudget));
             ItemTypes.Add(new ItemType_Budget(BudgetLevel.FixedBudget));
             ItemTypes.Add(new ItemType_Budget(BudgetLevel.VirtualBudget));
+            ItemTypes.Add(new ItemType_FinanceRelevantFile());
+            ItemTypes.Add(new ItemType_Cost());
 
             return ItemTypes;
         }

@@ -93,9 +93,7 @@
 }
 
 
-.inputBox {
-    color: #9c9da1ff !important;
-}
+
 
 
 .editorLine {
@@ -117,6 +115,9 @@
         transition: background-color 0.35s ease;
     }
 
+.inputBox {
+    color: #9c9da1ff !important;
+}
 
 .editbox {
     border: 1px solid transparent !important;
@@ -140,7 +141,28 @@
     }
 
 
+.addbox {
+    border: 1px solid var(--tblr-bg-surface) !important;
+    border-radius: 0.35rem !important;
+    width: 100%;
+    background-color: transparent !important;
+    background-color: var(--tblr-bg-surface-secondary) !important;
+    outline: none;
+    padding: 0.25rem 0.5rem;
+    flex: 1;
+}
 
+    .addbox:hover {
+        background-color: var(--tsp-hover) !important;
+        transition: background-color 0.35s ease;
+    }
+
+    .addbox:focus {
+        background-color: var(--tblr-bg-surface-secondary) !important;
+        transition: background-color 0.35s ease;
+        border: 1px solid var(--tblr-border-color-translucent) !important;
+        transition: border-color 0.35s ease;
+    }
 
 
 

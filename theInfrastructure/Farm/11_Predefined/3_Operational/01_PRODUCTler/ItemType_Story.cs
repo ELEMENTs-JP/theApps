@@ -5,7 +5,7 @@ using System.Text;
 
 namespace theInfrastructure
 {
-    public enum StoryTyp { Epic, UserStory, Bug }
+    public enum StoryTyp { Saga, Epic, UserStory, Bug }
     public class ItemType_Story : BaseItemType, IItemType
     {
         private StoryTyp typ = default;
@@ -16,14 +16,22 @@ namespace theInfrastructure
             Title = Typ.ToString();
             this.InSubNavigation = true;
 
-            if(Typ == StoryTyp.Epic)
+            if (Typ == StoryTyp.Saga)
             {
-                this.Order = 11;
+                this.Order = 10;
                 this.InSubNavigation = false;
                 this.Line = true;
 
                 // Related ItemTypes for Search 
                 RelatedItemTypes = new() { new() { ItemType = "Product" }, new() { ItemType = "Feature" } };
+            }
+            else if (Typ == StoryTyp.Epic)
+            {
+                this.Order = 11;
+                this.InSubNavigation = false;
+
+                // Related ItemTypes for Search 
+                RelatedItemTypes = new() { new() { ItemType = "Product" }, new() { ItemType = "Feature" }, new() { ItemType = "Saga" } };
             }
             else if (Typ == StoryTyp.UserStory)
             {

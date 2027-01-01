@@ -27,6 +27,7 @@ namespace theInfrastructure
             ItemTypes.Add(new ItemType_Level(HRLevel.Abteilung));
             ItemTypes.Add(new ItemType_Level(HRLevel.Team));
             ItemTypes.Add(new ItemType_Employee());
+            ItemTypes.Add(new ItemType_ConfidencialFile());
 
             return ItemTypes;
         }

@@ -185,6 +185,9 @@ namespace theInfrastructure
         [Inject]
         public INotificationService notify { get; set; } = default!;
 
+        [Parameter]
+        public BoxStyle BoxStyle { get; set; } = BoxStyle.Edit;
+
         // Events 
         protected override async Task OnInitializedAsync()
         {
@@ -203,6 +206,26 @@ namespace theInfrastructure
         public async Task OpenInNewTab(string targetUrl)
         {
             await JS.InvokeVoidAsync("open", targetUrl, "_blank");
+        }
+
+        public string GetBoxStyle()
+        {
+            if (this.BoxStyle == BoxStyle.Edit)
+            {
+                return " editbox ";
+            }
+            else if (this.BoxStyle == BoxStyle.Add)
+            {
+                return " addbox ";
+            }
+            else if (this.BoxStyle == BoxStyle.Search)
+            {
+                return " searchbox ";
+            }
+            else
+            {
+                return " ";
+            }
         }
 
         public async ValueTask DisposeAsync()

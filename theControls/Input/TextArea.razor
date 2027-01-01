@@ -1,11 +1,13 @@
-﻿@if (!string.IsNullOrEmpty(this.Label) && ShowLabel == true)
+﻿@inherits BaseCtl
+
+@if (!string.IsNullOrEmpty(this.Label) && ShowLabel == true)
 {
     <label class="form-label @LabelCSS" for="@ID">@Label</label>
 }
 <div class="position-relative overlay-container">
     <textarea id="@ID"
               name="@InputName"
-              class="@( (IsEditable ? " editbox inputBox " : " viewbox no-select ")) @CssClass @(Overlay != null ? "pe-6" : "")"
+              class="@( (IsEditable ? GetBoxStyle() + " inputBox " : " viewbox no-select ")) @CssClass @(Overlay != null ? "pe-6" : "")"
               style="@( Style + " " + ((Rounded) ? " " : " border-radius: 0 !important; "))"
               placeholder="@Placeholder"
               maxlength="@MaxLength"
@@ -39,6 +41,8 @@
 @code {
 
     private string ID = $"textarea-{Guid.NewGuid():N}";
+
+
 
     [Parameter]
     public RenderFragment? Overlay { get; set; }
@@ -101,4 +105,6 @@
         !string.IsNullOrWhiteSpace(Name)
             ? Name
             : Helper.GenerateName(Label);
+
+
 }

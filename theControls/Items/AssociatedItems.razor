@@ -209,6 +209,11 @@
         // Distinct
         Items = Items.DistinctBy(se => se.GUID).ToList();
 
+        // Confidencial 
+        Items.RemoveByItemTypesByStrings(new[] { "Comment" });
+        // Items.RemoveByItemTypesByStrings(new[] { "Employee", "Principal", "User", "Permission" });
+        Items.RemoveByItemTypesByStrings(new[] { "FinanceRelevantFile", "ConfidencialFile" });
+
         // Gruppierung
         Groups = Items.Select(se => se.ItemType).Distinct().ToList();
 
