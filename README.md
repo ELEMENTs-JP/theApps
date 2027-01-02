@@ -8,6 +8,10 @@ The app is a business-oriented .NET Core 10 Blazor Server application (Windows b
 
 [![Documentation](https://img.shields.io/badge/Dokumentation-GitHub%20Wiki-blue?style=for-the-badge&logo=github)](https://github.com/ELEMENTs-JP/theApps/wiki)
 
+
+## the Youtube Channel
+<img width="1344" alt="Gemini_Generated_Image_921919297b9b78a1" src="https://github.com/user-attachments/assets/4f06c021-c1e4-43d5-8ce3-3daa6282b877" />
+
 Youtube: https://youtu.be/76rp0FArdMk?si=-uhnsx7xLRP9qd_E
 
 > [!IMPORTANT]
