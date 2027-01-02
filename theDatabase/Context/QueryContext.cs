@@ -181,17 +181,52 @@ namespace theDatabase
             this.Groups.Clear();
             if (this.Filter != null && !string.IsNullOrEmpty(this.Filter.GroupColumn))
             {
+                //string groupColumn = this.Filter.GroupColumn;
+
+                //List<IField> fields = await this.ItemType.GetFields();
+                //IField field = fields.Find(se => se.Column == groupColumn);
+                //if (field != null)
+                //{
+                //    if (field.Typ == FieldTyp.Url)
+                //    { 
+
+                //    }
+                //}
+
+                //// Distinct Groups ermitteln    .Where(val => !string.IsNullOrWhiteSpace(val))
+                //this.Groups = filteredItems
+                //    .Select(se => se[groupColumn])
+
+                //    .Distinct()
+                //    .OrderBy(val => val)
+                //    .ToList();
+
+                //var grouped = filteredItems.GroupBy(se => se[groupColumn].ToSecureString());
+                //var resultList = new List<IDTO>();
+
                 string groupColumn = this.Filter.GroupColumn;
 
-                // Distinct Groups ermitteln    .Where(val => !string.IsNullOrWhiteSpace(val))
-                this.Groups = filteredItems
-                    .Select(se => se[groupColumn])
+                List<IField> fields = await this.ItemType.GetFields();
+                IField field = fields.Find(se => se.Column == groupColumn);
+                bool isUrlField = field?.Typ == FieldTyp.Url;
 
+                Func<IDTO, string> getGroupKey = item =>
+                {
+                    var raw = item[groupColumn]?.ToString();
+                    if (!isUrlField)
+                        return raw ?? string.Empty;
+
+                    return raw.ExtractDomain(removeWww: true) ?? string.Empty;
+                };
+
+                this.Groups = filteredItems
+                    .Select(getGroupKey)
+                    .Where(val => !string.IsNullOrWhiteSpace(val))
                     .Distinct()
                     .OrderBy(val => val)
                     .ToList();
 
-                var grouped = filteredItems.GroupBy(se => se[groupColumn].ToSecureString());
+                var grouped = filteredItems.GroupBy(item => getGroupKey(item).ToSecureString());
                 var resultList = new List<IDTO>();
 
                 foreach (var group in grouped)

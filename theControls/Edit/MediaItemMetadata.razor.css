@@ -7,14 +7,19 @@
 
 
 .itunes-covers {
-    display: flex;
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
     width: 100%;
     padding-bottom: 4px;
 }
+
+    .itunes-covers > :nth-child(8n + 2),
+    .itunes-covers > :nth-child(8n + 4),
+    .itunes-covers > :nth-child(8n + 5),
+    .itunes-covers > :nth-child(8n + 7) {
+        background-color: var(--bs-secondary-bg, #e9ecef);
+    }
 
 .cover-image {
     width: 150px;

@@ -27,6 +27,7 @@ namespace theInfrastructure
                 Typ = FieldTyp.Url, 
                 Column = "Link", 
                 CSS = " col-12 col-md-6 col-lg-8 ", 
+                Funktionen = new() { IsFilterable = true, IsSortable = false },
                 OnDevice = DeviceDisplay.Desktop 
             });
 

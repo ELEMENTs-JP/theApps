@@ -17,57 +17,88 @@
     <div class="@CSS">
         @if (System.IO.File.Exists(FilePath))
         {
+            <div class="d-flex">
+
+                @if (ItemType.Typ == ItemTypeTyp.Audio)
+                {
+                    @if (!string.IsNullOrEmpty(coverBase64))
+                    {
+                        <div class="my-2 overflow-hidden" style="">
+                            <img src="data:@coverMimeType;base64,@coverBase64" alt="Album Cover"
+                                 style="max-height:12rem; width: 100%; aspect-ratio: 1 / 1; object-fit: cover;" class="border rounded w-100" />
+                        </div>
+                    }
+                }
+
+                @if (metadataList.Any())
+                {
+                    <div class="v-stack ps-2">
+
+                        <div class="border-bottom p-1">
+                            <h3 class="h3">Metadaten</h3>
+                        </div>
+
+                        <div class="overflow-y-auto" style="max-height:18rem;">
+                            @foreach (var item in metadataList)
+                            {
+                                @if (!string.IsNullOrEmpty(item.Value) && item.Value.ToSecureString() != "0")
+                                {
+                                    <div class="row g-0 p-1 overflow-hidden">
+                                        <div class="col-4 px-1 text-truncate fw-bold text-secondary overflow-hidden">
+                                            @item.Key
+                                        </div>
+                                        <div class="col-8 px-1 text-truncate overflow-hidden">
+                                            @item.Value
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-muted">Lese Metadaten...</div>
+                }
+            </div>
+
             @if (ItemType.Typ == ItemTypeTyp.Audio)
             {
-                @if (SongCoverUrls.Any())
-                {
-                    <div class="itunes-covers">
-                        @foreach (var cover in SongCoverUrls)
-                        {
-                            <img src="@cover"
-                                 alt="Album Cover"
-                                 class="cover-image pointer rounded-2 overflow-hidden"
-                                 @onclick="() => SaveCoverToMp3Async(cover)" />
-                        }
-                    </div>
-                }
+                <ModalForm ButtonText="Cover suchen" 
+                        ButtonCSS="w-100 p-1 pointer hover rounded-1 text-muted">
 
-
-                @if (!string.IsNullOrEmpty(coverBase64))
-                {
-                    <div class="my-2">
-                        <img src="data:@coverMimeType;base64,@coverBase64" alt="Album Cover"
-                             style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover;" class="border rounded w-100" />
-                    </div>
-                }
-            }
-
-            @if (metadataList.Any())
-            {
-                <div class="border-bottom p-1">
-                    <h3 class="h3">Metadaten</h3>
-                </div>
-
-                <div class="overflow-y-auto" style="max-height:18rem;">
-                    @foreach (var item in metadataList)
-                    {
-                        @if (!string.IsNullOrEmpty(item.Value) && item.Value.ToSecureString() != "0")
-                        {
-                            <div class="row g-0 p-1 overflow-hidden">
-                                <div class="col px-1 text-truncate fw-bold text-secondary overflow-hidden">
-                                    @item.Key
-                                </div>
-                                <div class="col px-1 text-truncate overflow-hidden">
-                                    @item.Value
+                    <div class="row g-0">
+                        <div class="col-12">
+                            <div class="input-group align-items-center my-2">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       placeholder="nach Covern suchen"
+                                       @bind="_searchQuery"
+                                       @bind:event="oninput"
+                                       @onkeydown="OnKeyDownAsync" />
+                                <div class="btn-action pointer" @onclick="LoadiTunesCovers" disabled="@_isLoading">
+                                    Suchen
                                 </div>
                             </div>
-                        }
+                        </div>
+                    </div>
+
+                    @if (SongCoverUrls.Any())
+                    {
+                        
+                        <div class="itunes-covers p-3">
+                            @foreach (var cover in SongCoverUrls)
+                            {
+                                <img src="@cover"
+                                     alt="Album Cover"
+                                     class="cover-image pointer rounded-2 overflow-hidden"
+                                     @onclick="() => SaveCoverToMp3Async(cover)" />
+                            }
+                        </div>
                     }
-                </div>
-            }
-            else
-            {
-                <div class="text-muted">Lese Metadaten...</div>
+
+                </ModalForm>
             }
         }
         else
@@ -107,6 +138,11 @@
     private string NewCoverPath { get; set; } = string.Empty;
     private string coverBase64 = string.Empty;
     private string coverMimeType = "image/jpeg";
+
+    private string _searchQuery = string.Empty;
+    private string? _activeQuery;
+    private bool _isLoading;
+    private string? _error;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -249,6 +285,14 @@
         }
     }
 
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await LoadiTunesCovers();
+        }
+    }
+
     private async void LoadCover()
     {
         if (string.IsNullOrWhiteSpace(FilePath) || !System.IO.File.Exists(FilePath))
@@ -305,21 +349,18 @@
 
         if (string.IsNullOrWhiteSpace(Title) &&
             string.IsNullOrWhiteSpace(Album) &&
-            string.IsNullOrWhiteSpace(Artist))
+            string.IsNullOrWhiteSpace(Artist) &&
+            string.IsNullOrWhiteSpace(_searchQuery))
         {
             return;
         }
 
+
         var searchTerm = string.Join(" ",
-            new[]
-            {
-            Title,
-            Artist
-            }
+            new[] { _searchQuery }
             .Where(x => !string.IsNullOrWhiteSpace(x)));
 
-        var url =
-            $"https://itunes.apple.com/search?term={Uri.EscapeDataString(searchTerm)}&media=music&entity=song&limit=200";
+        var url = $"https://itunes.apple.com/search?term={Uri.EscapeDataString(searchTerm)}&media=music&limit=200"; // &entity=song
 
         var result = await Http.GetFromJsonAsync<ItunesSearchResponse>(url);
 
@@ -400,7 +441,7 @@
                 .Select(x => x.Track.ArtworkUrl100)
                 .Where(x => !string.IsNullOrWhiteSpace(x))
                 .Distinct()
-                .Take(9)
+                .Take(128)
                 .Select(x => x!
                     .Replace("100x100bb", "1000x1000bb")
                     .Replace("100x100-75", "1000x1000"))
@@ -466,6 +507,8 @@
             ];
 
             tagFile.Save();
+
+            LoadCover();
 
             await InvokeAsync(StateHasChanged);
         }

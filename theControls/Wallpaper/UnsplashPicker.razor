@@ -116,9 +116,9 @@
     [Parameter]
     public string? AccessKey { get; set; }
 
+    private List<UnsplashPhoto> _photos = [];
     private string _searchQuery = string.Empty;
     private string? _activeQuery;
-    private List<UnsplashPhoto> _photos = [];
     private bool _isLoading;
     private string? _error;
 

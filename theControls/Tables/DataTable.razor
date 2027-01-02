@@ -5,7 +5,7 @@
 {
     <div class="table-responsive @CSS">
         <table class="table table-hover align-middle">
-            <thead>
+            <thead class="bg-surface-secondary">
                 <tr>
                     <TableHeader ItemType="@ItemType" OnSort="Sort" IsRelated="false" />
                 </tr>
@@ -17,7 +17,7 @@
                         @if (!string.IsNullOrEmpty(item["GroupName"]))
                         {
                             <tr @key="@( "group_header_" + item["GroupName"])"
-                                class="fw-bold text-secondary">
+                                class="fw-bold text-secondary bg-surface-secondary">
                                 <td colspan="100" class="p-2 border-bottom">
                                     <div class="d-flex align-items-center">
                                         <div class="pe-1">

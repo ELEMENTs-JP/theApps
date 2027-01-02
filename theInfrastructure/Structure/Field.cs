@@ -232,6 +232,7 @@ namespace theInfrastructure
                     Typ = FieldTyp.DropDown,
                     Column = "Typ",
                     CSS = " col-12 col-md-4 col-lg-4 ",
+                    Funktionen = new FieldFunction(true, true),
                     Items = new List<string>() { "Song", "Album", "Podcast" },
                     OnDevice = DeviceDisplay.Desktop
                 });
@@ -240,6 +241,7 @@ namespace theInfrastructure
                     Title = "Artist",
                     Typ = FieldTyp.Text,
                     Column = "Artist",
+                    Funktionen = new FieldFunction(true, true),
                     CSS = " col-12 col-md-4 col-lg-4 ",
                     OnDevice = DeviceDisplay.Desktop
                 });
@@ -248,6 +250,7 @@ namespace theInfrastructure
                     Title = "Album",
                     Typ = FieldTyp.Text,
                     Column = "Album",
+                    Funktionen = new FieldFunction(true, true),
                     CSS = " col-12 col-md-4 col-lg-4 ",
                     OnDevice = DeviceDisplay.Desktop
                 });

@@ -42,8 +42,28 @@ namespace theInfrastructure
 
             return new string(buffer, 0, count);
         }
-     
 
+        public static string? ExtractDomain(this string? url, bool includePort = false, bool removeWww = true)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return null;
+
+            if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri))
+                return null;
+
+            if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+                return null;
+
+            var host = uri.Host;
+
+            if (removeWww && host.StartsWith("www.", StringComparison.OrdinalIgnoreCase))
+                host = host[4..];
+
+            if (includePort && !uri.IsDefaultPort)
+                return $"{host}:{uri.Port}";
+
+            return host;
+        }
         public static DateTime StartOfYear(this DateTime date)
         {
             return new DateTime(date.Year, 1, 1, 0, 0, 0, date.Kind);
