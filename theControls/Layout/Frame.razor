@@ -11,41 +11,41 @@
 
         @if (Icon.HasContent())
         {
-            <div class="p-2 align-self-start">
+            <div id="@( "area_icon_" + ID )" class="p-2 align-self-start">
                 @Icon
             </div>
         }
 
         @if (Header.HasContent())
         {
-            <div class="px-1 flex-grow-1">
+            <div id="@( "area_header_" + ID )" class="px-1 flex-grow-1">
                 @Header
             </div>
         }
 
         @if (Controls.HasContent())
         {
-            <div class="px-2">
+            <div id="@( "area_controls_" + ID )" class="px-2">
                 @Controls
             </div>
 
         }
         @if (Search.HasContent())
         {
-            <div class="flex-fill px-2">
+            <div id="@( "area_search_" + ID )" class="flex-fill px-2">
                 @Search
             </div>
         }
         @if (Features.HasContent())
         {
-            <div class="px-2">
+            <div id="@( "area_features_" + ID )" class="px-2">
                 @Features
             </div>
 
         }
         @if (Related.HasContent())
         {
-            <div class="d-flex flex-row-reverse g-1 px-1">
+            <div id="@( "area_related_" + ID )" class="d-flex flex-row-reverse g-1 px-1">
                 @Related
             </div>
         }

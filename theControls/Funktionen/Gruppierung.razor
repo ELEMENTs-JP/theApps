@@ -54,10 +54,6 @@
     }
 }
 
-
-
-
-
 @code {
 
     [Parameter]
@@ -97,6 +93,11 @@
         if (ItemType != null)
         {
             Fields = await ItemType.GetFields();
+
+            if (ItemType.IsPathElement)
+            {
+                Fields.AddRange(Field.DefaultFields(DefaultFieldTypes.Performance));
+            }
 
             Fields = Fields.Where(se => se.Funktionen.IsFilterable == true).ToList();
         }
