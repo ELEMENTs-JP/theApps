@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using theGeneration;
 
 namespace theInfrastructure
@@ -10,6 +12,91 @@ namespace theInfrastructure
     public static partial class Helper
     {
 
+        public static LlmTransportConfig GetTransportProtocoll(LlmProvider Provider = LlmProvider.Gemini)
+        {
+            switch (Provider)
+            {
+                case LlmProvider.Gemini:
+                    {
+                        return new(
+                            ApiVersionOrBaseUrl: "https:generativelanguage.googleapis.com/v1",
+                            ModelId: "gemini-3.5-flash-lite",
+                            Temperature: 0.5,
+                            MaxTokens: 2048,
+                            UseGoogleSearch: false
+                        );
+                    }
+                case LlmProvider.NvidiaNemotron:
+                    {
+
+                        return new(
+                            ApiVersionOrBaseUrl: "https://integrate.api.nvidia.com/v1",
+                            ModelId: "nvidia/nemotron-3.5-lightning-30b-a3b",
+                            Temperature: 0.2,
+                            MaxTokens: 2048,
+                            UseGoogleSearch: false
+                        );
+                    }
+                case LlmProvider.Groq:
+                    {
+                        return new(
+                                ApiVersionOrBaseUrl: "https://api.groq.com/openai/v1",
+                                ModelId: "openai/gpt-oss-20b",
+                                Temperature: 0.2,
+                                MaxTokens: 2048,
+                                UseGoogleSearch: false
+                            );
+                    }
+                default:
+                    {
+                        return new(
+                              ApiVersionOrBaseUrl: "https://integrate.api.nvidia.com/v1",
+                              ModelId: "nvidia/nemotron-3.5-lightning-30b-a3b",
+                              Temperature: 0.2,
+                              MaxTokens: 2048,
+                              UseGoogleSearch: false
+                          );
+                    }
+            }
+
+        }
+
+
+
+        public static string StripCodeFences(string text)
+        {
+            string s = text.Trim();
+            if (!s.StartsWith("```", StringComparison.Ordinal))
+                return s;
+
+            int firstNewLine = s.IndexOf('\n');
+            if (firstNewLine >= 0)
+                s = s[(firstNewLine + 1)..];
+
+            int lastFence = s.LastIndexOf("```", StringComparison.Ordinal);
+            if (lastFence >= 0)
+                s = s[..lastFence];
+
+            return s.Trim();
+        }
+
+        public static string StripCodeFencesAlternative(string text)
+        {
+            string t = text.Trim();
+            if (!t.StartsWith("```", StringComparison.Ordinal))
+                return t;
+
+            int firstNewline = t.IndexOf('\n');
+            if (firstNewline >= 0)
+                t = t[(firstNewline + 1)..];
+
+            int lastFence = t.LastIndexOf("```", StringComparison.Ordinal);
+            return lastFence >= 0 ? t[..lastFence].Trim() : t;
+        }
+        public static readonly JsonSerializerOptions AIReadOpts = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
         public static KiConfiguration GetKiConfig(string ItemType)
         {
             KiConfiguration config = new();
@@ -35,7 +122,7 @@ namespace theInfrastructure
                 config.DeveloperConfig.Description = "Erstellt eine Reihe von Einträgen basierend auf den Strukturelementen des Business Model Canvas.";
                 config.DeveloperConfig.Input = "Erstelle ein Geschäftsmodell auf Basis des Business Modell Canvas";
                 config.DeveloperConfig.Aufgabe = "Erstelle Einträge für das Business Model Canvas auf Deutsch.";
-                
+
                 // KI Q&A 
                 config.QAConfig.IsItemQAActive = true;
                 config.QAConfig.Input = "Was ist für dieses Geschäftsmodell notwendig?";
@@ -122,7 +209,7 @@ namespace theInfrastructure
                 config.DeveloperConfig.Aufgabe = "Recherchiere und identifiziere Städte in der genannten Region in Bezug auf den Kontext und den Input des Nutzers.";
             }
             if (ItemType == "Stadt")
-            { 
+            {
             }
 
             // the PRODUCTler
@@ -161,7 +248,7 @@ namespace theInfrastructure
 
             // the WORKer 
             if (ItemType == "Project")
-            {   
+            {
                 // KI Liste 
                 config.ListConfig.IsListGeneratorActive = true;
                 // config.ListConfig.Title = "Geschäftsmodelle erstellen";

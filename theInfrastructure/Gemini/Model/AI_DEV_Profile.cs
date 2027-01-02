@@ -5,7 +5,7 @@ using theGeneration;
 
 namespace theInfrastructure;
 
-public sealed record Gem_DEV_Request(
+public sealed record AI_DEV_Request(
     Gem_GeneralDTO Item,
     string Sachverhalt,
     string Instructions,
@@ -21,33 +21,14 @@ public sealed record Gem_DEV_Request(
 
 
 
-public sealed class Gem_DEV_Profile
-    : IGeminiModelProfile<Gem_DEV_Request, List<KI_General_Result_Item>>
+public sealed class AI_DEV_Profile
+    : ILlmModelProfile<AI_DEV_Request, List<AI_List_Result_Item>>
 {
-    private static readonly JsonSerializerOptions ReadOpts = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
 
-    //private static readonly string[] CanvasCategories =
-    //[
-    //    "Key Partners",
-    //    "Key Activities",
-    //    "Key Resources",
-    //    "Value Propositions",
-    //    "Customer Relationships",
-    //    "Channels",
-    //    "Customer Segments",
-    //    "Cost Structure",
-    //    "Revenue Streams"
-    //];
+    public LlmTransportConfig Transport { get; init; } = Helper.GetTransportProtocoll();
 
-    public Gem_TransportConfig Transport { get; init; } = new(
-             ApiVersion: Gem_ApiVersion.V1,
-             ModelId: "gemini-3.5-flash-lite",
-             Temperature: 0.5,
-             UseGoogleSearch: false
-         );
+
+    public string? SystemRole => "Du lieferst strukturierte Ergebnisse im erwarteten JSON-Format.";
 
     public object? ResponseSchema => new
     {
@@ -74,7 +55,7 @@ public sealed class Gem_DEV_Profile
         required = new[] { "elements" }
     };
 
-    public string BuildPrompt(Gem_DEV_Request input)
+    public string BuildPrompt(AI_DEV_Request input)
     {
         var sb = new StringBuilder();
 
@@ -114,9 +95,9 @@ public sealed class Gem_DEV_Profile
         return sb.ToString();
     }
 
-    public List<KI_General_Result_Item> MapOutput(string rawJson)
+    public List<AI_List_Result_Item> MapOutput(string rawJson)
     {
-        string cleaned = StripCodeFences(rawJson);
+        string cleaned = Helper.StripCodeFences(rawJson);
 
         using var doc = JsonDocument.Parse(cleaned);
         if (!doc.RootElement.TryGetProperty("elements", out var elementsProp) ||
@@ -125,24 +106,11 @@ public sealed class Gem_DEV_Profile
             throw new InvalidOperationException($"Einträge konnten nicht geparst werden. Rohdaten: {rawJson}");
         }
 
-        var result = JsonSerializer.Deserialize<List<KI_General_Result_Item>>(elementsProp.GetRawText(), ReadOpts);
+        var result = JsonSerializer.Deserialize<List<AI_List_Result_Item>>(elementsProp.GetRawText(), Helper.AIReadOpts);
         if (result is null || result.Count == 0)
             throw new InvalidOperationException($"Einträge konnten nicht geparst werden. Rohdaten: {rawJson}");
 
         return result;
     }
 
-    private static string StripCodeFences(string text)
-    {
-        string t = text.Trim();
-        if (!t.StartsWith("```"))
-            return t;
-
-        int firstNewline = t.IndexOf('\n');
-        if (firstNewline >= 0)
-            t = t[(firstNewline + 1)..];
-
-        int lastFence = t.LastIndexOf("```", StringComparison.Ordinal);
-        return lastFence >= 0 ? t[..lastFence].Trim() : t;
-    }
 }

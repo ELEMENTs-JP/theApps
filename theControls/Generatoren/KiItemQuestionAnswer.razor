@@ -3,7 +3,8 @@
 
 @inherits BaseCtl
 @implements IAsyncDisposable
-@inject GeminiApiService GeminiService
+@* @inject GeminiApiService GeminiService *@
+@inject AiServiceRouter AiRouter
 
 <Canvas Title="@QaTitle">
     <Button>
@@ -141,6 +142,10 @@
 </Canvas>
 
 @code {
+
+    private LlmProvider SelectedProvider { get; set; } = LlmProvider.Gemini;
+    private ICentralAiService aiService { get; set; } = default;
+
     [Parameter]
     public Gem_GeneralDTO Item { get; set; } = default!;
 
@@ -148,7 +153,7 @@
     public IItemType ItemType { get; set; } = default!;
 
     [Parameter]
-    public EventCallback<(KI_General_Result_Item, string)> OnItemClick { get; set; }
+    public EventCallback<(AI_List_Result_Item, string)> OnItemClick { get; set; }
 
     private string QaTitle => ItemType?.KiConfiguration?.QAConfig?.Title ?? "QA Generator";
 
@@ -171,11 +176,11 @@
     private bool IsLoading { get; set; }
 
     private List<string> IdentifiedCategories { get; set; } = new();
-    private List<KI_General_Result_Item> Elemente { get; set; } = new();
+    private List<AI_List_Result_Item> Elemente { get; set; } = new();
     private List<Gem_CheckBoxItemEntry> inScope = new();
     private List<Gem_CheckBoxItemEntry> outofScope = new();
 
-    private IEnumerable<KI_General_Result_Item> FilteredElemente =>
+    private IEnumerable<AI_List_Result_Item> FilteredElemente =>
         string.IsNullOrWhiteSpace(SelectedCategory)
             ? Elemente
             : Elemente.Where(x => string.Equals(x.Kategorie, SelectedCategory, StringComparison.OrdinalIgnoreCase));
@@ -206,9 +211,32 @@
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
+        // Provider Service
+        aiService = AiRouter.Resolve(SelectedProvider);
 
-        // Api Key
-        ApiKey = appService.KIConfiguration.GeminiApiKey;
+        // API Key
+        switch (SelectedProvider)
+        {
+            case LlmProvider.Gemini:
+                {
+                    ApiKey = appService.KIConfiguration.GeminiApiKey;
+                    break;
+                }
+            case LlmProvider.NvidiaNemotron:
+                {
+                    ApiKey = appService.KIConfiguration.NemotronApiKey;
+                    break;
+                }
+            case LlmProvider.Groq:
+                {
+                    ApiKey = appService.KIConfiguration.GroqApiKey;
+                    break;
+                }
+            default:
+                {
+                    break;
+                }
+        }
 
         await Init();
     }
@@ -218,10 +246,9 @@
         if (Item is null)
             return Task.CompletedTask;
 
-     
-
-        // Parameter
+        // Parameter 
         Text = Item.Content.ToSecureString();
+        
         this.inScope = ParseScopeList("In-Scope");
         this.outofScope = ParseScopeList("Out-of-Scope");
 
@@ -258,7 +285,7 @@
             int entriesPerCategory = int.TryParse(Anzahl_Perspektiven, out var n) && n > 0 ? n : 5;
             int wordsPerEntry = int.TryParse(Anzahl_Woerter, out var w) && w > 0 ? w : 80;
 
-            var payload = new Gem_QA_Request(
+            var payload = new AI_QA_Request(
                 Item: Item,
                 QuestionText: Text,
                 Instructions: Input,
@@ -273,8 +300,8 @@
                 OutOfScope: outofScope.Select(x => x.Text!).ToList()
             );
 
-            var profile = new Gem_QA_Profile();
-            var mapped = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
+            var profile = new AI_QA_Profile();
+            var mapped = await aiService.ExecuteAsync(profile, payload, ApiKey);
 
             Elemente = mapped.Select(m => m.Item).ToList();
             IdentifiedCategories = mapped
@@ -311,7 +338,7 @@
         }
     }
 
-    public ValueTask DisposeAsync()
+    public async new ValueTask DisposeAsync()
     {
         try
         {
@@ -322,6 +349,6 @@
             System.Diagnostics.Debug.WriteLine("FAIL : DISPOSE : QAChatGenerator : " + ex.Message);
         }
 
-        return ValueTask.CompletedTask;
+        await ValueTask.CompletedTask;
     }
 }

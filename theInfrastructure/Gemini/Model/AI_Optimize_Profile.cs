@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace theInfrastructure;
 
-public sealed record Gem_Item_Optimize_Request(
+public sealed record AI_Optimize_Request(
     string Title,
     string Sachverhalt,
     string Instructions,
@@ -18,21 +18,18 @@ public sealed record Gem_Item_Optimize_Request(
     IReadOnlyList<string> OutOfScope
 );
 
-
-public sealed class Gem_Item_Optimize_Profile
-    : IGeminiModelProfile<Gem_Item_Optimize_Request, List<KI_General_Result_Item>>
+public sealed class AI_Optimize_Response
 {
-    private static readonly JsonSerializerOptions ReadOpts = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    [JsonPropertyName("optimizations")]
+    public List<AI_List_Result_Item> Optimizations { get; set; } = new();
+}
 
-    public Gem_TransportConfig Transport { get; init; } = new(
-             ApiVersion: Gem_ApiVersion.V1,
-             ModelId: "gemini-3.5-flash-lite",
-             Temperature: 0.6,
-             UseGoogleSearch: false
-         );
+public sealed class AI_Optimize_Profile
+    : ILlmModelProfile<AI_Optimize_Request, List<AI_List_Result_Item>>
+{
+    public LlmTransportConfig Transport { get; init; } = Helper.GetTransportProtocoll();
+
+    public string? SystemRole => "Du lieferst strukturierte Ergebnisse im erwarteten JSON-Format.";
 
     public object? ResponseSchema => new
     {
@@ -59,7 +56,7 @@ public sealed class Gem_Item_Optimize_Profile
         required = new[] { "optimizations" }
     };
 
-    public string BuildPrompt(Gem_Item_Optimize_Request input)
+    public string BuildPrompt(AI_Optimize_Request input)
     {
         int count = Math.Clamp(input.AlternativesCount, 1, 30);
         int words = Math.Clamp(input.WordsPerAlternative, 20, 500);
@@ -101,10 +98,10 @@ public sealed class Gem_Item_Optimize_Profile
         return sb.ToString();
     }
 
-    public List<KI_General_Result_Item> MapOutput(string rawJson)
+    public List<AI_List_Result_Item> MapOutput(string rawJson)
     {
-        string cleaned = StripCodeFences(rawJson);
-        var parsed = JsonSerializer.Deserialize<Gem_BM_Optimize_Response>(cleaned, ReadOpts);
+        string cleaned = Helper.StripCodeFences(rawJson);
+        var parsed = JsonSerializer.Deserialize<AI_Optimize_Response>(cleaned, Helper.AIReadOpts);
 
         if (parsed?.Optimizations is null || parsed.Optimizations.Count == 0)
             throw new InvalidOperationException($"Optimierungsvorschläge konnten nicht geparst werden. Rohdaten: {rawJson}");
@@ -112,23 +109,5 @@ public sealed class Gem_Item_Optimize_Profile
         return parsed.Optimizations;
     }
 
-    private static string StripCodeFences(string text)
-    {
-        string t = text.Trim();
-        if (!t.StartsWith("```", StringComparison.Ordinal))
-            return t;
-
-        int firstNewline = t.IndexOf('\n');
-        if (firstNewline >= 0)
-            t = t[(firstNewline + 1)..];
-
-        int lastFence = t.LastIndexOf("```", StringComparison.Ordinal);
-        return lastFence >= 0 ? t[..lastFence].Trim() : t;
-    }
-
-    private sealed class Gem_BM_Optimize_Response
-    {
-        [JsonPropertyName("optimizations")]
-        public List<KI_General_Result_Item> Optimizations { get; set; } = new();
-    }
+ 
 }

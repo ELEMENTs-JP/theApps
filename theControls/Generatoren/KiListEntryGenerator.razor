@@ -3,7 +3,8 @@
 @using theGeneration
 
 @inherits BaseCtl
-@inject GeminiApiService GeminiService
+@* @inject GeminiApiService GeminiService *@
+@inject AiServiceRouter AiRouter
 
 <Canvas Title="@this.ItemType.KiConfiguration.ListConfig.Title">
     <Button>
@@ -25,8 +26,8 @@
         <TextBox Label="Anweisungen" Value="@Input"
                  ValueChanged="@(e => { Input = e; })" />
 
-        <TextArea Label="Kontext" Value="@Kontext" 
-                Placeholder="@ItemType.KiConfiguration.ListConfig.Kontext_Placeholder"
+        <TextArea Label="Kontext" Value="@Kontext"
+                  Placeholder="@ItemType.KiConfiguration.ListConfig.Kontext_Placeholder"
                   ValueChanged="@(e => { Kontext = e; })" />
 
         <div class="row g-0">
@@ -94,52 +95,8 @@
         <div>
             @foreach (var item in FilteredElemente)
             {
-                @if (this.ItemType.Name == "Customer")
-                {
-                    var absaetze = SplitDescriptionParagraphs(item.Description);
-
-                    <div class="row g-0 d-flex align-items-center p-1 mb-2 border-bottom">
-                        <div class="col p-1 fw-bold">
-                            @item.Titel <span class="text-muted">(@item.Nr)</span>
-                        </div>
-                        <div class="col-auto p-1 px-3 text-secondary small">
-                            @item.Kategorie
-                        </div>
-                        <div class="col-auto p-1">
-                            <button type="button" class="btn btn-sm btn-outline-primary"
-                                    @onclick="@(async () => await OnItemClick.InvokeAsync(item))">
-                                erstellen
-                            </button>
-                        </div>
-                     
-                        <div class="col-12"></div>
-                        <div class="col-6 p-1 small">
-                            @item.StrasseHausNr
-                        </div>
-                        <div class="col-6 p-1 small">
-                            @item.PlzStadt
-                        </div>
-                        <div class="col-6 p-1 small">
-                            @item.Ansprechpartner
-                        </div>
-                        <div class="col-6 p-1 small">
-                            <a href="@item.Website" target="_blank">@item.Website</a>
-                        </div>
-                        <div class="col-12 p-1 small">
-                            @item.Mail
-                        </div>
-
-                        <div class="col-12 p-1 small">
-                            @foreach (var absatz in absaetze)
-                            {
-                                <p class="mb-1 text-muted">@absatz</p>
-                            }
-                        </div>
-
-                    </div>
-                }
-                else
-                {
+        
+               
                     <div class="row g-0 d-flex align-items-center p-1 mb-2 border-bottom">
                         <div class="col-auto p-1 fw-bold">
                             @item.Nr
@@ -152,7 +109,7 @@
                         </div>
                         <div class="col-auto p-1">
                             <div class="btn-action pointer"
-                                    @onclick="@(async () => await OnItemClick.InvokeAsync(item))">
+                                 @onclick="@(async () => await OnItemClick.InvokeAsync(item))">
                                 <i class="bi bi-plus-lg"></i>
                             </div>
                         </div>
@@ -160,7 +117,7 @@
                             @item.Description
                         </div>
                     </div>
-                }
+              
             }
         </div>
 
@@ -169,11 +126,14 @@
 
 @code {
 
+    private LlmProvider SelectedProvider { get; set; } = LlmProvider.Gemini;
+    private ICentralAiService aiService { get; set; } = default;
+
     [Parameter]
     public IItemType ItemType { get; set; }
 
     [Parameter]
-    public EventCallback<KI_General_Result_Item> OnItemClick { get; set; }
+    public EventCallback<AI_List_Result_Item> OnItemClick { get; set; }
 
     private string ApiKey { get; set; } = string.Empty;
     private string SelectedCategory { get; set; } = string.Empty;
@@ -188,9 +148,9 @@
     private string ErrorMessage { get; set; } = string.Empty;
     private bool IsLoading { get; set; }
 
-    private List<KI_General_Result_Item> Elemente { get; set; } = new();
+    private List<AI_List_Result_Item> Elemente { get; set; } = new();
 
-    private IEnumerable<KI_General_Result_Item> FilteredElemente =>
+    private IEnumerable<AI_List_Result_Item> FilteredElemente =>
         string.IsNullOrWhiteSpace(SelectedCategory)
             ? Elemente
             : Elemente.Where(x => string.Equals(x.Kategorie, SelectedCategory, StringComparison.OrdinalIgnoreCase));
@@ -205,10 +165,35 @@
     {
         await base.OnParametersSetAsync();
 
-        // API Key 
-        ApiKey = appService.KIConfiguration.GeminiApiKey;
+        // Provider Service
+        aiService = AiRouter.Resolve(SelectedProvider);
 
-        // Konfiguration 
+        // API Key
+        switch (SelectedProvider)
+        {
+            case LlmProvider.Gemini:
+                {
+                    ApiKey = appService.KIConfiguration.GeminiApiKey;
+                    break;
+                }
+            case LlmProvider.NvidiaNemotron:
+                {
+                    ApiKey = appService.KIConfiguration.NemotronApiKey;
+                    break;
+                }
+            case LlmProvider.Groq:
+                {
+                    ApiKey = appService.KIConfiguration.GroqApiKey;
+                    break;
+                }
+            default:
+                {
+                    break;
+                }
+        }
+
+
+        // Konfiguration
         this.Input = this.ItemType.KiConfiguration.ListConfig.Input;
         this.Kontext = this.ItemType.KiConfiguration.ListConfig.Kontext;
         this.Rolle = this.ItemType.KiConfiguration.ListConfig.Role;
@@ -235,7 +220,7 @@
             int count = int.TryParse(AnzahlDerZuErstellendenEintraege, out var n) && n > 0 ? n : 7;
             int words = int.TryParse(AnzahlDerWoerterJeEintrag, out var w) && w > 0 ? w : 120;
 
-            var payload = new KI_List_Entries_Generation_Request(
+            var payload = new AI_List_Request(
                 Instructions: Input,
                 Role: Rolle,
                 Context: Kontext,
@@ -245,9 +230,10 @@
                 Aufgabe: this.ItemType.KiConfiguration.ListConfig.Aufgabe
             );
 
-            IGeminiModelProfile<KI_List_Entries_Generation_Request, List<KI_General_Result_Item>> profile = new Gem_List_Profile();
+            ILlmModelProfile<AI_List_Request,
+                            List<AI_List_Result_Item>> profile = new AI_List_Profile();
 
-            Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
+            Elemente = await aiService.ExecuteAsync(profile, payload, ApiKey);
         }
         catch (Exception ex)
         {
@@ -276,7 +262,7 @@
         }
     }
 
-    public async ValueTask DisposeAsync()
+    public async new ValueTask DisposeAsync()
     {
         try
         {

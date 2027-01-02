@@ -5,7 +5,7 @@ using theGeneration;
 
 namespace theInfrastructure;
 
-public sealed record Gem_QA_Request(
+public sealed record AI_QA_Request(
     Gem_GeneralDTO Item,
     string QuestionText,
     string Instructions,
@@ -20,16 +20,21 @@ public sealed record Gem_QA_Request(
     IReadOnlyList<string> OutOfScope
 );
 
-public sealed class Gem_QA_Response
+public sealed record AI_QA_Result_Mapping(
+    AI_List_Result_Item Item,
+    IReadOnlyList<string> IdentifiedCategories
+);
+
+public sealed class AI_QA_Response
 {
     [JsonPropertyName("identified_categories")]
     public List<string> IdentifiedCategories { get; set; } = new();
 
     [JsonPropertyName("answers")]
-    public List<Gem_QA_AnswerItem> Answers { get; set; } = new();
+    public List<AI_QA_AnswerItem> Answers { get; set; } = new();
 }
 
-public sealed class Gem_QA_AnswerItem
+public sealed class AI_QA_AnswerItem
 {
     [JsonPropertyName("nr")]
     public int Nr { get; set; }
@@ -44,19 +49,12 @@ public sealed class Gem_QA_AnswerItem
     public string Answer { get; set; } = string.Empty;
 }
 
-public sealed class Gem_QA_Profile : IGeminiModelProfile<Gem_QA_Request, List<Gem_QA_Result_Mapping>>
+public sealed class AI_QA_Profile :
+    ILlmModelProfile<AI_QA_Request, List<AI_QA_Result_Mapping>>
 {
-    private static readonly JsonSerializerOptions ReadOpts = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    public LlmTransportConfig Transport { get; init; } = Helper.GetTransportProtocoll();
 
-    public Gem_TransportConfig Transport { get; init; } = new(
-            ApiVersion: Gem_ApiVersion.V1,
-            ModelId: "gemini-3.5-flash-lite",
-            Temperature: 0.5,
-            UseGoogleSearch: false
-        );
+    public string? SystemRole => "Du lieferst strukturierte Ergebnisse im erwarteten JSON-Format.";
 
     public object? ResponseSchema => new
     {
@@ -88,7 +86,7 @@ public sealed class Gem_QA_Profile : IGeminiModelProfile<Gem_QA_Request, List<Ge
         required = new[] { "identified_categories", "answers" }
     };
 
-    public string BuildPrompt(Gem_QA_Request input)
+    public string BuildPrompt(AI_QA_Request input)
     {
         var sb = new StringBuilder();
 
@@ -119,10 +117,10 @@ public sealed class Gem_QA_Profile : IGeminiModelProfile<Gem_QA_Request, List<Ge
         return sb.ToString();
     }
 
-    public List<Gem_QA_Result_Mapping> MapOutput(string rawJson)
+    public List<AI_QA_Result_Mapping> MapOutput(string rawJson)
     {
-        string cleaned = StripCodeFences(rawJson);
-        var parsed = JsonSerializer.Deserialize<Gem_QA_Response>(cleaned, ReadOpts)
+        string cleaned = Helper.StripCodeFences(rawJson);
+        var parsed = JsonSerializer.Deserialize<AI_QA_Response>(cleaned, Helper.AIReadOpts)
             ?? throw new InvalidOperationException("QA-Antwort konnte nicht deserialisiert werden.");
 
         var categories = parsed.IdentifiedCategories
@@ -138,8 +136,8 @@ public sealed class Gem_QA_Profile : IGeminiModelProfile<Gem_QA_Request, List<Ge
                 ? a.Category.Trim()
                 : categories.FirstOrDefault() ?? "Allgemein";
 
-            return new Gem_QA_Result_Mapping(
-                Item: new KI_General_Result_Item
+            return new AI_QA_Result_Mapping(
+                Item: new AI_List_Result_Item
                 {
                     Nr = a.Nr > 0 ? a.Nr : counter++,
                     Titel = a.Title?.Trim() ?? string.Empty,
@@ -151,25 +149,5 @@ public sealed class Gem_QA_Profile : IGeminiModelProfile<Gem_QA_Request, List<Ge
         }).ToList();
     }
 
-    private static string StripCodeFences(string text)
-    {
-        string s = text.Trim();
-        if (!s.StartsWith("```", StringComparison.Ordinal))
-            return s;
-
-        int firstNewLine = s.IndexOf('\n');
-        if (firstNewLine >= 0)
-            s = s[(firstNewLine + 1)..];
-
-        int lastFence = s.LastIndexOf("```", StringComparison.Ordinal);
-        if (lastFence >= 0)
-            s = s[..lastFence];
-
-        return s.Trim();
-    }
 }
 
-public sealed record Gem_QA_Result_Mapping(
-    KI_General_Result_Item Item,
-    IReadOnlyList<string> IdentifiedCategories
-);

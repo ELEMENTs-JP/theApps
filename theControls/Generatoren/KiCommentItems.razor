@@ -2,8 +2,8 @@
 @using theInfrastructure
 
 @inherits BaseCtl
-@inject GeminiApiService GeminiService
-
+@* @inject GeminiApiService GeminiService *@
+@inject AiServiceRouter AiRouter
 
 <Canvas Title="Kommentare erzeugen" ButtonCSS="bg-secondary rounded-1">
     <Button>
@@ -144,6 +144,10 @@
 
 
 @code {
+
+        private LlmProvider SelectedProvider { get; set; } = LlmProvider.Gemini;
+    private ICentralAiService aiService { get; set; } = default;
+
     [Parameter]
     public Gem_GeneralDTO Item { get; set; } = default!;
 
@@ -168,11 +172,11 @@
     private string ErrorMessage { get; set; } = string.Empty;
     private bool IsLoading { get; set; }
 
-    private List<KI_General_Result_Item> Elemente { get; set; } = new();
+    private List<AI_List_Result_Item> Elemente { get; set; } = new();
     private List<Gem_CheckBoxItemEntry> inScope = new();
     private List<Gem_CheckBoxItemEntry> outofScope = new();
 
-    private IEnumerable<KI_General_Result_Item> FilteredElemente =>
+    private IEnumerable<AI_List_Result_Item> FilteredElemente =>
         string.IsNullOrWhiteSpace(SelectedCategory)
             ? Elemente
             : Elemente.Where(x => string.Equals(x.Kategorie, SelectedCategory, StringComparison.OrdinalIgnoreCase));
@@ -181,14 +185,48 @@
     {
         await base.OnInitializedAsync();
         msg.OnMessage += OnMessageRun;
+
+        // Config
+        Input = "Erstelle realistische, subjektive und abwechslungsreiche Kommentare zum Sachverhalt.";
+        Kontext = "";
+        Rolle = "Mitarbeiter";
+        Aufgabe = "Erstelle eine Liste mit realistischen, positiven, negativen, subjektiven und abwechslungsreichen Kommentaren.";
+
+        // Parameter
+        AnzahlDerEintraege = "8";
+        AnzahlDerWoerter = "60";
     }
 
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
 
-        // Key 
-        ApiKey = appService.KIConfiguration.GeminiApiKey;
+        // Provider Service
+        aiService = AiRouter.Resolve(SelectedProvider);
+
+        // API Key
+        switch (SelectedProvider)
+        {
+            case LlmProvider.Gemini:
+                {
+                    ApiKey = appService.KIConfiguration.GeminiApiKey;
+                    break;
+                }
+            case LlmProvider.NvidiaNemotron:
+                {
+                    ApiKey = appService.KIConfiguration.NemotronApiKey;
+                    break;
+                }
+            case LlmProvider.Groq:
+                {
+                    ApiKey = appService.KIConfiguration.GroqApiKey;
+                    break;
+                }
+            default:
+                {
+                    break;
+                }
+        }
 
         // RUN 
         await Init();
@@ -202,15 +240,7 @@
         // Text 
         Text = Item.Content.ToSecureString();
 
-        // Config 
-        Input = "Erstelle realistische, subjektive und abwechslungsreiche Kommentare zum Sachverhalt.";
-        Kontext = "";
-        Rolle = "Mitarbeiter";
-        Aufgabe = "Erstelle eine Liste mit realistischen, positiven, negativen, subjektiven und abwechslungsreichen Kommentaren.";
-
-        // Parameter 
-        AnzahlDerEintraege = "8";
-        AnzahlDerWoerter = "60";
+   
 
         // Related 
         inScope = ParseScopeList("In-Scope");
@@ -248,7 +278,7 @@
             int entriesPerCategory = int.TryParse(AnzahlDerEintraege, out var n) && n > 0 ? n : 5;
             int wordsPerEntry = int.TryParse(AnzahlDerWoerter, out var w) && w > 0 ? w : 80;
 
-            var payload = new Gem_DEV_Request(
+            var payload = new AI_DEV_Request(
                 Item: Item,
                 Sachverhalt: Text,
                 Instructions: Input,
@@ -262,9 +292,9 @@
                 OutOfScope: outofScope.Select(x => x.Text!).ToList()
             );
 
-            var profile = new Gem_DEV_Profile();
+            var profile = new AI_DEV_Profile();
 
-            Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
+            Elemente = await aiService.ExecuteAsync(profile, payload, ApiKey);
         }
         catch (Exception ex)
         {
@@ -278,7 +308,7 @@
     }
 
     [Parameter]
-    public EventCallback<(KI_General_Result_Item, string)> OnItemClick { get; set; }
+    public EventCallback<(AI_List_Result_Item, string)> OnItemClick { get; set; }
     private async Task CreateAll()
     {
         foreach (var story in FilteredElemente)

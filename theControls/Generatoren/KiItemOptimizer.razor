@@ -2,7 +2,8 @@
 @using theInfrastructure
 
 @inherits BaseCtl
-@inject GeminiApiService GeminiService
+@* @inject GeminiApiService GeminiService *@
+@inject AiServiceRouter AiRouter
 
 <Canvas Title="Inhaltsoptimierung">
     <Button>
@@ -137,6 +138,10 @@
 </Canvas>
 
 @code {
+
+    private LlmProvider SelectedProvider { get; set; } = LlmProvider.Gemini;
+    private ICentralAiService aiService { get; set; } = default;
+
     [Parameter]
     public Gem_GeneralDTO Item { get; set; } = default!;
 
@@ -147,7 +152,7 @@
     public string ModelId { get; set; } = "gemini-3.5-flash-lite";
 
     [Parameter]
-    public EventCallback<KI_General_Result_Item> OnItemClick { get; set; }
+    public EventCallback<AI_List_Result_Item> OnItemClick { get; set; }
 
     private string ApiKey { get; set; } = string.Empty;
     private string Text { get; set; } = string.Empty;
@@ -163,11 +168,11 @@
     private string ErrorMessage { get; set; } = string.Empty;
     private bool IsLoading { get; set; }
 
-    private List<KI_General_Result_Item> Elemente { get; set; } = new();
+    private List<AI_List_Result_Item> Elemente { get; set; } = new();
     private List<Gem_CheckBoxItemEntry> inScope = new();
     private List<Gem_CheckBoxItemEntry> outofScope = new();
 
-    private IEnumerable<KI_General_Result_Item> FilteredElemente =>
+    private IEnumerable<AI_List_Result_Item> FilteredElemente =>
         string.IsNullOrWhiteSpace(SelectedCategory)
             ? Elemente
             : Elemente.Where(x => string.Equals(x.Kategorie, SelectedCategory, StringComparison.OrdinalIgnoreCase));
@@ -176,16 +181,42 @@
     {
         await base.OnInitializedAsync();
         msg.OnMessage += OnMessageRun;
+
+      
     }
 
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
 
-        // Key 
-        ApiKey = appService.KIConfiguration.GeminiApiKey;
+        // Provider Service
+        aiService = AiRouter.Resolve(SelectedProvider);
 
-        // Basement 
+        // API Key
+        switch (SelectedProvider)
+        {
+            case LlmProvider.Gemini:
+                {
+                    ApiKey = appService.KIConfiguration.GeminiApiKey;
+                    break;
+                }
+            case LlmProvider.NvidiaNemotron:
+                {
+                    ApiKey = appService.KIConfiguration.NemotronApiKey;
+                    break;
+                }
+            case LlmProvider.Groq:
+                {
+                    ApiKey = appService.KIConfiguration.GroqApiKey;
+                    break;
+                }
+            default:
+                {
+                    break;
+                }
+        }
+
+        // Basement
         Input = this.ItemType.KiConfiguration.OptimizerConfig.Input;
         Rolle = this.ItemType.KiConfiguration.OptimizerConfig.Rolle;
         Kontext = this.ItemType.KiConfiguration.OptimizerConfig.Kontext;
@@ -238,7 +269,7 @@
             int alternativesCount = int.TryParse(AnzahlDerAlternativenVorschlaege, out var n) && n > 0 ? n : 5;
             int wordsPerAlternative = int.TryParse(AnzahlDerWoerterJeVorschlag, out var w) && w > 0 ? w : 80;
 
-            var payload = new Gem_Item_Optimize_Request(
+            var payload = new AI_Optimize_Request(
                 Title: Item.Title ?? string.Empty,
                 Sachverhalt: Text,
                 Instructions: Input,
@@ -252,9 +283,12 @@
                 OutOfScope: outofScope.Select(x => x.Text!).ToList()
             );
 
-            var profile = new Gem_Item_Optimize_Profile();
+            ILlmModelProfile<AI_Optimize_Request,
+                    List<AI_List_Result_Item>> profile = new AI_Optimize_Profile();
 
-            Elemente = await GeminiService.ExecuteAsync(profile, payload, ApiKey);
+            // var profile = new AI_Optimize_Profile();
+
+            Elemente = await aiService.ExecuteAsync(profile, payload, ApiKey);
         }
         catch (Exception ex)
         {

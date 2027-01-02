@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace theInfrastructure;
 
-public sealed record KI_List_Entries_Generation_Request(
+public sealed record AI_List_Request(
    string Instructions,
    string Role,
    string Context,
@@ -14,27 +14,34 @@ public sealed record KI_List_Entries_Generation_Request(
    string Aufgabe
 );
 
-public sealed class Gem_List_Profile
-    : IGeminiModelProfile<KI_List_Entries_Generation_Request, List<KI_General_Result_Item>>
+public sealed class AI_List_Result_Item
 {
-    private static readonly JsonSerializerOptions ReadOpts = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    [JsonPropertyName("nr")]
+    public int Nr { get; set; }
 
-    public Gem_TransportConfig Transport { get; init; } = new(
-             ApiVersion: Gem_ApiVersion.V1,
-             ModelId: "gemini-3.5-flash-lite",
-             Temperature: 0.2,
-             UseGoogleSearch: false
-         );
+    [JsonPropertyName("titel")]
+    public string Titel { get; set; } = string.Empty;
 
-    //public Gem_TransportConfig Transport { get; init; } = new(
-    //    ApiVersion: Gem_ApiVersion.V1Beta,
-    //    ModelId: "gemini-2.5-flash",
-    //    Temperature: 0.5,
-    //    UseGoogleSearch: true
-    //);
+    [JsonPropertyName("kategorie")]
+    public string Kategorie { get; set; } = string.Empty;
+
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = string.Empty;
+
+}
+
+public sealed class AI_List_Response
+{
+    [JsonPropertyName("items")]
+    public List<AI_List_Result_Item> Items { get; set; } = new();
+}
+
+public sealed class AI_List_Profile
+    : ILlmModelProfile<AI_List_Request, List<AI_List_Result_Item>>
+{
+    public LlmTransportConfig Transport { get; init; } = Helper.GetTransportProtocoll();
+
+    public string? SystemRole => "Du lieferst strukturierte Ergebnisse im erwarteten JSON-Format.";
 
     public object? ResponseSchema => new
     {
@@ -61,7 +68,7 @@ public sealed class Gem_List_Profile
         required = new[] { "items" }
     };
 
-    public string BuildPrompt(KI_List_Entries_Generation_Request input)
+    public string BuildPrompt(AI_List_Request input)
     {
         int count = Math.Clamp(input.Count, 1, 30);
         int words = Math.Clamp(input.WordsPerItem, 20, 400);
@@ -90,36 +97,17 @@ public sealed class Gem_List_Profile
         return sb.ToString();
     }
 
-    public List<KI_General_Result_Item> MapOutput(string rawJson)
+    public List<AI_List_Result_Item> MapOutput(string rawJson)
     {
-        string cleaned = StripCodeFences(rawJson);
-        var parsed = JsonSerializer.Deserialize<Gem_BusinessModelListResponse>(cleaned, ReadOpts);
+        string cleaned = Helper.StripCodeFences(rawJson);
+        var parsed = JsonSerializer.Deserialize<AI_List_Response>(cleaned, Helper.AIReadOpts);
 
         if (parsed?.Items is null || parsed.Items.Count == 0)
             throw new InvalidOperationException($"Listenelemente konnten nicht geparst werden. Rohdaten: {rawJson}");
 
         return parsed.Items;
     }
-
-    private static string StripCodeFences(string text)
-    {
-        string t = text.Trim();
-        if (!t.StartsWith("```", StringComparison.Ordinal))
-            return t;
-
-        int firstNewline = t.IndexOf('\n');
-        if (firstNewline >= 0)
-            t = t[(firstNewline + 1)..];
-
-        int lastFence = t.LastIndexOf("```", StringComparison.Ordinal);
-        return lastFence >= 0 ? t[..lastFence].Trim() : t;
-    }
-
-    private sealed class Gem_BusinessModelListResponse
-    {
-        [JsonPropertyName("items")]
-        public List<KI_General_Result_Item> Items { get; set; } = new();
-    }
+  
 }
 
 
