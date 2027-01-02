@@ -1,0 +1,22 @@
+﻿
+@if (Field != null)
+{
+    <a href="@Link" class="d-flex align-items-center" target="_blank" rel="noopener noreferrer">
+        @Title.ToFormat(this.Field.Formatierung)
+        <i class="bi bi-box-arrow-up-right text-muted small ms-2"></i>
+    </a>
+}
+
+
+@code {
+
+    [Parameter]
+    public IField Field { get; set; }
+
+    [Parameter]
+    public string Link { get; set; }
+
+    [Parameter]
+    public string Title { get; set; }
+
+}
