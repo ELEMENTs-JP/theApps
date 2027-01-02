@@ -181,7 +181,15 @@
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
+
+        // Key 
         ApiKey = appService.KIConfiguration.GeminiApiKey;
+
+        // Basement 
+        Input = this.ItemType.KiConfiguration.OptimizerConfig.Input;
+        Rolle = this.ItemType.KiConfiguration.OptimizerConfig.Rolle;
+        Kontext = this.ItemType.KiConfiguration.OptimizerConfig.Kontext;
+
         await Init();
     }
 
@@ -192,9 +200,7 @@
 
         // Sachverhalt 
         Text = Item.Content.ToSecureString();
-        Input = this.ItemType.KiConfiguration.OptimizerConfig.Input;
-        Rolle = this.ItemType.KiConfiguration.OptimizerConfig.Rolle;
-        Kontext = this.ItemType.KiConfiguration.OptimizerConfig.Kontext;
+
 
         // In-Scope, Out-Of-Scope 
         inScope = ParseScopeList("In-Scope");

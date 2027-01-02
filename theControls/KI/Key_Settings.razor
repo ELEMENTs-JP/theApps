@@ -1,0 +1,226 @@
+﻿@using System.Text
+@using System.Text.Json.Serialization
+@using Microsoft.AspNetCore.Components.Forms
+@using theInfrastructure
+@inherits BaseCtl
+@inject AiServiceRouter AiRouter
+
+<div class="border-bottom pb-2 mb-2">
+    <h1 class="h1 w-100">Key Einstellungen</h1>
+</div>
+
+<div class="row g-0 p-2">
+
+    <div class="col-12 col-lg-12 py-2 border-bottom">
+        <TextBox Label="Unsplash Key"  Value="@appService.Configuration.UnsplashKey"
+                    Link="https://unsplash.com/de" 
+                 ValueChanged="@(e => { appService.Configuration.UnsplashKey = e;
+                         appService.Configuration.Save(); })" />
+    </div>
+
+</div>
+
+
+
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@code {
+    private LlmProvider SelectedProvider { get; set; } = LlmProvider.Gemini;
+    private bool IsLoading { get; set; }
+    private string ErrorMessage { get; set; } = string.Empty;
+    private List<KI_General_Result_Item> Elemente { get; set; } = new();
+
+    private async Task GenerateAsync()
+    {
+        ErrorMessage = string.Empty;
+        IsLoading = true;
+
+        try
+        {
+            var payload = new KI_List_Entries_Generation_Request(
+                Instructions: "Erstelle eine Liste mit Geschäftsmodellen",
+                Role: "Unternehmensberater",
+                Context: "Für ein kleines Unternehmen aus der IT Branche",
+                Keywords: "Software, Entwicklung, Microsoft, Blazor",
+                Count: 2,
+                WordsPerItem: 80,
+                Aufgabe: "Erstelle eine Liste mit Geschäftsmodellen"
+            );
+
+            // Direkt das ILlmModelProfile verwenden (statt IGeminiModelProfile)
+            ILlmModelProfile<KI_List_Entries_Generation_Request, List<KI_General_Result_Item>> profile =
+                new KI_ListProfile();
+
+            ICentralAiService aiService = AiRouter.Resolve(SelectedProvider);
+
+
+            string apiKey = string.Empty;
+            switch (SelectedProvider)
+            {
+                case LlmProvider.Gemini:
+                    {
+                        apiKey = appService.KIConfiguration.GeminiApiKey;
+                        break;
+                    }
+                case LlmProvider.NvidiaNemotron:
+                    {
+                        apiKey = appService.KIConfiguration.NemotronApiKey;
+                        break;
+                    }
+                case LlmProvider.Groq:
+                    {
+                        apiKey = appService.KIConfiguration.GroqApiKey;
+                        break;
+                    }
+                default:
+                    {
+                        break;   
+                    }
+            }
+
+
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                ErrorMessage = $"Kein API-Key für {SelectedProvider} hinterlegt.";
+                return;
+            }
+
+            Elemente = await aiService.ExecuteAsync(profile, payload, apiKey);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+
+
+    public sealed class KI_ListProfile
+        : ILlmModelProfile<KI_List_Entries_Generation_Request, List<KI_General_Result_Item>>
+    {
+        // public LlmTransportConfig Transport { get; init; } = new(
+        //     ApiVersionOrBaseUrl: "https://integrate.api.nvidia.com/v1",
+        //     ModelId: "nvidia/nemotron-3.5-lightning-30b-a3b",
+        //     Temperature: 0.2,
+        //     MaxTokens: 2048,
+        //     UseGoogleSearch: false
+        // );
+
+        // public LlmTransportConfig Transport { get; init; } = new(
+        //     ApiVersionOrBaseUrl: "https:generativelanguage.googleapis.com/v1",
+        //     ModelId: "gemini-3.5-flash-lite",
+        //     Temperature: 0.5,
+        //     MaxTokens: 2048,
+        //     UseGoogleSearch: false
+        // );
+
+        public LlmTransportConfig Transport { get; init; } = new(
+                ApiVersionOrBaseUrl: "https://api.groq.com/openai/v1",
+                ModelId: "openai/gpt-oss-20b",
+                Temperature: 0.2,
+                MaxTokens: 2048,
+                UseGoogleSearch: false
+            );
+
+
+        private static readonly JsonSerializerOptions ReadOpts = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
+
+        public string? SystemRole => "Du lieferst strukturierte Ergebnisse im erwarteten JSON-Format.";
+
+        public object? ResponseSchema => new
+        {
+            type = "OBJECT",
+            properties = new
+            {
+                items = new
+                {
+                    type = "ARRAY",
+                    items = new
+                    {
+                        type = "OBJECT",
+                        properties = new
+                        {
+                            nr = new { type = "INTEGER" },
+                            titel = new { type = "STRING" },
+                            kategorie = new { type = "STRING" },
+                            description = new { type = "STRING" }
+                        },
+                        required = new[] { "nr", "titel", "kategorie", "description" }
+                    }
+                }
+            },
+            required = new[] { "items" }
+        };
+
+        public string BuildPrompt(KI_List_Entries_Generation_Request input)
+        {
+            int count = Math.Clamp(input.Count, 1, 30);
+            int words = Math.Clamp(input.WordsPerItem, 20, 400);
+
+            var sb = new StringBuilder();
+
+            if (!string.IsNullOrWhiteSpace(input.Role))
+                sb.AppendLine($"Rolle: {input.Role.Trim()}");
+
+            sb.AppendLine($"Aufgabe: {input.Aufgabe}.");
+            sb.AppendLine($"Anzahl der Listenelemente: genau {count}.");
+            sb.AppendLine($"Umfang je Element: ca. {words} Wörter.");
+            sb.AppendLine("Vergib für jedes Element eine fortlaufende Nummer (nr ab 1), einen prägnanten Titel (titel), eine passende inhaltlich fachlich beschreibende Kategorie (kategorie) und eine Beschreibung (description).");
+
+            if (!string.IsNullOrWhiteSpace(input.Instructions))
+                sb.AppendLine($"Anweisungen: {input.Instructions.Trim()}");
+
+            if (!string.IsNullOrWhiteSpace(input.Context))
+                sb.AppendLine($"Kontext: {input.Context.Trim()}");
+
+            if (!string.IsNullOrWhiteSpace(input.Keywords))
+                sb.AppendLine($"Stichworte: {input.Keywords.Trim()}");
+
+            sb.AppendLine();
+            sb.AppendLine("Gib das Ergebnis ausschließlich als JSON-Objekt mit dem Feld \"items\" zurück.");
+            return sb.ToString();
+        }
+
+        public List<KI_General_Result_Item> MapOutput(string rawJson)
+        {
+            string cleaned = StripCodeFences(rawJson);
+            var parsed = JsonSerializer.Deserialize<Gem_ListResponse>(cleaned, ReadOpts);
+
+            if (parsed?.Items is null || parsed.Items.Count == 0)
+                throw new InvalidOperationException($"Listenelemente konnten nicht geparst werden. Rohdaten: {rawJson}");
+
+            return parsed.Items;
+        }
+
+        private static string StripCodeFences(string text)
+        {
+            string t = text.Trim();
+            if (!t.StartsWith("```", StringComparison.Ordinal))
+                return t;
+
+            int firstNewline = t.IndexOf('\n');
+            if (firstNewline >= 0)
+                t = t[(firstNewline + 1)..];
+
+            int lastFence = t.LastIndexOf("```", StringComparison.Ordinal);
+            return lastFence >= 0 ? t[..lastFence].Trim() : t;
+        }
+
+        private sealed class Gem_ListResponse
+        {
+            [JsonPropertyName("items")]
+            public List<KI_General_Result_Item> Items { get; set; } = new();
+        }
+    }
+}

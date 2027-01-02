@@ -84,6 +84,7 @@ namespace theInfrastructure
         EndTime,
         Progress,
         Stop,
+        Url,
     }
     public enum ItemTypeTyp
     {

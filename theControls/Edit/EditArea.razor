@@ -98,9 +98,7 @@
                         {
                             <div class="col-12 col-md-3 p-2">
 
-                                @if (this.ItemType.KiConfiguration.DeveloperConfig.IsItemDeveloperActive ||
-                                        this.ItemType.KiConfiguration.OptimizerConfig.IsItemOptimizerActive ||
-                                            this.ItemType.KiConfiguration.QAConfig.IsItemQAActive)
+                                @if (HasKiFunctionalities)
                                 {
                                     <div class="bg-surface-secondary border rounded p-1 mb-2">
                                         <div class="fw-bold p-2 mx-1 border-bottom">
@@ -166,6 +164,7 @@
     bool hasUpdatePermission { get; set; } = true;
 
     bool IsPartialView { get; set; } = false;
+    bool HasKiFunctionalities { get; set; } = false;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -188,6 +187,7 @@
         hasUpdatePermission = await sec.HasItemTypePermission(Context.ItemType, SecurityFunction.Update);
 
         await ValidateParents();
+        await ValidateKiFunctions();
     }
 
     [Parameter]
@@ -201,6 +201,13 @@
                 this.ItemType.KiConfiguration.DeveloperConfig.IsItemDeveloperActive ||
                     this.ItemType.KiConfiguration.OptimizerConfig.IsItemOptimizerActive ||
                         this.ItemType.KiConfiguration.QAConfig.IsItemQAActive)
+        {
+            IsPartialView = true;
+        }
+
+        // Url
+        string UrlProperty = this.ItemType.GetRelevantPropertyName(RelevantPropertyType.Url).Result;
+        if (!string.IsNullOrEmpty(UrlProperty) && !string.IsNullOrEmpty(Context.Item[UrlProperty].ToSecureString()))
         {
             IsPartialView = true;
         }
@@ -221,7 +228,27 @@
         IQueryResult result = await sql.GetRelatedItems(Context.Item, "", AssociationTyp.NULL);
         RelatedItems = result.Items;
     }
+    private async Task<bool> ValidateKiFunctions()
+    {
+        HasKiFunctionalities = false;
 
+        // KI 
+        if (this.ItemType.KiConfiguration.DeveloperConfig.IsItemDeveloperActive ||
+                this.ItemType.KiConfiguration.OptimizerConfig.IsItemOptimizerActive ||
+                this.ItemType.KiConfiguration.QAConfig.IsItemQAActive)
+        {
+            HasKiFunctionalities = true;
+        }
+
+        // Url 
+        string UrlProperty = await this.ItemType.GetRelevantPropertyName(RelevantPropertyType.Url);
+        if (!string.IsNullOrEmpty(UrlProperty) && !string.IsNullOrEmpty(Context.Item[UrlProperty].ToSecureString()))
+        {
+            HasKiFunctionalities = true;
+        }
+
+        return HasKiFunctionalities;
+    }
     public async ValueTask DisposeAsync()
     {
         try

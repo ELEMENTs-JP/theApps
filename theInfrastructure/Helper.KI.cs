@@ -140,10 +140,10 @@ namespace theInfrastructure
                 // Optimierung 
                 config.OptimizerConfig.IsItemOptimizerActive = true;
                 config.OptimizerConfig.Rolle = "Produktmanager, Produktspezialist";
-                config.OptimizerConfig.Input = "";
-                config.OptimizerConfig.Kontext = "";
-                config.OptimizerConfig.Kontext_Placeholder = "Formulieren sie Aspekte die am Produkt verbessert werden müssen.";
                 config.OptimizerConfig.Aufgabe = "Analysiere das Produkt indem du es in seine relevanten Bestandteile zerlegst, am Markt verbesserte Eigenschaften recherchierst und die Definition des Produktes unter Berücksichtigung des Input des Nutzers und des Kontext neu zusammensetzt und angemessen formulierst.";
+                config.OptimizerConfig.Input = "Analysiere das Produkt indem du es in seine relevanten Bestandteile zerlegst, am Markt verbesserte Eigenschaften recherchierst und die Definition des Produktes unter Berücksichtigung des Input des Nutzers und des Kontext neu zusammensetzt und angemessen formulierst.";
+                config.OptimizerConfig.Kontext = "Anmerkung: Behalte die bisherige Formulierung (Sachverhalt) größtenteils bei und füge die Optimierung an\n";
+                config.OptimizerConfig.Kontext_Placeholder = "Formulieren sie Aspekte die am Produkt verbessert werden müssen.";
 
                 // Ki Entwicklung 
                 config.DeveloperConfig.IsItemDeveloperActive = true;

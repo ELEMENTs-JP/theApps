@@ -1,5 +1,6 @@
 ﻿@using System.Diagnostics
 @using theControls.BookCreator
+@using theControls.KI
 @inherits BaseCtl
 
 @if (appService.KIConfiguration.IsGeminiActive == true)
@@ -46,6 +47,19 @@
                                           OnItemClick="@( async e => { await AssignElement(e.Item1, "QA", e.Item2, AssociationTyp.Default); })" />
                     <div class="small text-muted px-2">Fragen zum Eintrag beantworten</div>
                 }
+
+                @if(!string.IsNullOrEmpty(this.UrlProperty) && !string.IsNullOrEmpty(Context.Item[this.UrlProperty].ToSecureString()))
+                {
+                    
+                    <div class="my-2"></div>
+                    <ModalForm Title="Zusammenfassung" ShowTitleInButton="false"
+                               ButtonText="Zusammenfassung" ButtonIcon="<i class='bi bi-stars'></i>">
+                        <WebsiteSummary Item="@Context.Item" Url="@Context.Item[this.UrlProperty].ToSecureString()" 
+                                        OnItemClick="@( async e => { })" 
+                                            OnSummarySend="@( async e => { await UpdateSummary(e); })" />
+                    </ModalForm>
+                    <div class="small text-muted px-2">Website aus Url zusammenfassen</div>
+                }
             }
        
             @if (Typ == "List")
@@ -70,11 +84,21 @@
     [Parameter]
     public IQueryContext Context { get; set; }
 
+    private string UrlProperty { get; set; } = string.Empty;
+
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
         msg.OnMessage += OnMessageRun;
     }
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        UrlProperty = await this.ItemType.GetRelevantPropertyName(RelevantPropertyType.Url);
+
+    }
+
     public async void OnMessageRun(AppMessage message)
     {
         if (message.Id == "EditBox" && message.Action == BusAction.Refresh)
@@ -95,6 +119,20 @@
 
         msg.Publish("Item", BusAction.Refresh);
         msg.Publish("Info", BusAction.Info, $"Eintrag \"{item.Titel}\" aktualisiert");
+    }
+    private async Task UpdateSummary(string summary)
+    {
+        // Item
+        if (Context.Item is null)
+            return;
+
+        // Update
+        Context.Item.SetContent(summary, appService);
+
+        await sql.Update(Context.Item);
+
+        msg.Publish("Item", BusAction.Refresh);
+        msg.Publish("Info", BusAction.Info, $"Eintrag \"{Context.Item.Title}\" aktualisiert");
     }
     private async Task AssignElement(KI_General_Result_Item item, 
                             string ToCreateAndAssignItemType, string Input,

@@ -10,48 +10,64 @@
 @if (appService.KIConfiguration.IsGeminiActive == true)
 {
     @if (!string.IsNullOrWhiteSpace(Url))
-{
-    @if (NewsItem != null)
     {
-        <NewsItem Item="@NewsItem" ShowKI="false" />
-    }
+        @if (NewsItem != null)
+        {
+            <NewsItem Item="@NewsItem" ShowKI="false" />
+        }
+        @if (Item != null)
+        {
+            <div class="bg-surface-secondary border rounded-2 p-2">
+                <strong>@Item.Title</strong>
+                <div class="text-muted">@Item.GetContent(appService)</div>
+            </div>
+        }
 
-    @if (string.IsNullOrEmpty(_summary))
-    {
-        <div class="btn btn-action w-100 mt-2" @onclick="LoadSummaryAsync">
-            Zusammenfassung erstellen
+        @if (string.IsNullOrEmpty(_summary))
+        {
+            <div class="btn btn-action w-100 mt-2" @onclick="LoadSummaryAsync">
+                Zusammenfassung erstellen
+            </div>
+        }
+        <div class="p-2 my-2">
+            @if (_isLoading)
+            {
+                <div class="text-secondary">Zusammenfassung wird erstellt...</div>
+            }
+            else if (!string.IsNullOrEmpty(_errorMessage))
+            {
+                <div class="text-danger">@_errorMessage</div>
+            }
+            else if (!string.IsNullOrEmpty(_summary))
+            {
+                <div class="row g-0 d-flex align-items-center border-bottom py-1" title="@Url">
+                    <div class="col-auto p-1">
+                        Url:
+                    </div>
+                    <div class="col p-1 min-w-0">
+                        <div class="small text-muted text-truncate">@Url</div>
+                    </div>
+                </div>
+
+                <div class="mt-2">
+                    @((MarkupString)Markdown.ToHtml(_summary ?? string.Empty))
+                </div>
+
+                @if (NewsItem != null)
+                {
+                    <div class="btn btn-action w-100 mt-2" @onclick="@( async e => { await CreateNews(); })">
+                        Nachricht speichern...
+                    </div>
+                }
+                @if (Item != null)
+                {
+                    <div class="btn btn-action w-100 mt-2" @onclick="@( async e => { await UpdateInfo(); })">
+                        Eintrag aktualisieren...
+                    </div>
+                }
+            }
         </div>
     }
-    <div class="p-2 my-2">
-        @if (_isLoading)
-        {
-            <div class="text-secondary">Zusammenfassung wird erstellt...</div>
-        }
-        else if (!string.IsNullOrEmpty(_errorMessage))
-        {
-            <div class="text-danger">@_errorMessage</div>
-        }
-        else if (!string.IsNullOrEmpty(_summary))
-        {
-            <div class="row g-0 d-flex align-items-center border-bottom py-1" title="@Url">
-                <div class="col-auto p-1">
-                    Url:
-                </div>
-                <div class="col p-1 min-w-0">
-                    <div class="small text-muted text-truncate">@Url</div>
-                </div>
-            </div>
-
-            <div class="mt-2">
-                @((MarkupString)Markdown.ToHtml(_summary ?? string.Empty))
-            </div>
-
-                <div class="btn btn-action w-100 mt-2" @onclick="@( async e => { await CreateNews(); })">
-                    Nachricht speichern...
-                </div>
-        }
-    </div>
-}
 }
 
 @code {
@@ -60,6 +76,9 @@
 
     [Parameter]
     public RssItem NewsItem { get; set; }
+
+    [Parameter]
+    public IDTO Item { get; set; }
 
     private const string ModelId = "gemini-3.5-flash-lite";
     private const string BaseUrl = $"https://generativelanguage.googleapis.com/v1/models/{ModelId}:generateContent";
@@ -76,6 +95,7 @@
     {
         await base.OnInitializedAsync();
 
+        // Key aus der Konfiguration laden
         ApiKey = appService.KIConfiguration.GeminiApiKey.ToSecureString();
     }
 
@@ -108,6 +128,12 @@
 
         }
     }
+
+    [Parameter]
+    public EventCallback<IDTO> OnItemClick { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnSummarySend { get; set; }
 
     private async Task LoadSummaryAsync()
     {
@@ -246,7 +272,13 @@
             msg.Publish("Info", BusAction.Info, "Nachricht erzeugt");
         }
     }
-
+    private async Task UpdateInfo()
+    {
+        if (OnSummarySend.HasDelegate)
+        {
+            await OnSummarySend.InvokeAsync(_summary);
+        }
+    }
     private static string StripIntroLine(string text)
     {
         var lines = text.Split('\n');

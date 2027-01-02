@@ -48,11 +48,11 @@ namespace theInfrastructure
     {
         /// Optimiert die Formulierung des Content 
         public bool IsItemOptimizerActive { get; set; } = false;
-        public string Input { get; set; } = string.Empty;
-        public string Kontext { get; set; } = string.Empty;
+        public string Input { get; set; } = "Analysiere den gegenwärtigen Sachverhalt, extrahiere wesentliche Aspekte, erweitere den Sachverhalt um zusätzliche wesentliche Aspekte, stimme die Aspekte bzw. Sachverhalte aufeinander ab, prüfe insgesamt auf Stimmigkeit und formuliere den Sachverhalt vergleichbar neu.";
+        public string Aufgabe { get; set; } = "Analysiere den gegenwärtigen Sachverhalt, extrahiere wesentliche Aspekte, erweitere den Sachverhalt um zusätzliche wesentliche Aspekte, stimme die Aspekte bzw. Sachverhalte aufeinander ab, prüfe insgesamt auf Stimmigkeit und formuliere den Sachverhalt vergleichbar neu.";
+        public string Kontext { get; set; } = "Anmerkung: Behalte die bisherige Formulierung (Sachverhalt) größtenteils bei und füge die Optimierung an\n";
         public string Kontext_Placeholder { get; set; } = string.Empty;
         public string Rolle { get; set; } = string.Empty;
-        public string Aufgabe { get; set; } = "Analysiere den gegenwärtigen Sachverhalt, extrahiere wesentliche Aspekte, erweitere den Sachverhalt um zusätzliche wesentliche Aspekte, stimme die Aspekte bzw. Sachverhalte aufeinander ab, prüfe insgesamt auf Stimmigkeit und formuliere den Sachverhalt vergleichbar neu.";
     }
     public class KiDeveloperConfig
     {

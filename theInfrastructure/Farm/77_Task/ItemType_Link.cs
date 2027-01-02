@@ -21,16 +21,12 @@ namespace theInfrastructure
             // Fields 
             List<IField> Fields = new List<IField>();
 
-            Fields.Add(new Field() { Title = "Link", Typ = FieldTyp.Url, Column = "Link", CSS = " col-12 col-md-6 col-lg-12 ", OnDevice = DeviceDisplay.Desktop });
-
-            Fields.Add(new Field() { Title = "Beschreibung", Typ = FieldTyp.HR });
             Fields.Add(new Field() 
             { 
-                Title = "Information", 
-                Typ = FieldTyp.TextArea, 
-                Column = "Information", 
+                Title = "Link", 
+                Typ = FieldTyp.Url, 
+                Column = "Link", 
                 CSS = " col-12 col-md-6 col-lg-8 ", 
-                OnDisplay = new FieldDisplay(true, true, false, false),
                 OnDevice = DeviceDisplay.Desktop 
             });
 
@@ -43,6 +39,20 @@ namespace theInfrastructure
                 OnDisplay = new FieldDisplay(true, true, false, false),
                 OnDevice = DeviceDisplay.Desktop
             });
+
+            Fields.Add(new Field() { Title = "Beschreibung", Typ = FieldTyp.HR });
+            Fields.Add(new Field()
+            {
+                Title = "Zusammenfassung / Information",
+                Typ = FieldTyp.Markdown,
+                Column = "Information",
+                IsDescription = true,
+                CSS = " col-12 col-md-12 col-lg-12 ",
+                OnDisplay = new FieldDisplay(true, true, false, false),
+                OnDevice = DeviceDisplay.Desktop
+            });
+
+            
 
             return Fields;
         }

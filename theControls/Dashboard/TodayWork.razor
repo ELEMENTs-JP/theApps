@@ -18,12 +18,14 @@
 
         @if (Items != null && Items.Any())
         {
+            <div class="overflow-y-auto hide-scrollbar-y" style="max-height:30rem;">
             @foreach (IDTO item in Items
                 .Where(se => se[dateColumn].ToSecureString().ToSecureDateTime().Date == DateTime.Now.Date)
                 .OrderBy(se => se[startTimeColumn].ToSecureString().ToSecureDateTime().Hour))
             {
                 <ListItem Item="@item" ItemType="@ItemType" ExtendedView="true" ShowID="false" />
             }
+            </div>
         }
 
     </Content>

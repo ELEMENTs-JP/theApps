@@ -9,20 +9,28 @@
     <h1 class="h1 w-100">KI Einstellungen</h1>
 </div>
 
-<div class="row">
-    <div class="col-12 col-lg-12 px-2">
-        <CheckBox Label="Gemini aktivieren"
+<div class="row g-0 p-2">
+    <div class="col-12 col-lg-6 p-2">
+        <CheckBox Label="KI aktivieren"
                   Value="@appService.KIConfiguration.IsGeminiActive.ToSecureString()"
                   ValueChanged="@(e => { appService.KIConfiguration.IsGeminiActive = e.ToSecureBool();
                               appService.KIConfiguration.Save(); })" />
     </div>
-    <div class="col-12 col-lg-12 px-2">
-        <TextBox Label="Google Gemini Key"
+    <div class="col-12 col-lg-6 p-2">
+        <label class="form-label mb-0">KI-Provider:</label>
+        <InputSelect @bind-Value="SelectedProvider" class="form-select w-auto">
+            <option value="@LlmProvider.Gemini">Google Gemini</option>
+            <option value="@LlmProvider.NvidiaNemotron">NVIDIA Nemotron</option>
+            <option value="@LlmProvider.Groq">Groq GPT-OSS</option>
+        </InputSelect>
+    </div>
+    <div class="col-12 col-lg-12 p-2 border-top">
+        <TextBox Label="Google Gemini Key" Link="https://aistudio.google.com/api-keys"
                  Value="@appService.KIConfiguration.GeminiApiKey"
                  ValueChanged="@(e => { appService.KIConfiguration.GeminiApiKey = e;
                              appService.KIConfiguration.Save(); })" />
     </div>
-    <div class="col-12 col-lg-12 px-2">
+    <div class="col-12 col-lg-12 p-2">
         <TextBox Label="Google Gemini Anweisungen"
                  Value="@appService.KIConfiguration.GeminiAnweisungen"
                  ValueChanged="@(e => { appService.KIConfiguration.GeminiAnweisungen = e;
@@ -30,21 +38,21 @@
     </div>
 
 
-    <div class="col-12 col-lg-12 px-2">
-        <TextBox Label="Nvidia Nemotron Key"
+    <div class="col-12 col-lg-12 p-2 border-top">
+        <TextBox Label="Nvidia Nemotron Key" Link="https://build.nvidia.com/explore/discover"
                  Value="@appService.KIConfiguration.NemotronApiKey"
                  ValueChanged="@(e => { appService.KIConfiguration.NemotronApiKey = e;
                                  appService.KIConfiguration.Save(); })" />
     </div>
-    <div class="col-12 col-lg-12 px-2">
+    <div class="col-12 col-lg-12 p-2">
         <TextBox Label="Nvidia Nemotron  Anweisungen"
                  Value="@appService.KIConfiguration.NemotronAnweisungen"
                  ValueChanged="@(e => { appService.KIConfiguration.NemotronAnweisungen = e;
                                  appService.KIConfiguration.Save(); })" />
     </div>
 
-    <div class="col-12 col-lg-12 px-2">
-        <TextBox Label="Groq Key"
+    <div class="col-12 col-lg-12 p-2 border-top">
+        <TextBox Label="Groq Key" Link="https://console.groq.com/"
                  Value="@appService.KIConfiguration.GroqApiKey"
                  ValueChanged="@(e =>
              {
@@ -52,7 +60,7 @@
                  appService.KIConfiguration.Save();
              })" />
     </div>
-    <div class="col-12 col-lg-12 px-2">
+    <div class="col-12 col-lg-12 p-2">
         <TextBox Label="Groq Anweisungen"
                  Value="@appService.KIConfiguration.GroqAnweisungen"
                  ValueChanged="@(e =>
@@ -63,26 +71,11 @@
     </div>
 
 
-
-
-    <div class="col-12 col-lg-12 px-2">
-        <TextBox Label="Unsplash Key"  Value="@appService.Configuration.UnsplashKey"
-                 ValueChanged="@(e => { appService.Configuration.UnsplashKey = e;
-                         appService.Configuration.Save(); })" />
-    </div>
-
 </div>
 
-<div class="d-flex gap-2 align-items-center mb-3">
-    <label class="form-label mb-0">KI-Provider:</label>
-    <InputSelect @bind-Value="SelectedProvider" class="form-select w-auto">
-        <option value="@LlmProvider.Gemini">Google Gemini</option>
-        <option value="@LlmProvider.NvidiaNemotron">NVIDIA Nemotron</option>
-        <option value="@LlmProvider.Groq">Groq GPT-OSS</option>
-    </InputSelect>
-
-    <button class="btn btn-primary" @onclick="GenerateAsync" disabled="@IsLoading">
-        Generieren
+<div class="d-flex align-items-center m-2 p-2 border-top">
+    <button class="btn btn-primary w-100" @onclick="GenerateAsync" disabled="@IsLoading">
+        Test Content erzeugen
     </button>
 </div>
 
@@ -191,15 +184,15 @@
         //     ApiVersionOrBaseUrl: "https://integrate.api.nvidia.com/v1",
         //     ModelId: "nvidia/nemotron-3.5-lightning-30b-a3b",
         //     Temperature: 0.2,
-        //     MaxTokens: 1024,
+        //     MaxTokens: 2048,
         //     UseGoogleSearch: false
         // );
 
         // public LlmTransportConfig Transport { get; init; } = new(
-        //     ApiVersionOrBaseUrl: "https://generativelanguage.googleapis.com/v1",
+        //     ApiVersionOrBaseUrl: "https:generativelanguage.googleapis.com/v1",
         //     ModelId: "gemini-3.5-flash-lite",
         //     Temperature: 0.5,
-        //     MaxTokens: 1024,
+        //     MaxTokens: 2048,
         //     UseGoogleSearch: false
         // );
 
@@ -207,7 +200,7 @@
                 ApiVersionOrBaseUrl: "https://api.groq.com/openai/v1",
                 ModelId: "openai/gpt-oss-20b",
                 Temperature: 0.2,
-                MaxTokens: 1024,
+                MaxTokens: 2048,
                 UseGoogleSearch: false
             );
 

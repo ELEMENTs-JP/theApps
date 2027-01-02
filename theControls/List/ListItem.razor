@@ -47,7 +47,7 @@
 
                     @if (Item[DateColumn].ToSecureDateTime().Date == DateTime.Now.Date)
                     {
-                        <div class="d-flex flex-column p-1 text-center">
+                        <div class="d-flex flex-column p-1 text-center @( (IsNow() ? " border-end-3 border-white " : "") )">
                             <div class="p-05 border-bottom text-center">
                                 @(Item[TimeColumn].ToSecureDateTime().ToString("HH"))
                             </div>
@@ -261,7 +261,7 @@
             // Date Column
             DateColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.Date);
             TimeColumn = await ItemType.GetRelevantPropertyName(RelevantPropertyType.StartTime);
-            
+
             // Fields
             Fields = await ItemType.GetFields();
             Fields = Fields.Where(f => f.Typ != FieldTyp.HR && f.OnDisplay.Related == true).ToList();
@@ -281,7 +281,20 @@
         await base.OnAfterRenderAsync(firstRender);
     }
 
-    private string CheckStrikeOut()
+    private bool IsNow()
+    {
+        @if (Item[DateColumn].ToSecureDateTime().Date == DateTime.Now.Date)
+        {
+            @if (Item[TimeColumn].ToSecureDateTime().Hour == DateTime.Now.Hour)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+        private string CheckStrikeOut()
     {
         if (this.Item.ItemType == "Checklist")
         {

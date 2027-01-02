@@ -29,6 +29,7 @@
                 <TabsItem ID="@( ID + "6")" Title="Apps (CMS)" Layout="TabsLayout.Buttons" />
                 <TabsItem ID="@( ID + "9")" Title="KI" Layout="TabsLayout.Buttons" />
                 <TabsItem ID="@( ID + "8")" Title="Testdaten" Layout="TabsLayout.Buttons" />
+                <TabsItem ID="@( ID + "10")" Title="Keys" Layout="TabsLayout.Buttons" />
             </HeaderContent>
             <ChildContent>
                 <TabsPanel ID="@( ID + "1")" IsActive="true">
@@ -65,6 +66,10 @@
 
                 <TabsPanel ID="@( ID + "9")">
                     <KI_Settings />
+                </TabsPanel>
+
+                <TabsPanel ID="@( ID + "10")">
+                    <Key_Settings />
                 </TabsPanel>
 
 

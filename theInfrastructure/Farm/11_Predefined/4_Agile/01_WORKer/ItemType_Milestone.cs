@@ -42,37 +42,17 @@ namespace theInfrastructure
             // Fields 
             List<IField> fields = new List<IField>();
 
-            //if(view == "Definition" )
-            //{
-            //    fields.Add(new Field()
-            //    {
-            //        Column = "Inhalt",
-            //        Title = "Inhalt",
-            //        Typ = FieldTyp.ContentBox,
-            //        CSS = "col-12",
-            //        Description = "Die Definition des Produktes",
-            //        OnDisplay = new FieldDisplay(true, true, false, false),
-            //    });
-            //}
 
             if (view == "" || view == "init")
             {
                 fields.Add(new Field()
                 {
-                    Column = "Value",
-                    Title = "Nutzen",
+                    Column = "Beschreibung",
+                    Title = "Beschreibung",
                     Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Der Nutzen des Produktes",
-                    OnDisplay = new FieldDisplay(true, true, false, false),
-                });
-                fields.Add(new Field()
-                {
-                    Column = "USP",
-                    Title = "USP",
-                    Typ = FieldTyp.Markdown,
-                    CSS = "col-12 col-xl-6",
-                    Description = "Das Einzigartigkeitsargument",
+                    IsDescription = true,
+                    CSS = "col-12 col-xl-12",
+                    Description = "Inhalt des Meilenstein",
                     OnDisplay = new FieldDisplay(true, true, false, false),
                 });
 

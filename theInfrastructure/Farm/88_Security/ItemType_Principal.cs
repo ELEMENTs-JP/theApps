@@ -15,6 +15,20 @@ namespace theInfrastructure
             // this.RelatedItemTypes = new() { new() { ItemType = "Element" } };
             //this.ExcludedItemTypes = new() { new() { ItemType = "User" } };
         }
+
+        public override async Task<List<IEditView>> GetViews(string typ = "")
+        {
+            List<IEditView> Views = new();
+
+            Views.Add(new EditView()
+            {
+                Name = "Leitbild",
+                Title = "Leitbild",
+                Description = "Das Leitbild des Unternehmens",
+            });
+
+            return Views;
+        }
         public override async Task<List<IItemType>> GetItemTypes(AssociationTyp ast = AssociationTyp.Association)
         {
             List<IItemType> ItemTypes = new List<IItemType>();

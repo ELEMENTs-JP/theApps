@@ -4,138 +4,174 @@
 @inherits BaseCtl
 @inject GeminiApiService GeminiService
 
+
 <Canvas Title="@ItemType.KiConfiguration.RelatedConfig.Title">
     <Button>
         <i class="bi bi-stars"></i>
     </Button>
     <Content>
-            
-        <label class="label p-2">Mit Aufgaben erweitern</label>
-        <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
-            <div class="p-1 fw-bold">@Item.Title</div>
-            <div class="p-1 text-muted">@Text</div>
-        </div>
 
-        <label class="label p-2">Parameter</label>
-        <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
-            <div class="p-1 text-muted">Aufgabe: @ItemType.KiConfiguration.RelatedConfig.Aufgabe</div>
-        </div>
-
-        <TextBox Label="Anweisungen" Value="@Input"
-                 ValueChanged="@(e => { Input = e; })" />
-
-        <TextArea Label="Kontext" Value="@Kontext"
-                 ValueChanged="@(e => { Kontext = e; })" />
-
-        <div class="row g-0">
-            <div class="col-6 p-1">
-                <TextBox Label="Rolle" Value="@Rolle"
-                         Placeholder="Formuliere eine Rolle mit der Gemini die Aufgabe betrachten soll..."
-                         ValueChanged="@(e => { Rolle = e; })" />
-            </div>
-            <div class="col-6 p-1">
-                <TextBox Label="Stichworte" Value="@Stichworte"
-                         Placeholder="Stichworte"
-                         ValueChanged="@(e => { Stichworte = e; })" />
-            </div>
-       
-        </div>
-
-        <div class="row g-0 p-1 border-top mt-2">
-            <div class="col-6 p-1">
-                <label class="label text-success">In-Scope</label>
-                @foreach (var item in inScope)
-                {
-                    <div class="d-flex align-items-center gap-2 py-1 overflow-hidden">
-                        <span class="text-truncate text-muted">@item.Text</span>
-                    </div>
-                }
-            </div>
-            <div class="col-6 p-1">
-                <label class="label text-danger">Out-of-Scope</label>
-                @foreach (var item in outofScope)
-                {
-                    <div class="d-flex align-items-center gap-2 py-1 overflow-hidden">
-                        <span class="text-truncate text-muted">@item.Text</span>
-                    </div>
-                }
-            </div>
-        </div>
-
-        <div class="row g-0 p-1 border-top mb-2">
-            <div class="col-6 p-1">
-                <TextBox Label="Anzahl der Alternativen" Type="FieldTyp.Integer"
-                         Value="@AnzahlDerEintraege"
-                         ValueChanged="@(e => { AnzahlDerEintraege = e; })" />
-            </div>
-            <div class="col-6 p-1">
-                <TextBox Label="Anzahl der Wörter" Type="FieldTyp.Integer"
-                         Value="@AnzahlDerWoerter"
-                         ValueChanged="@(e => { AnzahlDerWoerter = e; })" />
-            </div>
-        </div>
-
-        @if (IsLoading)
-        {
-            <div class="my-2 mb-4 w-100 alert alert-info py-2">
-                Ich arbeite... oder tue zumindest so...
-            </div>
-        }
-        else
-        {
-            <button type="button" class="btn btn-primary my-2 mb-4 w-100" @onclick="ErstelleEintraege">
-                Generieren
-            </button>
-        }
-
-        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
-        {
-            <div class="alert alert-danger py-2" role="alert">@ErrorMessage</div>
-        }
-             
-
-        @if (Elemente.Count > 0)
-        {
-            <div class="d-flex align-items-center gap-1 pb-2 my-2 border-bottom">
-                <div class="btn btn-sm @(string.IsNullOrEmpty(SelectedCategory) ? "btn-dark" : "btn-outline-secondary")"
-                        @onclick="@(() => SelectedCategory = string.Empty)">
-                    Alle (@Elemente.Count)
-                </div>
-                    
-                <div class="border-start mx-2"></div>
-                <DropDown ValueChanged="@(e => { SelectedCategory = e; })" Label="Filter"
-                          Items="@( Elemente.Select(x => x.Kategorie).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToIDTO())" />
-
-                <div class="btn btn-sm" @onclick="@( async e => { await CreateAll(); })">
-                    alle erstellen und zuordnen
-                </div>
-            </div>
-        }
-
-        <div @* class="overflow-y-auto" style="max-height:44rem;" *@>
-            @foreach (var story in FilteredElemente)
-            {
-                <div class="row g-0 d-flex align-items-center p-1 mb-2 border-bottom">
-                    <div class="col-auto p-1 fw-bold">
-                        @story.Nr
-                    </div>
-                    <div class="col p-1 fw-bold">
-                        @story.Titel
-                    </div>
-                    <div class="col-auto p-1 px-3 text-secondary small">
-                        @story.Kategorie
-                    </div>
-                    <div class="col-auto p-1">
-                        <div class="btn-action"
-                                @onclick="@(async () => await OnItemClick.InvokeAsync((story, this.Input)))">
-                            <i class="bi bi-plus-lg"></i>
+        <div class="accordion accordion-flush" id="@ID">
+            <div class="accordion-item">
+                <h3 class="h3 p-2">
+                    <button class="accordion-button" type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#collapseOne"
+                            aria-expanded="true" aria-controls="collapseOne">
+                        Konfiguration
+                    </button>
+                </h3>
+                <div id="collapseOne" class="accordion-collapse collapse show"
+                     data-bs-parent="@("#" + ID)">
+                    <div class="accordion-body">
+                        <label class="label p-2">Mit Aufgaben erweitern</label>
+                        <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
+                            <div class="p-1 fw-bold">@Item.Title</div>
+                            <div class="p-1 text-muted">
+                                @((MarkupString)Markdown.ToHtml(Text ?? string.Empty))
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-12 p-1 small">
-                        @story.Description
+
+                        <label class="label p-2">Parameter</label>
+                        <div class="border rounded-2 p-2 bg-surface-secondary mb-2">
+                            <div class="p-1 text-muted">Aufgabe: @ItemType.KiConfiguration.RelatedConfig.Aufgabe</div>
+                        </div>
+
+                        <TextBox Label="Anweisungen" Value="@Input"
+                                 ValueChanged="@(e => { Input = e; })" />
+
+                        <TextArea Label="Kontext" Value="@Kontext"
+                                  ValueChanged="@(e => { Kontext = e; })" />
+
+                        <div class="row g-0">
+                            <div class="col-6 p-1">
+                                <TextBox Label="Rolle" Value="@Rolle"
+                                         Placeholder="Formuliere eine Rolle mit der Gemini die Aufgabe betrachten soll..."
+                                         ValueChanged="@(e => { Rolle = e; })" />
+                            </div>
+                            <div class="col-6 p-1">
+                                <TextBox Label="Stichworte" Value="@Stichworte"
+                                         Placeholder="Stichworte"
+                                         ValueChanged="@(e => { Stichworte = e; })" />
+                            </div>
+       
+                        </div>
+
+                        <div class="row g-0 p-1 border-top mt-2">
+                            <div class="col-6 p-1">
+                                <label class="label text-success">In-Scope</label>
+                                @foreach (var item in inScope)
+                                {
+                                    <div class="d-flex align-items-center gap-2 py-1 overflow-hidden">
+                                        <span class="text-truncate text-muted">@item.Text</span>
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-6 p-1">
+                                <label class="label text-danger">Out-of-Scope</label>
+                                @foreach (var item in outofScope)
+                                {
+                                    <div class="d-flex align-items-center gap-2 py-1 overflow-hidden">
+                                        <span class="text-truncate text-muted">@item.Text</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="row g-0 p-1 border-top mb-2">
+                            <div class="col-6 p-1">
+                                <TextBox Label="Anzahl der Alternativen" Type="FieldTyp.Integer"
+                                         Value="@AnzahlDerEintraege"
+                                         ValueChanged="@(e => { AnzahlDerEintraege = e; })" />
+                            </div>
+                            <div class="col-6 p-1">
+                                <TextBox Label="Anzahl der Wörter" Type="FieldTyp.Integer"
+                                         Value="@AnzahlDerWoerter"
+                                         ValueChanged="@(e => { AnzahlDerWoerter = e; })" />
+                            </div>
+                        </div>
+
+                        @if (IsLoading)
+                        {
+                            <div class="my-2 mb-4 w-100 alert alert-info py-2">
+                                Ich arbeite... oder tue zumindest so...
+                            </div>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-primary my-2 mb-4 w-100" @onclick="ErstelleEintraege">
+                                Generieren
+                            </button>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                        {
+                            <div class="alert alert-danger py-2" role="alert">@ErrorMessage</div>
+                        }
+
+
                     </div>
                 </div>
-            }
+            </div>
+            <div class="accordion-item">
+                <h3 class="h3 p-2">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                        Ergebnisse
+                    </button>
+                </h3>
+                <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="@("#" + ID)">
+                    <div class="accordion-body">
+                
+
+                
+                        @if (Elemente.Count > 0)
+                        {
+                            <div class="d-flex align-items-center gap-1 pb-2 my-2 border-bottom">
+                                <div class="btn btn-sm @(string.IsNullOrEmpty(SelectedCategory) ? "btn-dark" : "btn-outline-secondary")"
+                                     @onclick="@(() => SelectedCategory = string.Empty)">
+                                    Alle (@Elemente.Count)
+                                </div>
+                    
+                                <div class="border-start mx-2"></div>
+                                <DropDown ValueChanged="@(e => { SelectedCategory = e; })" Label="Filter"
+                                          Items="@( Elemente.Select(x => x.Kategorie).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToIDTO())" />
+
+                                <div class="btn btn-sm" @onclick="@( async e => { await CreateAll(); })">
+                                    alle erstellen und zuordnen
+                                </div>
+                            </div>
+                        }
+
+                        <div @* class="overflow-y-auto" style="max-height:44rem;" *@>
+                            @foreach (var story in FilteredElemente)
+                            {
+                                <div class="row g-0 d-flex align-items-center p-1 mb-2 border-bottom">
+                                    <div class="col-auto p-1 fw-bold">
+                                        @story.Nr
+                                    </div>
+                                    <div class="col p-1 fw-bold">
+                                        @story.Titel
+                                    </div>
+                                    <div class="col-auto p-1 px-3 text-secondary small">
+                                        @story.Kategorie
+                                    </div>
+                                    <div class="col-auto p-1">
+                                        <div class="btn-action"
+                                             @onclick="@(async () => await OnItemClick.InvokeAsync((story, this.Input)))">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 p-1 small">
+                                        @story.Description
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
         </div>
               
     </Content>
@@ -145,6 +181,8 @@
 @code {
     [Parameter]
     public Gem_GeneralDTO Item { get; set; } = default!;
+
+    private string ID => "ki_task_generator_" + Guid.NewGuid().ToString("N");
 
     [Parameter]
     public IItemType ItemType { get; set; }

@@ -261,6 +261,12 @@
     border-color: #ffffff !important;
 }
 
+.border-start-3 {
+    border-left: 3px solid var(--bs-border-color, #dee2e6) !important;
+}
+.border-end-3 {
+    border-right: 3px solid var(--bs-border-color, #dee2e6) !important;
+}
 
 .form-control:focus {
     box-shadow: none !important;

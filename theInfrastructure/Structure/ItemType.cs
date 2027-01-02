@@ -404,6 +404,17 @@ namespace theInfrastructure
 
             List<IField> fields = await this.GetFields();
 
+            // Url 
+            if (typ == RelevantPropertyType.Url)
+            {
+                // Url 
+                IField? f = fields.Find(se => se.Typ == FieldTyp.Url);
+                if (f != null)
+                {
+                    prop = f.Column;
+                }
+            }
+
             // Progress 
             if (typ == RelevantPropertyType.Progress)
             {
