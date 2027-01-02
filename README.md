@@ -8,6 +8,7 @@ The app is a business-oriented .NET Core 10 Blazor Server application (Windows b
 
 [![Documentation](https://img.shields.io/badge/Dokumentation-GitHub%20Wiki-blue?style=for-the-badge&logo=github)](https://github.com/ELEMENTs-JP/theApps/wiki)
 
+Youtube: https://youtu.be/76rp0FArdMk?si=-uhnsx7xLRP9qd_E
 
 > [!IMPORTANT]
 > The software is still in an early stage of development. We do not recommend using the software in production environments. For example, security features are not yet fully implemented.
